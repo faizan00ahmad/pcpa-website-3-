@@ -4,7 +4,7 @@ import type { FormConfig } from "./RequestForm";
 export const complaintForm: FormConfig = {
   heading: "Submit a Complaint",
   intro: "Describe the issue clearly. Every submission receives a reference number you can use to track it.",
-  confidentialNote: "Confidential attachments remain inside the secure system – do not post private documents publicly.",
+  confidentialNote: "Attachments are not uploaded through this form: email them to the Secretariat, quoting your reference. Do not post private documents publicly.",
   prefix: "CMP",
   kind: "Complaint",
   submitLabel: "Submit Complaint",

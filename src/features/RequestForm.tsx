@@ -121,7 +121,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
       lines.push(`${fd.label}: ${val}`);
       payload[fd.name] = val;
     }
-    const summary = String(f.get("subject") ?? f.get("company") ?? config.kind).slice(0, 80);
+    const summary = String(f.get("subject") || f.get("company") || config.kind).slice(0, 80);
     let sent = false;
     let failed = false;
     if (ENDPOINT) {
@@ -174,7 +174,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
           {copied ? "Copied" : "Copy reference"}
         </button>
         {result.sent ? (
-          <p className="pc-muted">Keep this number. Quote it when you contact the Secretariat about this {config.kind.toLowerCase()}.</p>
+          <p className="pc-muted">Keep this number. Quote it when you contact the Secretariat about this {config.kind.toLowerCase()}.{attach && " Email any supporting files to the Secretariat, quoting this number."}</p>
         ) : (
           <>
             <p className="pc-muted">
