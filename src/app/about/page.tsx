@@ -11,9 +11,9 @@ export const metadata: Metadata = { title: "About PCPA" };
 
 
 /** Wide photo band with a short caption, used to break up the page and back the text with real people and places. */
-function Band({ src, alt, caption, pos = "50% 50%", priority = false }: { src: string; alt: string; caption: string; pos?: string; priority?: boolean }) {
+function Band({ src, alt, caption, pos = "50% 50%", priority = false, tall = false }: { src: string; alt: string; caption: string; pos?: string; priority?: boolean; tall?: boolean }) {
   return (
-    <figure className="pc-band">
+    <figure className={`pc-band${tall ? " pc-band-tall" : ""}`}>
       <Image src={src} alt={alt} fill sizes="(max-width:900px) 100vw, 1000px" style={{ objectPosition: pos }} priority={priority} />
       <figcaption>{caption}</figcaption>
     </figure>
@@ -24,7 +24,7 @@ export default function AboutPage() {
   return (
     <PageFrame title="About PCPA" subtitle="Who we are and what we do" section="about" current="/about">
       <p className="pc-lead">{intro}</p>
-      <Band src="/video/hero-poster.jpg" alt="The PCPA Secretariat building at the Industrial Estate, Multan" caption="The PCPA Secretariat, Industrial Estate, Multan" pos="50% 62%" priority />
+      <Band src="/images/about/secretariat-front.jpg" alt="Front view of the PCPA Secretariat building at the Industrial Estate, Multan" caption="The PCPA Secretariat, Industrial Estate, Multan" pos="50% 60%" priority tall />
       <div className="pc-grid pc-grid-2">
         <div className="pc-card">
           <h2 className="pc-h3">Vision</h2>

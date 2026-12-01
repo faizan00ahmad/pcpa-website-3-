@@ -136,7 +136,9 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
               </li>
             ))}
           </ul>
-          <RequestForm config={requestForm()} />
+          <div id="secretariat-form">
+            <RequestForm config={requestForm()} />
+          </div>
           <p className="pc-muted">
             Prefer to complain or suggest? <Link className="pc-link" href="/complaints">Use the complaints form</Link>.
           </p>

@@ -206,7 +206,7 @@ export const chiefCoordinator = {
   doc: "DL-049",
 };
 
-export const committeeDocs = ["DL-042", "DL-043", "DL-044", "DL-045", "DL-046", "DL-047", "DL-048", "DL-049", "DL-037"];
+export const committeeDocs = ["DL-042", "DL-043", "DL-044", "DL-045", "DL-046", "DL-047", "DL-048", "DL-049"];
 
 export const publicVsConfidential =
   "Public pages show committee composition, approved Terms of Reference, and meeting schedule. Internal case papers, HR evidence and confidential review files remain inside the secure staff workspace.";

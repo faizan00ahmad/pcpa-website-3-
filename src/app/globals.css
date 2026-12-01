@@ -133,7 +133,7 @@ main:focus {
 .pc-lead {
   font-size: 1.15rem;
   color: var(--ink);
-  max-width: 70ch;
+  max-width: none; /* fill the card: no empty strip on its right */
 }
 .pc-muted {
   color: var(--muted);
@@ -535,7 +535,7 @@ main:focus {
   margin-bottom: 20px;
 }
 .pc-article p {
-  max-width: 72ch;
+  max-width: none;
 }
 
 /* Buttons */

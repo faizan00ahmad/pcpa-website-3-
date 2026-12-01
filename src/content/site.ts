@@ -1,7 +1,7 @@
 export const site = {
   name: "PCPA",
   fullName: "Pakistan Crop Protection Association",
-  tagline: "Representing and strengthening Pakistan's crop protection industry",
+  tagline: "Uniting the Industry. Empowering Agriculture. Shaping the Future.",
   description: "Pakistan Crop Protection Association",
   copyright: "© 2026 PCPA – Pakistan Crop Protection Association. All rights reserved.",
   email: "info@pcpa.pk",

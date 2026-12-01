@@ -5,11 +5,12 @@ import type { FieldDef, FormConfig } from "./RequestForm";
 const person: FieldDef = { name: "person", label: "Authorized Person", required: true };
 const email: FieldDef = { name: "email", label: "Email", type: "email", required: true };
 const mobile: FieldDef = { name: "mobile", label: "Mobile", type: "tel", required: true, placeholder: "e.g. 0300-1234567", pattern: "[0-9+\\(\\) \\-]{10,20}" };
-const ptcl: FieldDef = { name: "ptcl", label: "PTCL Number", type: "tel", required: true, placeholder: "e.g. 061-6514174", pattern: "[0-9+\\(\\) \\-]{7,20}" };
+const ptcl: FieldDef = { name: "ptcl", label: "PTCL Number (optional)", type: "tel", placeholder: "e.g. 061-6514174", pattern: "[0-9+\\(\\) \\-]{7,20}" };
 const address: FieldDef = { name: "address", label: "Address", placeholder: "Plot / building, street, area, city", required: true, wide: true };
 /* Asked on the membership application and the renewal. */
 const ceoWhatsapp: FieldDef = { ...mobile, name: "ceo_whatsapp", label: "CEO WhatsApp Number", mark: true };
 
+/* The PTCL number is optional on every form. */
 const contact: FieldDef[] = [email, mobile, ptcl, address];
 
 export const complaintForm: FormConfig = {
@@ -24,7 +25,7 @@ export const complaintForm: FormConfig = {
   fields: [
     { name: "company", label: "Company / Member Name", required: true },
     person,
-    { name: "membership", label: "Membership No. (if applicable)" },
+    { name: "membership", label: "Membership No.", required: true, placeholder: "e.g. PCPA-C-001" },
     ...contact,
     { name: "category", label: "Category", type: "select", options: complaintCategories, required: true },
     { name: "subject", label: "Subject", required: true },
@@ -46,7 +47,13 @@ export const suggestionForm: FormConfig = {
   submitLabel: "Submit Suggestion",
   mailSubject: "Suggestion",
   confidentialNote: undefined,
-  fields: complaintForm.fields.map((f) => (f.name === "category" ? { ...f, options: ["Membership", "Services", "Meetings & Elections", "Website", "Other"] } : f)),
+  fields: complaintForm.fields.map((f) =>
+    f.name === "category"
+      ? { ...f, options: ["Membership", "Services", "Meetings & Elections", "Website", "Other"] }
+      : f.name === "membership"
+        ? { ...f, label: "Membership No. (if applicable)", required: false, mark: false } // mandatory for complaints only
+        : f,
+  ),
 };
 
 export const applyForm: FormConfig = {
@@ -65,7 +72,7 @@ export const applyForm: FormConfig = {
     { name: "designation", label: "Designation", required: true },
     email,
     ceoWhatsapp,
-    { ...ptcl, mark: true },
+    ptcl,
     { name: "city", label: "City", required: true },
     { ...address, label: "Registered Address", mark: true, type: "textarea", rows: 3 },
     { name: "documents", label: "Attach documents (optional)", type: "file", upload: true, wide: true, help: "Up to 5 files: PDF, Word or pictures (JPG, PNG), 20 MB in total. Only the PCPA Secretariat can open them." },
@@ -96,7 +103,7 @@ export const renewForm: FormConfig = {
     person,
     email,
     ceoWhatsapp,
-    { ...ptcl, mark: true },
+    ptcl,
     { ...address, mark: true, type: "textarea", rows: 3 },
     change("new_company", "company name"),
     change("new_person", "authorized person"),
@@ -113,14 +120,14 @@ export const requestForm = (preset?: string): FormConfig => ({
   intro: "Every submission generates a reference number and acknowledgement.",
   prefix: "REQ",
   kind: "Secretariat request",
-  submitLabel: "Start Request",
+  submitLabel: "Submit Request",
   mailSubject: "Secretariat request",
   lookup: "directory",
   fields: [
     { name: "service", label: "Service", type: "select", options: secretariatServices.map((s) => s.title), required: true },
     { name: "company", label: "Company / Member Name", required: true },
     person,
-    ...contact,
+    ...contact.filter((f) => f.name !== "ptcl"), // no PTCL number on the Secretariat request
     { name: "subject", label: "Subject", required: true },
     { name: "description", label: "Details", type: "textarea", required: true },
   ],

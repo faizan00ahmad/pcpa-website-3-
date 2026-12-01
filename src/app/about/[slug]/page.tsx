@@ -34,7 +34,11 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="about" current={href}>
       {slug === "history" && (
         <Statement tag="Our story" src="/images/slider/slide-15.jpg" alt="Members meeting around the table at the PCPA Secretariat" pos="50% 50%">
-          <p className="pc-statement-lead">{history}</p>
+          {history.map((paragraph) => (
+            <p key={paragraph} className="pc-statement-lead">
+              {paragraph}
+            </p>
+          ))}
         </Statement>
       )}
       {slug === "history" && (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageFrame } from "@/components/PageFrame";
 import { Notice } from "@/components/blocks";
@@ -23,7 +24,16 @@ export default async function ComplaintsSub({ params }: { params: Promise<{ slug
   if (!pages[slug]) notFound();
   return (
     <PageFrame title={pages[slug]} subtitle="Complaints & Suggestions" section="complaints" current={`/complaints/${slug}`}>
-      {slug === "suggestion" && <RequestForm config={suggestionForm} />}
+      {slug === "suggestion" && (
+        <>
+          <p>
+            <Link href="/leadership/secretariat#secretariat-form" className="pc-link pc-com-back">
+              <Icon name="arrow" size={14} /> Back to the Secretariat form
+            </Link>
+          </p>
+          <RequestForm config={suggestionForm} />
+        </>
+      )}
       {slug === "track" && <Tracker />}
       {slug === "guidelines" && (
         <>

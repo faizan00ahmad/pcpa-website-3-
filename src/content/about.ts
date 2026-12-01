@@ -7,9 +7,9 @@
 export const intro =
   "The Pakistan Crop Protection Association (PCPA) brings together industry professionals, businesses and stakeholders with a shared commitment to the progress and prosperity of Pakistan’s agricultural sector. As a representative trade body, PCPA fosters collaboration, innovation, knowledge sharing and constructive engagement with government institutions and regulatory authorities. Guided by the principles of integrity, unity and collective growth, the Association is committed to supporting its members, strengthening the crop protection and allied agricultural industries, and building a more productive, sustainable and prosperous agricultural future for Pakistan.";
 
-export const vision = "A trusted, responsible and science-minded crop protection industry that helps Pakistan's farmers protect their harvests and grow sustainably.";
+export const vision = "To be a leading and unified voice of Pakistan’s crop protection and allied agricultural industries, championing innovation, institutional excellence and sustainable agricultural development towards a prosperous and food-secure Pakistan.";
 export const mission =
-  "To represent our members with one clear voice, work constructively with government and regulators, raise professional standards, and promote the safe and responsible use of crop protection products.";
+  "To be the unified voice of Pakistan’s crop protection industry, driving innovation, sustainable agriculture and national prosperity.";
 
 export const objectives = [
   {
@@ -45,7 +45,7 @@ export const principles = [
 
 export const governance = [
   { title: "Elected Executive Committee", text: "Members elect an Executive Committee of Corporate and Associate representatives under the Memorandum and Articles of Association. An Election Commission conducts the elections." },
-  { title: "Cabinet", text: "The Chairman, Senior Vice Chairman, Vice Chairman, Finance Secretary, Legal Secretary and Secretary General lead the Association for the term." },
+  { title: "Cabinet", text: "The Chairman, Senior Vice Chairman, Vice Chairman, Finance Secretary, Legal Secretary, HR and Secretary General lead the Association for the term." },
   { title: "Committees and Coordinators", text: "Committees for HR and IT, finance, legal affairs, fertilizer, technical and strategic planning, fund raising, e-business and artificial intelligence, and high value addition take up their own subjects. A Chief Coordinator handles liaison with officials and government departments." },
   { title: "Secretariat", text: "The Secretary General's office at Multan, supported by the Lahore office, looks after membership, meetings, records and correspondence." },
   { title: "Annual General Meeting", text: "Members meet at the Annual General Meeting held at Multan; AGM 2026 took place on 3 October 2026." },
@@ -67,8 +67,10 @@ export const affiliations = [
   },
 ];
 
-export const history =
-  "PCPA was formed to give Pakistan's crop protection companies a common platform. Today its Secretariat is based at the Industrial Estate, Multan, with an office in Lahore, and its leadership is chosen by the members through elections.";
+export const history = [
+  "The origins of the Pakistan Crop Protection Association (PCPA) can be traced back to the late nineties, when a group of visionary industry leaders came together with a shared objective of establishing a unified representative platform for Pakistan’s crop protection industry. What began as a collective initiative subsequently evolved into a formally recognized national trade body, licensed by the Directorate General of Trade Organisations (DGTO).",
+  "Over the years, PCPA has grown from strength to strength, guided by the vision, dedication and commitment of its founding members and successive leadership. Today, with a membership base of over 400 members across Pakistan, the Association stands as a strong and unified voice of the industry, carrying forward its founding vision of collective progress, institutional excellence and sustainable agricultural development.",
+];
 
 export const milestones = [
   { title: "A line of elected Chairmen", text: "The Association's record of Chairmen runs from 2008 to the present term." },

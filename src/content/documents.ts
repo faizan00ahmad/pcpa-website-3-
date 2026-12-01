@@ -32,7 +32,6 @@ export const categories = [
   "Circulars",
   "Meeting Documents",
   "Notifications",
-  "HR & IT Committee",
   "Committee Documents",
   "Election Documents",
 ] as const;
@@ -64,8 +63,6 @@ const all: DocItem[] = [
   d(52, "Member Undertaking (Mandatory)", "/docs/Member Undertaking (Mandatory).pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
   d(53, "Authority Letter for Voting and representative", "/docs/Authority Letter for Voting and representative.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
   d(54, "Chief Coordinator - Reg Coordinator Verification Form", "/docs/Chief Coordinator - Reg Coordinator Verification Form.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  // HR & IT Committee
-  d(37, "HR Committee Membership Review", "/docs/HR-COMMITTEE-MEMBERSHIP-REVIEW.pdf", "HR & IT Committee", "2026", "PCPA Secretariat", { featured: true, date: "Oct 2026", status: "Latest" }),
   // Committee announcements 2026-28 (recipient mobiles and personal email covered)
   d(42, "HR & IT Committee 2026-28 – Announcement", "/docs/COMMITTEE-HR-IT-2026-28.pdf", "Committee Documents", "2026", "PCPA Secretariat", { featured: true, date: "12 Oct 2026", status: "Latest" }),
   d(43, "Legal Committee 2026-28 – Announcement", "/docs/COMMITTEE-LEGAL-2026-28.pdf", "Committee Documents", "2026", "PCPA Secretariat", { featured: true, date: "12 Oct 2026", status: "Latest" }),
