@@ -59,11 +59,11 @@ const d = (
 
 const all: DocItem[] = [
   // Membership procedure and forms, in the order PCPA asked for
-  d(50, "Membership Procedure", "/docs/PCPA-MEMBERSHIP-PROCEDURE.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  d(51, "Formal Application Form", "/docs/PCPA-FORMAL-APPLICATION-FORM.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  d(52, "Membership Undertaking", "/docs/PCPA-MEMBERSHIP-UNDERTAKING.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  d(53, "Authority Letter", "/docs/PCPA-AUTHORITY-LETTER.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  d(54, "Chief Coordinator Form", "/docs/PCPA-CHIEF-COORDINATOR-FORM.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(50, "Membership Procedure", "/docs/Membership Procedure.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(51, "Formal Application Form", "/docs/Formal Application Form.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(52, "Member Undertaking (Mandatory)", "/docs/Member Undertaking (Mandatory).pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(53, "Authority Letter for Voting and representative", "/docs/Authority Letter for Voting and representative.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(54, "Chief Coordinator - Reg Coordinator Verification Form", "/docs/Chief Coordinator - Reg Coordinator Verification Form.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
   // HR & IT Committee
   d(37, "HR Committee Membership Review", "/docs/HR-COMMITTEE-MEMBERSHIP-REVIEW.pdf", "HR & IT Committee", "2026", "PCPA Secretariat", { featured: true, date: "Oct 2026", status: "Latest" }),
   // Committee announcements 2026-28 (recipient mobiles and personal email covered)
