@@ -12,14 +12,13 @@ import { ECTable } from "@/features/ECTable";
 import { ecAssociate, ecCorporate, ecDeclared } from "@/content/ec-2026-28";
 import { cabinet } from "@/content/people";
 import { ChairmenCatalog } from "@/components/ChairmenCatalog";
-import { committeeDocs, publicVsConfidential } from "@/content/committees";
+import { publicVsConfidential } from "@/content/committees";
 import { CommitteeList } from "@/components/CommitteeList";
-import { SeeMore } from "@/features/SeeMore";
 import { offices } from "@/content/site";
 import { secretariatServices } from "@/content/membership";
 import { RelatedDocs } from "@/components/RelatedDocs";
 import { getDocuments } from "@/lib/server/content";
-import { Avatar } from "@/components/ProfileCards";
+import Image from "next/image";
 
 const svcIcon: Record<string, IconName> = { membership: "users", meeting: "calendar", complaint: "megaphone", document: "doc", member: "shield", general: "mail" };
 
@@ -43,7 +42,6 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
-  const committeeCount = (await getDocuments()).filter((d) => d.places?.includes("committees")).length;
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="leadership" current={`/leadership/${slug}`}>
@@ -81,12 +79,6 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
           <p className="pc-lead">Choose a committee to see its convener and members for the 2026-28 term.</p>
           <CommitteeList />
           <Notice>{publicVsConfidential}</Notice>
-          <RelatedDocs place="committees" take={3} title="Committee documents" intro="Announcement letters and committee forms. Preview here or download the PDF." ids={committeeDocs} />
-          {committeeCount > 3 && (
-            <SeeMore count={committeeCount - 3}>
-              <RelatedDocs place="committees" skip={3} title="More committee documents" headingClass="pc-sr" ids={committeeDocs} notes={{ "DL-037": "HR Committee form (MEM-05) used to record membership admission decisions" }} />
-            </SeeMore>
-          )}
         </>
       )}
 
@@ -116,7 +108,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
                 <ul className="pc-office-people">
                   {o.contacts.map((c) => (
                     <li key={c.name}>
-                      <Avatar name={c.name} size={48} />
+                      {c.photo && <Image className="pc-office-photo" src={c.photo} alt={c.name} width={152} height={184} sizes="76px" />}
                       <div>
                         <strong>{c.name}</strong>
                         <span>{c.role}</span>

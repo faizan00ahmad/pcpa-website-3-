@@ -25,7 +25,7 @@ const rows: [string, string, string][] = [
   ["ehsankarim mehsankarim", "unique", "/images/members/ehsan-karim.jpg"],
   ["naeemimran", "agrica", "/images/members/naeem-imran.jpg"],
   ["muhammadyousafwahla", "excel", "/images/members/yousaf-wahla.jpg"],
-  ["mianiftikhar iftikharahmad", "alghani", "/images/members/white-iftikhar-ahmad.jpg"],
+  ["mianiftikharahmed mianiftikhar iftikharahmad", "alghani", "/images/members/white-iftikhar-ahmad.jpg"],
   ["zulfiqarali", "aims", "/images/members/zulfiqar-ali.jpg"],
   ["hafizmuhammadather", "fairfield", "/images/members/hafiz-ather.jpg"],
   ["muhammadmansoorshahid", "agroone", "/images/members/mansoor-shahid.jpg"],

@@ -6,7 +6,7 @@ export type Person = { name: string; title: string; org?: string; image: string;
 export const cabinet: Person[] = [
   { name: "Muhammad Mushtaq Ahmad", title: "Chairman", image: "/images/leaders/mushtaq-ahmed.jpg", org: "Target Agro Chemicals", address: "Head Office at C-11, Etihad Town, Raiwind Road, Lahore", web: "www.targetagro.com.pk" },
   { name: "Muhammad Altaf Shahid", title: "Senior Vice Chairman", image: "/images/members/white-altaf-shahid.jpg", org: "Solex Chemicals (Pvt.) Ltd.", address: "25-A-II, Industrial Estate, Multan", web: "www.solex.com.pk" },
-  { name: "Iftikhar Ahmad", title: "Vice Chairman", image: "/images/members/white-iftikhar-ahmad.jpg", org: "Al-Ghani International", address: "Plot No. 89, Industrial Estate, Multan" },
+  { name: "Mian Iftikhar Ahmed", title: "Vice Chairman", image: "/images/members/white-iftikhar-ahmad.jpg", org: "Al-Ghani International", address: "Plot No. 89, Industrial Estate, Multan" },
   { name: "Muhammad Farooq", title: "Finance Secretary", image: "/images/leaders/farooq-hasnain.jpg", org: "Topsun Chemicals Enterprises", address: "93-A, Khayban-e-Sarwar, DG Khan", web: "www.topsunchemical.com" },
   { name: "Asfand Riaz Goraya", title: "Legal Secretary", image: "/images/leaders/asfand-goraya.jpg", org: "Agro Zat International", address: "10-11 Km, Lahore Side, Near Attawa Restaurant, G.T. Road, Gujranwala", web: "www.agrozatinternational.com" },
 ];

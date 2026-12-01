@@ -5,7 +5,6 @@ import { PageFrame } from "@/components/PageFrame";
 import { Notice } from "@/components/blocks";
 import { Icon } from "@/components/Icon";
 import { ProfileCards, type Profile } from "@/components/ProfileCards";
-import { CommitteeLetter } from "@/components/CommitteeLetter";
 import { committees, type CommitteeMember } from "@/content/committees";
 import { photoOf } from "@/content/member-photos";
 
@@ -61,8 +60,6 @@ export default async function CommitteePage({ params }: Props) {
         </>
       )}
       {c.note && <Notice>{c.note}</Notice>}
-
-      {c.doc && <CommitteeLetter id={c.doc} />}
     </PageFrame>
   );
 }

@@ -126,7 +126,7 @@ M. Latif Khan
 Qamar Awais
 Naeem Imran
 Maqbool Ahmad
-Mian Iftikhar
+Mian Iftikhar Ahmed
 Nazar Hussain Tariq
 Khalid Mehmood
 M. Yousaf Wahla

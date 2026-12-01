@@ -4,9 +4,6 @@ import { Icon, type IconName } from "@/components/Icon";
 import { initialsOf } from "@/components/ProfileCards";
 import { photoOf } from "@/content/member-photos";
 import { chiefCoordinator, committees, type Committee } from "@/content/committees";
-import { getDocuments } from "@/lib/server/content";
-import { PreviewButton } from "@/features/PreviewButton";
-import { withSizes } from "@/lib/docs";
 
 type FeatureProps = {
   id: string;
@@ -20,15 +17,13 @@ type FeatureProps = {
   mark?: string;
   /** Portrait shown in the circle instead of initials */
   photo?: string;
-  doc?: string;
   href?: string;
   /** Text of the button that opens `href` */
   view?: string;
 };
 
 /** The large green card used for every committee and for the Chief Coordinator. */
-async function Feature({ id, tag, tagIcon, name, meta, text, mark, photo, doc, href, view = "View committee" }: FeatureProps) {
-  const [d] = withSizes((await getDocuments()).filter((x) => x.id === doc));
+function Feature({ id, tag, tagIcon, name, meta, text, mark, photo, href, view = "View committee" }: FeatureProps) {
   return (
     <section className="pc-chief" aria-labelledby={id}>
       <span className="pc-chief-mark" aria-hidden={photo ? undefined : true}>
@@ -55,12 +50,6 @@ async function Feature({ id, tag, tagIcon, name, meta, text, mark, photo, doc, h
               {view} <Icon name="arrow" size={16} />
             </Link>
           )}
-          {d && <PreviewButton title={d.title} file={d.file} category={d.category} date={d.date ?? d.year} size={d.size} />}
-          {d && (
-            <a className="pc-chief-dl" href={d.file} download aria-label={`Download ${d.title}`}>
-              <Icon name="download" size={16} /> Letter
-            </a>
-          )}
         </div>
       </div>
     </section>
@@ -80,16 +69,15 @@ function CommitteeCard({ c }: { c: Committee }) {
         { icon: "users", text: c.convener ? "Convener" : undefined },
         { icon: "building", text: c.convener?.company },
       ]}
-      doc={c.doc}
-      // no button when the committee's page would show nothing beyond this card (convener only, no letter)
-      href={c.members.length || c.coConvener || c.doc ? `/leadership/committees/${c.slug}` : undefined}
+      // no button when the committee's page would show nothing beyond this card (convener only)
+      href={c.members.length || c.coConvener ? `/leadership/committees/${c.slug}` : undefined}
     />
   );
 }
 
 /** Main committees first, then the other committees, and the Chief Coordinator (with the Regional Coordinators) last. */
 export function CommitteeList() {
-  const { person, text, doc } = chiefCoordinator;
+  const { person, text } = chiefCoordinator;
   return (
     <>
       <h2 className="pc-h2">Main committees</h2>
@@ -119,7 +107,6 @@ export function CommitteeList() {
           { icon: "pin", text: person.area },
         ]}
         text={text}
-        doc={doc}
         href="/leadership/committees/regional-coordinators"
         view="View Regional Coordinators"
       />

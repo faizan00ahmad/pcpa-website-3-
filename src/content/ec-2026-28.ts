@@ -36,7 +36,7 @@ export const ecAssociate: Member[] = rows("Associate", [
   ["793", "Ehsan Karim", "Unique Agro Sciences"],
   ["797", "Naeem Imran", "Agrica Chemicals"],
   ["769", "Muhammad Yousaf Wahla", "Excel Crop Care"],
-  ["630", "Mian Iftikhar", "Al-Ghani International"],
+  ["630", "Mian Iftikhar Ahmed", "Al-Ghani International"],
   ["912", "Zulfiqar Ali", "Aims Agro Chemicals"],
   ["930", "Hafiz Muhammad Ather", "Fairfield Enterprises"],
   ["949", "Muhammad Mansoor Shahid", "Agro One Enterprises"],

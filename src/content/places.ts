@@ -6,7 +6,6 @@ export const places = [
   { key: "membership-directory", label: "Membership – member directory" },
   { key: "membership-renew", label: "Membership – renew" },
   { key: "cabinet", label: "Leadership – cabinet" },
-  { key: "committees", label: "Leadership – committees" },
   { key: "governance", label: "About – governance" },
   { key: "meetings", label: "Meetings" },
   { key: "elections", label: "Elections" },

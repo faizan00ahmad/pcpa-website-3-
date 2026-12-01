@@ -417,6 +417,7 @@
 .pc-office-people strong { overflow-wrap: anywhere; }
 .pc-office-people span { font-size: 0.84rem; color: var(--fg-2); }
 .pc-office-people .pc-prof-photo { border-radius: 14px; font-size: 1rem; }
+img.pc-office-photo { width: 76px; height: 92px; border-radius: 14px; object-fit: cover; object-position: top; background: #fff; }
 .pc-office-main { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.92rem; color: var(--fg-2); }
 .pc-svc { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 14px 0 28px; padding: 0; list-style: none; }
 .pc-svc-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--glass-in); border: 1px solid var(--line); }
@@ -863,3 +864,7 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-mcards .pc-mcard-head { display: block; }
 .pc-mcards .pc-mcard { border-top: 3px solid var(--accent); }
 .pc-person-none { display: grid; place-items: center; aspect-ratio: 1; color: var(--accent); }
+
+/* Office contact without a photo: name and phone button only */
+.pc-office-people li:not(:has(.pc-office-photo)) { grid-template-columns: minmax(0, 1fr) auto; }
+@media (max-width: 600px) { .pc-office-people li:not(:has(.pc-office-photo)) { grid-template-columns: minmax(0, 1fr); } }

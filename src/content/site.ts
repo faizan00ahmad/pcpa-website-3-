@@ -21,7 +21,7 @@ export const socialLinks = socialProfiles.filter((s) => s.href);
 export const officialEmails = [
   { role: "General enquiries", name: "PCPA Secretariat", email: "info@pcpa.pk" },
   { role: "Chairman", name: "Muhammad Mushtaq Ahmad", email: "chairman@pcpa.pk" },
-  { role: "Vice Chairman", name: "Iftikhar Ahmad", email: "vicechairman@pcpa.pk" },
+  { role: "Vice Chairman", name: "Mian Iftikhar Ahmed", email: "vicechairman@pcpa.pk" },
   { role: "Secretary General", name: "Muhammad Ali Raza", email: "secretarygeneral@pcpa.pk" },
   { role: "Finance Secretary", name: "Muhammad Farooq", email: "finance@pcpa.pk" },
   { role: "Legal Secretary", name: "Asfand Riaz Goraya", email: "legal@pcpa.pk" },
@@ -38,7 +38,7 @@ export const offices = {
     /** GPS position of the pin on the Contact page map. APPROXIMATE: replace with the exact pin (Google Maps: long-press the office entrance, copy the coordinates). */
     geo: { lat: 30.128036, lon: 71.386444 },
     contacts: [
-      { name: "Muhammad Ali Raza", role: "Secretary General", phone: "0347-1415161" },
+      { name: "Muhammad Ali Raza", role: "Secretary General", phone: "0347-1415161", photo: "/images/members/white-ali-raza.jpg" },
       { name: "Muhammad Mubashir", role: "Office Secretary, Multan", phone: "0301-0690606" },
     ],
   },
@@ -50,7 +50,7 @@ export const offices = {
     /** APPROXIMATE (Raiwind Road, Lahore area): confirm the exact position of the Etihad Town office and correct if needed. */
     geo: { lat: 31.393806, lon: 74.230122 },
     contacts: [
-      { name: "Muhammad Sarwar Rahi", role: "Executive Director", phone: "0333-5889911" },
+      { name: "Muhammad Sarwar Rahi", role: "Executive Director", phone: "0333-5889911", photo: "/images/members/white-sarwar-rahi.jpg" },
       { name: "Rana Mughees Iqbal", role: "Office Secretary, Lahore", phone: "0306-0525229" },
     ],
   },

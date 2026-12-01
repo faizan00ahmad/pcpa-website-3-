@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
 import { Icon } from "@/components/Icon";
-import { Avatar } from "@/components/ProfileCards";
+import Image from "next/image";
 import { ContactMap } from "@/features/ContactMap";
 import { RequestForm } from "@/features/RequestForm";
 import { contactForm } from "@/features/forms";
@@ -109,7 +109,7 @@ export default function ContactPage() {
             <ul className="pc-office-people">
               {o.contacts.map((c) => (
                 <li key={c.name}>
-                  <Avatar name={c.name} size={48} />
+                  {c.photo && <Image className="pc-office-photo" src={c.photo} alt={c.name} width={152} height={184} sizes="76px" />}
                   <div>
                     <strong>{c.name}</strong>
                     <span>{c.role}</span>
