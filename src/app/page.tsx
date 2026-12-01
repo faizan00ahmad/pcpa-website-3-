@@ -13,7 +13,7 @@ import { offices, site } from "@/content/site";
 /** An entry without `image` shows a plain placeholder; add the Legal Advisor's name and photo when PCPA supplies them. */
 const officeAdmin: { title: string; name?: string; image?: string; href: string }[] = [
   { title: "Secretary General", name: "Muhammad Ali Raza", image: "/images/members/white-ali-raza.jpg", href: "/leadership/secretariat" },
-  { title: "Executive Director", name: "Muhammad Sarwar Rahi", image: "/images/leaders/sarwar-rahi.jpg", href: "/leadership/secretariat" },
+  { title: "Executive Director", name: "Muhammad Sarwar Rahi", image: "/images/members/white-sarwar-rahi.jpg", href: "/leadership/secretariat" },
   { title: "Legal Advisor", href: "/leadership/secretariat" },
   { title: "HR Convener", name: "Choudhry Usman Rafique", image: "/images/members/usman-rafique.jpg", href: "/leadership/committees/hr-it" },
 ];

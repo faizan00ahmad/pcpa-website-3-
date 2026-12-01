@@ -835,7 +835,7 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-choice-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .pc-choice-item { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 10px 14px; border: 1px solid var(--line-strong); border-radius: 14px; font-weight: 600; cursor: pointer; }
 .pc-choice-item input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-.pc-choice-item:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pc-choice-item:has(input:checked) { border-color: var(--accent); }
 .pc-choice-item:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 520px) { .pc-choice-row { grid-template-columns: minmax(0, 1fr); } }
 .pc-mandatory{font-weight:600;color:var(--danger)}
@@ -852,9 +852,13 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-refpop .pc-actions { justify-content: center; flex-wrap: wrap; }
 
 /* Home: office administration */
-.pc-people-4 { grid-template-columns: repeat(auto-fit, minmax(150px, 260px)); justify-content: center; }
+/* four cards, each the same width as a cabinet card (six to a row, 18px gaps) */
+.pc-people-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(66.667% - 6px); margin-inline: auto; }
+.pc-people-4 .pc-person-photo { background: #fff; }
+@media (max-width: 1000px) { .pc-people-4 { width: 100%; } }
+@media (max-width: 600px) { .pc-people-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Member directory: text-only cards (no pictures) */
 .pc-mcards .pc-mcard-head { display: block; }
 .pc-mcards .pc-mcard { border-top: 3px solid var(--accent); }
-.pc-person-none { display: grid; place-items: center; aspect-ratio: 1; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.pc-person-none { display: grid; place-items: center; aspect-ratio: 1; color: var(--accent); }
