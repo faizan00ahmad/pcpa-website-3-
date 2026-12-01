@@ -85,8 +85,7 @@ export default async function Home() {
             </Link>
           </header>
           <div className="pc-grid pc-grid-6 pc-people pc-home-cabinet">
-            {/* the Secretary General is shown under Office Administration below */}
-            {cabinet.filter((p) => p.title !== "Secretary General").map((p) => (
+            {cabinet.map((p) => (
               <PersonCard key={p.name} p={p} href="/leadership/cabinet" />
             ))}
           </div>
