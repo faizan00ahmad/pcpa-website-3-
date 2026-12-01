@@ -4,19 +4,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Icon } from "@/components/Icon";
 import { PageFrame } from "@/components/PageFrame";
-import { news } from "@/content/news";
+import { getNews } from "@/lib/server/content";
 
-export function generateStaticParams() {
-  return news.map((n) => ({ slug: n.slug }));
-}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  return { title: news.find((n) => n.slug === slug)?.shortTitle ?? "News" };
+  return { title: (await getNews()).find((n) => n.slug === slug)?.shortTitle ?? "News" };
 }
 
 export default async function NewsPost({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = news.find((n) => n.slug === slug);
+  const post = (await getNews()).find((n) => n.slug === slug);
   if (!post) notFound();
   return (
     <PageFrame banner="spraying" title={post.title} subtitle={`${post.published} · ${post.author}`}>

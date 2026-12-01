@@ -1,0 +1,172 @@
+import "server-only";
+import nodemailer from "nodemailer";
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { attachmentsOf } from "@/features/attachments";
+import { updateChoice } from "@/features/forms";
+import { db } from "./db";
+import { readPrivate } from "./files";
+import { formFor, getSubmission, type Submission } from "./submissions";
+
+/*
+ * Emails every website form to HR with a copy to the Secretary General, through the PCPA mail server.
+ * Settings come from .env.local (or the hosting control panel), never from the code:
+ *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and optionally MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_TEST_TO.
+ * MAIL_TEST_TO sends everything to that one address only, for trying the setup safely.
+ */
+
+const MAX_ATTACHED = 15 * 1024 * 1024; // many mail servers refuse more
+
+function settings() {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_TEST_TO } = process.env;
+  if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
+  const port = Number(SMTP_PORT) || 465;
+  return {
+    transport: { host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS }, connectionTimeout: 20_000, socketTimeout: 60_000 },
+    from: MAIL_FROM || SMTP_USER,
+    to: MAIL_TEST_TO || MAIL_TO || "hr@pcpa.pk",
+    cc: MAIL_TEST_TO ? undefined : MAIL_CC || "secretarygeneral@pcpa.pk",
+  };
+}
+
+export const mailConfigured = () => settings() !== null;
+
+/** "Membership Application - Company - PCPA-MEM-2026-123456" */
+function subjectOf(s: Submission): string {
+  const type =
+    s.kind === "Membership renewal"
+      ? s.data.request_type === updateChoice
+        ? "Membership Update"
+        : "Membership Renewal"
+      : s.kind.replace(/\b\w/g, (c) => c.toUpperCase());
+  const who = s.data.company || s.data.person || "";
+  const position = s.kind === "Career application" && s.data.subject ? `${s.data.subject} - ` : "";
+  return [type, `${position}${who}`.trim(), s.ref].filter(Boolean).join(" - ").replace(/[\r\n]+/g, " ");
+}
+
+/** The filled-in fields, with the labels the visitor saw. */
+function linesOf(s: Submission): [string, string][] {
+  const fields = formFor(s.ref.split("-")[1])?.fields ?? [];
+  const rows: [string, string][] = [];
+  for (const f of fields) {
+    if (f.type === "file") continue;
+    const value = s.data[f.name];
+    if (!value) continue;
+    rows.push([f.label.replace(/\?\s*\(Renew \/ Update\)/, "?"), value]);
+  }
+  const files = attachmentsOf(s.data);
+  if (files.length) rows.push(["Documents", files.map((a) => a.name).join(", ")]);
+  return rows;
+}
+
+/** A plain A4 summary of the submission. Characters the built-in font cannot draw are shown as "?". */
+async function pdfOf(s: Submission, title: string): Promise<Buffer> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const printable = (t: string) => t.replace(/[^\n\x20-\x7e\xa0-\xff–—‘’“”•]/g, "?");
+  const wrap = (text: string, width: number, size: number) => {
+    const out: string[] = [];
+    for (const paragraph of printable(text).split("\n")) {
+      let line = "";
+      for (let word of paragraph.split(/\s+/)) {
+        while (font.widthOfTextAtSize(word, size) > width) {
+          let cut = word.length - 1;
+          while (cut > 1 && font.widthOfTextAtSize(word.slice(0, cut), size) > width) cut--;
+          if (line) out.push(line), (line = "");
+          out.push(word.slice(0, cut));
+          word = word.slice(cut);
+        }
+        const next = line ? `${line} ${word}` : word;
+        if (font.widthOfTextAtSize(next, size) > width) out.push(line), (line = word);
+        else line = next;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+
+  let page = doc.addPage([595, 842]);
+  let y = 790;
+  const need = (h: number) => {
+    if (y - h < 50) (page = doc.addPage([595, 842])), (y = 790);
+  };
+  const green = rgb(0.04, 0.29, 0.18);
+  page.drawText("Pakistan Crop Protection Association", { x: 50, y, size: 16, font: bold, color: green });
+  y -= 22;
+  page.drawText(printable(title), { x: 50, y, size: 12, font: bold });
+  y -= 16;
+  page.drawText(`Reference ${s.ref} · received ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
+  y -= 26;
+  for (const [label, value] of linesOf(s)) {
+    const left = wrap(label, 150, 9.5);
+    const right = wrap(value, 325, 10);
+    const rows = Math.max(left.length, right.length);
+    need(rows * 13 + 8);
+    for (let i = 0; i < rows; i++) {
+      need(13);
+      if (left[i]) page.drawText(left[i], { x: 50, y, size: 9.5, font: bold });
+      if (right[i]) page.drawText(right[i], { x: 215, y, size: 10, font });
+      y -= 13;
+    }
+    y -= 3;
+    page.drawLine({ start: { x: 50, y: y + 6 }, end: { x: 545, y: y + 6 }, thickness: 0.5, color: rgb(0.82, 0.86, 0.84) });
+    y -= 6;
+  }
+  return Buffer.from(await doc.save());
+}
+
+async function record(ref: string, status: "sent" | "failed" | "off", error = "") {
+  await (await db()).execute({ sql: "UPDATE submissions SET mail_status = ?, mail_error = ? WHERE ref = ?", args: [status, error.slice(0, 300), ref] });
+}
+
+/** Sends one saved submission and notes the outcome on it. Never throws: the submission is already safe in the database. */
+export async function mailSubmission(ref: string): Promise<boolean> {
+  try {
+    const config = settings();
+    if (!config) {
+      await record(ref, "off");
+      return false;
+    }
+    const s = await getSubmission(ref);
+    if (!s) return false;
+    const subject = subjectOf(s);
+    const rows = linesOf(s);
+    const attachments: { filename: string; content: Buffer }[] = [{ filename: `${s.ref}.pdf`, content: await pdfOf(s, subject.split(" - ")[0]) }];
+    let size = 0;
+    const skipped: string[] = [];
+    for (const a of attachmentsOf(s.data)) {
+      const content = size + a.size <= MAX_ATTACHED ? await readPrivate(a.file) : null;
+      if (!content) {
+        skipped.push(a.name);
+        continue;
+      }
+      size += a.size;
+      attachments.push({ filename: a.name, content });
+    }
+    const text = [
+      `${subject.split(" - ")[0]} received through the PCPA website.`,
+      `Reference: ${s.ref}`,
+      "",
+      ...rows.map(([label, value]) => `${label}: ${value}`),
+      "",
+      skipped.length ? `Not attached (too large or missing); download from the admin panel: ${skipped.join(", ")}` : "",
+    ]
+      .join("\n")
+      .trim();
+    await nodemailer.createTransport(config.transport).sendMail({
+      from: { name: "PCPA Website", address: config.from },
+      to: config.to,
+      cc: config.cc,
+      replyTo: /^[^\s@]+@[^\s@]+$/.test(s.data.email ?? "") ? s.data.email : undefined,
+      subject,
+      text,
+      attachments,
+    });
+    await record(ref, "sent");
+    return true;
+  } catch (error) {
+    console.error("email not sent for", ref, error);
+    await record(ref, "failed", error instanceof Error ? error.message : "unknown error").catch(() => {});
+    return false;
+  }
+}

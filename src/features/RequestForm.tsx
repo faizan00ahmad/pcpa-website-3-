@@ -1,19 +1,36 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { directory } from "@/content/directory";
-import { mailto, makeRef, readStore, writeStore } from "@/lib/util";
+import { accept, attachmentError } from "@/features/attachments";
+import { companyNames, lookupMember } from "@/features/member";
+import { renewChoice, updateChoice } from "@/features/forms";
+import { submitForm } from "@/features/submit";
+import { formRecipients, mailto, makeRef, readStore, writeStore } from "@/lib/util";
 
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "email" | "tel" | "select" | "textarea" | "file" | "checkbox";
+  type?: "text" | "email" | "tel" | "select" | "textarea" | "file" | "checkbox" | "change" | "choice";
+  /** For "change" fields: the question on the tick box, and the kind of value asked for once ticked. */
+  ask?: string;
+  inputType?: "text" | "email" | "tel" | "textarea";
+  /** Height of a textarea, in lines. */
+  rows?: number;
   required?: boolean;
   options?: string[];
   placeholder?: string;
   help?: string;
   wide?: boolean;
+  /** Writes "(Mandatory)" beside the label. */
+  mark?: boolean;
+  /** Regular expression the typed value must match. */
+  pattern?: string;
+  /** A file field whose files are sent with the form (otherwise the sender is asked to email them). */
+  upload?: boolean;
+  /** Upload fields: only one file, and which kinds the file picker offers. */
+  single?: boolean;
+  accept?: string;
 };
 
 export type FormConfig = {
@@ -25,121 +42,277 @@ export type FormConfig = {
   submitLabel: string;
   mailSubject: string;
   confidentialNote?: string;
-  /** "directory": the field named `lookupField` is a membership number; a match in the member directory fills in the member's details. */
+  /** "directory": typing a company name, or a membership number in the field named `lookupField`, fills the form from the member directory. */
   lookup?: "directory";
   lookupField?: string;
 };
 
-export type StoredRecord = { ref: string; kind: string; createdAt: string; status: string; summary: string; sent?: boolean };
+export type StoredRecord = { ref: string; kind: string; createdAt: string; status: string; summary: string; sent?: boolean; contact?: string };
 
-/**
- * Optional online delivery. Set NEXT_PUBLIC_FORM_ENDPOINT (for example a Formspree or Web3Forms URL, or the Secretariat's own API)
- * and submissions are posted there as JSON. Without it, the form falls back to email / copy / download so nothing is lost.
- */
-const ENDPOINT = process.env.NEXT_PUBLIC_FORM_ENDPOINT || "";
 export const RECORDS_KEY = "pcpa-records";
 
-/** Request form: validates, creates a reference number, delivers it online when an endpoint is configured and otherwise hands the details over by email, copy or download. */
+/** Request form: sends the details to the website's database. If that fails (or the server cannot keep them), they can be sent by email, copy or download. */
+/** Shown once after a complaint is received, so the reference number is not missed. */
+function RefPopup({ reference }: { reference: string }) {
+  const box = useRef<HTMLDialogElement>(null);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!box.current?.open) box.current?.showModal();
+  }, []);
+  return (
+    <dialog ref={box} className="pc-refpop" aria-labelledby="refpop-title">
+      <span className="pc-icon pc-icon-lg">
+        <Icon name="check" size={26} />
+      </span>
+      <h2 id="refpop-title" className="pc-h3">
+        Complaint received
+      </h2>
+      <p>Your reference number is</p>
+      <p className="pc-ref">{reference}</p>
+      <p className="pc-muted">Save this number. You need it, with your email or mobile, to track the status.</p>
+      <div className="pc-actions">
+        <button
+          type="button"
+          className="pc-btn pc-btn-primary"
+          onClick={() =>
+            navigator.clipboard
+              ?.writeText(reference)
+              .then(() => setCopied(true))
+              .catch(() => {})
+          }
+        >
+          {copied ? "Copied" : "Copy number"}
+        </button>
+        <a className="pc-btn pc-btn-outline" href="/complaints/track">
+          Track status
+        </a>
+        <button type="button" className="pc-btn pc-btn-outline" onClick={() => box.current?.close()}>
+          Close
+        </button>
+      </div>
+    </dialog>
+  );
+}
+
 export function RequestForm({ config, defaults = {} }: { config: FormConfig; defaults?: Record<string, string> }) {
   const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
-  const [match, setMatch] = useState<{ ok: boolean; text: string } | null>(null);
-  const filled = useRef(false);
+  const [match, setMatch] = useState<{ ok: boolean; text: string; at: string } | null>(null);
+  const [names, setNames] = useState<string[]>([]);
+  const asked = useRef(false);
+  /** Renew form: what the visitor chose to do, and which details they ticked to change. */
+  const [choice, setChoice] = useState("");
+  const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  const updating = choice === updateChoice;
+  const latest = useRef("");
 
+  const lookup = config.lookup === "directory";
   const lookupName = config.lookupField ?? "membership";
+  const listId = `companies-${config.prefix}`;
+  const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 
-  /** Builds PCPA-C-001 while the member types: the prefix and dashes are added for them (C unless they type A). */
+  /** The suggestion list is fetched once, when the visitor first reaches the company field. */
+  function loadNames() {
+    if (asked.current) return;
+    asked.current = true;
+    companyNames()
+      .then(setNames)
+      .catch(() => (asked.current = false));
+  }
+
+  /** Builds PCPA-C-094 / PCPA-A-885 (class letter and MS #) while the member types: the prefix and dashes are added for them (C unless they type A). */
   function formatMemberNo(value: string, deleting: boolean) {
     const raw = value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (!raw || "PCPA".startsWith(raw)) return raw === "PCPA" && !deleting ? "PCPA-" : raw;
     const rest = raw.replace(/^PCPA/, "");
     const cls = /^[CA]/.test(rest) ? rest[0] : "C";
-    const digits = rest.replace(/\D/g, "").slice(0, 3);
+    const digits = rest.replace(/\D/g, "").slice(0, 4);
     if (!digits) return deleting ? `PCPA-${/^[CA]/.test(rest) ? cls : ""}` : `PCPA-${cls}-`;
     return `PCPA-${cls}-${digits}`;
   }
 
+  /** Forms that ask for the class first: the number's prefix follows the class chosen there. */
+  const position = (name: string) => config.fields.findIndex((f) => f.name === name);
+  const classFirst = position("membership_class") >= 0 && position("membership_class") < position(lookupName);
+  const prefixOf = (cls: string) => (cls === "Associate" ? "PCPA-A-" : "PCPA-C-");
+
   function onMemberInput(e: React.ChangeEvent<HTMLInputElement>) {
     const deleting = (e.nativeEvent as InputEvent).inputType?.startsWith("delete") ?? false;
-    e.target.value = formatMemberNo(e.target.value, deleting);
+    const cls = e.target.form?.elements.namedItem("membership_class") as HTMLSelectElement | null;
+    if (!classFirst || !cls) {
+      e.target.value = formatMemberNo(e.target.value, deleting);
+      return;
+    }
+    if (cls.value) {
+      const prefix = prefixOf(cls.value);
+      // deleting into the prefix clears the number and asks for the class again
+      if (deleting && !e.target.value.toUpperCase().startsWith(prefix)) {
+        e.target.value = "";
+        cls.value = "";
+        return;
+      }
+      const typed = e.target.value.toUpperCase();
+      const digits = (typed.startsWith(prefix) ? typed.slice(prefix.length) : typed).replace(/\D/g, "").slice(0, 4);
+      e.target.value = prefix + digits;
+    } else {
+      e.target.value = formatMemberNo(e.target.value, deleting);
+      const letter = /^PCPA-([CA])/.exec(e.target.value)?.[1];
+      if (letter) cls.value = letter === "A" ? "Associate" : "Corporate";
+    }
   }
 
-  /** Leaving the field completes the number: PCPA-C-7 becomes PCPA-C-007. */
+  /** The class was chosen: write its prefix into the number field, keeping any digits already there. */
+  function onClassChosen(form: HTMLFormElement, cls: string) {
+    const input = form.elements.namedItem(lookupName) as HTMLInputElement | null;
+    if (!input) return;
+    const digits = input.value.replace(/\D/g, "").slice(0, 4);
+    input.value = cls ? prefixOf(cls) + digits : "";
+    delete input.dataset.auto;
+    runLookup(form, lookupName, digits.length >= 3 ? input.value : "");
+    input.focus();
+  }
+
+  /** Leaving the field completes a short number: PCPA-C-4 becomes PCPA-C-004. */
   function onMemberBlur(e: React.FocusEvent<HTMLInputElement>) {
     const m = e.target.value.match(/^(PCPA-[CA]-)(\d{1,2})$/);
     if (!m || !e.target.form) return;
     e.target.value = m[1] + m[2].padStart(3, "0");
-    runLookup(e.target.form, e.target.value);
+    runLookup(e.target.form, lookupName, e.target.value);
   }
 
-  /** Membership number typed: look it up in the member directory and fill the related fields. */
+  /** Values put in by the lookup are marked, so they can be replaced or cleared later; anything typed by hand is never touched. */
+  function clearFilled(form: HTMLFormElement, keep = "") {
+    form.querySelectorAll<HTMLInputElement | HTMLSelectElement>("[data-auto]").forEach((el) => {
+      if (el.name !== keep) el.value = "";
+      delete el.dataset.auto;
+    });
+  }
+
   function onChange(e: React.FormEvent<HTMLFormElement>) {
     const t = e.target as HTMLInputElement;
-    if (config.lookup !== "directory" || t.name !== lookupName) return;
-    runLookup(e.currentTarget, t.value);
+    delete t.dataset.auto; // edited by hand
+    if (t.name === "request_type") {
+      setChoice(t.value);
+      setTicked({});
+      return;
+    }
+    if (!lookup) return;
+    if (classFirst && t.name === "membership_class") {
+      onClassChosen(e.currentTarget, t.value);
+      return;
+    }
+    if (t.name === lookupName) {
+      const value = t.value.trim().toUpperCase();
+      // MS numbers have up to four digits: look up once at least three are typed
+      runLookup(e.currentTarget, lookupName, /^PCPA-[CA]-\d{3,4}$/.test(value) ? value : "");
+    } else if (t.name === "company") {
+      const found = names.find((n) => plain(n) === plain(t.value));
+      runLookup(e.currentTarget, "company", found ?? "");
+    }
   }
 
-  function runLookup(form: HTMLFormElement, typed: string) {
-    const value = typed.trim().toUpperCase().replace(/\s+/g, "");
-    const set = (name: string, v: string) => {
-      const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
-      if (el) el.value = v;
-    };
-    const found = value ? directory.find((d) => d.no.toUpperCase() === value) : undefined;
-    if (found) {
-      set("company", found.company);
-      set("membership_class", found.cls);
-      set("person", found.person ?? "");
-      set("email", found.email ?? "");
-      filled.current = true;
-      const missing = [!found.person && "authorized person", !found.email && "email"].filter(Boolean).join(" and ");
-      setMatch({
-        ok: true,
-        text: `Member found: ${found.company} · ${found.cls} · ${found.city}. ${missing ? `The member list has no ${missing}, so please type it below.` : "Details filled in below; please check them."}`,
-      });
-    } else {
-      if (filled.current) {
-        for (const name of ["company", "membership_class", "person", "email"]) set(name, "");
-        filled.current = false;
-      }
-      setMatch(value.length >= 10 ? { ok: false, text: "No member found with this number. Check it, or fill in the details below by hand." } : null);
+  async function runLookup(form: HTMLFormElement, source: string, query: string) {
+    latest.current = query;
+    if (!query) {
+      clearFilled(form, source);
+      setMatch(null);
+      return;
     }
+    const found = await lookupMember(query).catch(() => null);
+    if (latest.current !== query) return; // more was typed while waiting
+    if (!found) {
+      clearFilled(form, source);
+      setMatch({ ok: false, at: source, text: "No member found. Check it, or fill in the details by hand." });
+      return;
+    }
+    const values: Record<string, string> = {
+      [lookupName]: found.no,
+      company: found.company,
+      membership_class: found.cls,
+      person: found.person ?? "",
+      email: found.email ?? "",
+      contact: found.email ?? "",
+      city: found.city === "Not listed" ? "" : found.city,
+    };
+    for (const [name, value] of Object.entries(values)) {
+      const el = form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
+      // a field holding only the number prefix counts as empty; a lookup by company name also decides the class
+      const empty = !el?.value || /^PCPA-[CA]-$/.test(el.value) || (name === "membership_class" && source === "company");
+      if (!el || name === source || (!empty && !el.dataset.auto)) continue;
+      el.value = value;
+      if (value) el.dataset.auto = "1";
+      else delete el.dataset.auto;
+    }
+    const has = (name: string) => config.fields.some((f) => f.name === name);
+    const missing = [!found.person && has("person") && "authorized person", !found.email && (has("email") || has("contact")) && "email"].filter(Boolean).join(" and ");
+    setMatch({
+      ok: true,
+      at: source,
+      text: `Member found: ${found.company} · ${found.cls} · ${found.city}. ${missing ? `The member list has no ${missing}, so please type it.` : "Details filled in; please check them."}`,
+    });
   }
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const f = new FormData(form);
-    const ref = makeRef(config.prefix);
-    const lines = [`Reference: ${ref}`, `Type: ${config.kind}`, ""];
-    const payload: Record<string, string> = { reference: ref, type: config.kind };
+    const values: Record<string, string> = {};
+    const details: string[] = [];
     for (const fd of config.fields) {
       if (fd.type === "file") continue;
       const v = f.get(fd.name);
-      const val = fd.type === "checkbox" ? (v ? "Yes" : "No") : String(v ?? "").trim();
-      lines.push(`${fd.label}: ${val}`);
-      payload[fd.name] = val;
+      values[fd.name] = String(v ?? "").trim();
+      if (fd.type === "change" && !values[fd.name]) continue; // only the changes asked for
+      details.push(`${fd.label}: ${fd.type === "checkbox" ? (v ? "Yes" : "No") : values[fd.name]}`);
     }
-    const summary = String(f.get("subject") || f.get("company") || config.kind).slice(0, 80);
+    const summary = (values.subject || values.company || values.person || config.kind).slice(0, 80);
+    let ref = "";
     let sent = false;
     let failed = false;
-    if (ENDPOINT) {
-      setBusy(true);
-      try {
-        const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...payload, _subject: `${config.kind} ${ref}` }) });
-        sent = res.ok;
-        failed = !res.ok;
-      } catch {
-        failed = true;
-      }
-      setBusy(false);
+    setError("");
+    if (updating && !config.fields.some((fd) => fd.type === "change" && ticked[fd.name])) {
+      setError("Choose at least one detail to change.");
+      return;
     }
+    const uploads = new FormData();
+    for (const fd of config.fields) {
+      if (fd.type !== "file" || !fd.upload) continue;
+      for (const v of f.getAll(fd.name)) if (v instanceof File && v.size > 0) uploads.append(fd.name, v);
+    }
+    const files = Array.from(uploads.values()) as File[];
+    const problem = attachmentError(files);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    if (files.length) details.push(`Documents: ${files.map((x) => x.name).join(", ")}`);
+    setBusy(true);
+    try {
+      const res = await submitForm(config.prefix, values, String(f.get("website") ?? ""), files.length ? uploads : undefined);
+      if ("error" in res) {
+        setError(res.error);
+        setBusy(false);
+        return; // keep what was typed
+      }
+      ref = res.ref;
+      sent = res.durable;
+    } catch {
+      failed = true;
+      ref = makeRef(config.prefix);
+    }
+    setBusy(false);
+    const lines = [`Reference: ${ref}`, `Type: ${config.kind}`, "", ...details];
     const records = readStore<StoredRecord[]>(RECORDS_KEY, []);
-    writeStore(RECORDS_KEY, [{ ref, kind: config.kind, createdAt: new Date().toISOString(), status: "Received", summary, sent }, ...records].slice(0, 50));
-    setResult({ ref, href: mailto(`${config.kind} ${ref}`, lines), text: lines.join("\n"), sent, failed });
+    writeStore(RECORDS_KEY, [{ ref, kind: config.kind, createdAt: new Date().toISOString(), status: "Received", summary, sent, contact: values.email || values.contact || values.mobile }, ...records].slice(0, 50));
+    // the subject says what it is: application, renewal or update
+    const subject = values.request_type === updateChoice ? "Membership update" : config.mailSubject;
+    setResult({ ref, href: mailto(`${subject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed });
+    clearFilled(form);
     form.reset();
-    filled.current = false;
+    setChoice("");
+    setTicked({});
     setMatch(null);
   }
 
@@ -162,8 +335,27 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
 
   if (result) {
     const attach = config.fields.some((f) => f.type === "file") ? " Attach any supporting files to your message." : "";
+    const mustEmail = config.fields.some((f) => f.type === "file" && !f.upload);
+    const complaint = config.prefix === "CMP";
+    if ((config.prefix === "SUG" || config.prefix === "CAR") && result.sent) {
+      return (
+        <div className="pc-card pc-success" role="status">
+          <span className="pc-icon pc-icon-lg">
+            <Icon name="check" size={26} />
+          </span>
+          <h2 className="pc-h3">{config.prefix === "CAR" ? "Thank you, your CV has been received" : "Thank you for your suggestion"}</h2>
+          <p className="pc-muted">It has reached the PCPA Secretariat.</p>
+          <div className="pc-actions">
+            <button type="button" className="pc-btn pc-btn-outline" onClick={() => setResult(null)}>
+              Send another
+            </button>
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="pc-card pc-success" role="status">
+        {complaint && result.sent && <RefPopup reference={result.ref} />}
         <span className="pc-icon pc-icon-lg">
           <Icon name={result.sent ? "check" : "mail"} size={26} />
         </span>
@@ -174,7 +366,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
           {copied ? "Copied" : "Copy reference"}
         </button>
         {result.sent ? (
-          <p className="pc-muted">Keep this number. Quote it when you contact the Secretariat about this {config.kind.toLowerCase()}.{attach && " Email any supporting files to the Secretariat, quoting this number."}</p>
+          <p className="pc-muted">Keep this number. Quote it when you contact the Secretariat about this {config.kind.toLowerCase()}.{mustEmail && " Email any supporting files to the Secretariat, quoting this number."}</p>
         ) : (
           <>
             <p className="pc-muted">
@@ -218,6 +410,50 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
           const id = `f-${config.prefix}-${fd.name}`;
           const type = fd.type ?? "text";
           const common = { id, name: fd.name, required: fd.required, defaultValue: defaults[fd.name] };
+          // a few options shown side by side, so nothing has to be opened to see them
+          if (type === "choice") {
+            return (
+              <fieldset key={fd.name} className="pc-field pc-wide pc-choice">
+                <legend>
+                  {fd.label}
+                  {fd.required && <span className="pc-req" aria-hidden> *</span>}
+                </legend>
+                <div className="pc-choice-row">
+                  {fd.options?.map((o) => (
+                    <label key={o} className="pc-choice-item">
+                      <input type="radio" name={fd.name} value={o} required={fd.required} />
+                      <span>{o}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          }
+          if (type === "change") {
+            if (!updating) return null;
+            const on = Boolean(ticked[fd.name]);
+            return (
+              <div key={fd.name} className="pc-field pc-change">
+                <label className="pc-check" htmlFor={`${id}-tick`}>
+                  <input type="checkbox" id={`${id}-tick`} checked={on} onChange={(e) => setTicked((t) => ({ ...t, [fd.name]: e.target.checked }))} />
+                  <span>{fd.ask}</span>
+                </label>
+                {on && (
+                  <>
+                    <label htmlFor={id}>
+                      {fd.label}
+                      <span className="pc-req" aria-hidden> *</span>
+                    </label>
+                    {fd.inputType === "textarea" ? (
+                      <textarea id={id} name={fd.name} className="pc-textarea" rows={3} required maxLength={3000} />
+                    ) : (
+                      <input id={id} name={fd.name} type={fd.inputType ?? "text"} className="pc-input" required autoComplete="off" />
+                    )}
+                  </>
+                )}
+              </div>
+            );
+          }
           return (
             <div key={fd.name} className={`pc-field${fd.wide || type === "textarea" ? " pc-wide" : ""}${type === "checkbox" ? " pc-field-check" : ""}`}>
               {type === "checkbox" ? (
@@ -229,6 +465,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
                 <>
                   <label htmlFor={id}>
                     {fd.label}
+                    {fd.mark && <span className="pc-mandatory"> (Mandatory)</span>}
                     {fd.required && <span className="pc-req" aria-hidden> *</span>}
                   </label>
                   {type === "select" ? (
@@ -241,21 +478,31 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
                       ))}
                     </select>
                   ) : type === "textarea" ? (
-                    <textarea {...common} className="pc-textarea" rows={5} placeholder={fd.placeholder} maxLength={3000} />
+                    <textarea {...common} className="pc-textarea" rows={fd.rows ?? 5} placeholder={fd.placeholder} maxLength={3000} />
                   ) : type === "file" ? (
-                    <input id={id} name={fd.name} type="file" className="pc-input pc-file" />
+                    <input id={id} name={fd.name} type="file" className="pc-input pc-file" required={fd.upload && fd.required} {...(fd.upload ? { multiple: !fd.single, accept: fd.accept ?? accept } : {})} />
                   ) : (
                     <input
                       {...common}
                       type={type}
                       className="pc-input"
-                      placeholder={fd.placeholder}
+                      pattern={fd.pattern}
+                      title={fd.pattern ? "Numbers only, for example " + (fd.placeholder ?? "").replace("e.g. ", "") : undefined}
+                      placeholder={fd.placeholder ?? (lookup && fd.name === "company" ? "Start typing the company name" : undefined)}
                       autoComplete="off"
-                      {...(config.lookup && fd.name === lookupName ? { onChange: onMemberInput, onBlur: onMemberBlur, maxLength: 14, autoCapitalize: "characters" } : {})}
+                      {...(lookup && fd.name === lookupName ? { onChange: onMemberInput, onBlur: onMemberBlur, maxLength: 14, autoCapitalize: "characters" } : {})}
+                      {...(lookup && fd.name === "company" ? { list: listId, onFocus: loadNames } : {})}
                     />
                   )}
                   {fd.help && <small className="pc-help">{fd.help}</small>}
-                  {config.lookup && fd.name === lookupName && match && (
+                  {lookup && fd.name === "company" && (
+                    <datalist id={listId}>
+                      {names.map((n) => (
+                        <option key={n} value={n} />
+                      ))}
+                    </datalist>
+                  )}
+                  {match && fd.name === match.at && (
                     <small className={`pc-lookup ${match.ok ? "ok" : "miss"}`} role="status">
                       {match.text}
                     </small>
@@ -266,9 +513,15 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
           );
         })}
       </div>
+      <input type="text" name="website" className="pc-sr" tabIndex={-1} autoComplete="off" aria-hidden />
+      {error && (
+        <p className="pc-alert" role="alert">
+          {error}
+        </p>
+      )}
       <div className="pc-actions">
         <button type="submit" className="pc-btn pc-btn-primary" disabled={busy}>
-          {busy ? "Sending…" : config.submitLabel}
+          {busy ? "Sending…" : updating ? "Update Request" : choice === renewChoice ? "Renewal Request" : config.submitLabel}
         </button>
       </div>
     </form>

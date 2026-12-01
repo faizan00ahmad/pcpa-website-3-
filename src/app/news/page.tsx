@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
 import { NewsCard } from "@/components/NewsCard";
-import { news } from "@/content/news";
+import { getNews } from "@/lib/server/content";
 
 export const metadata: Metadata = { title: "News" };
 
-export default function NewsPage() {
+export default async function NewsPage() {
+  const news = await getNews();
   return (
     <PageFrame banner="spraying" title="News" subtitle="Updates from PCPA and the sector">
       <div className="pc-ncards">

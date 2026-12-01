@@ -90,11 +90,7 @@ export default function ContactPage() {
           )}
         </aside>
       </div>
-      <p className="pc-muted pc-form-note">
-        {process.env.NEXT_PUBLIC_FORM_ENDPOINT
-          ? "Your message is sent online to the Secretariat. If that fails, you can send it by email instead."
-          : `Your message is prepared as an email to ${site.email}; nothing is sent until you press send in your email app.`}
-      </p>
+      <p className="pc-muted pc-form-note">Your message is sent online to the Secretariat. If that is not possible, you can send it by email to {site.email}.</p>
 
       {/* 3 · Offices */}
       <h2 className="pc-h2">Our offices</h2>

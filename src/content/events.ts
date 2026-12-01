@@ -30,7 +30,8 @@ export const meetings: MeetingRow[] = [
   },
 ];
 
-export const meetingTabs = ["Executive Committee", "Cabinet Meetings", "HR & IT Committee", "AGM / EGM", "Other Meetings"] as const;
+/** Executive Committee meetings have their own tab; every other kind of meeting is listed under "Other Meetings". */
+export const meetingTabs = ["EC Meetings", "Other Meetings"] as const;
 
 export const electionStages = [
   { label: "Schedule", status: "Published", date: "15 Jul 2026", done: true },

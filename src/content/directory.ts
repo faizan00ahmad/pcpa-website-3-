@@ -89,10 +89,28 @@ const corporate: [string, string][] = [
   ["Green Tec", "Hyderabad"],
 ];
 
-/** `no` and `photo` are DUMMY values for the new card layout: replace with the real membership numbers and photo/logo files (e.g. "/images/members/jullundur.jpg") when supplied. */
-const num = (cls: "C" | "A", i: number) => `PCPA-${cls}-${String(i + 1).padStart(3, "0")}`;
+/** The MS # column of the Corporate list, in the same order as the companies above. */
+const corporateMs = "94 141 32 171 83 874 4 1284 124 133 166 182 177 160 862 920 147 22 170 168 134 1139 799 179 44 157 1300 20 145 186 19 48 13 139 906 146 620 770 999 919 1017 605 866 892 836 80 915 185 955 991 A-1135 875 689 A-1144 61 60 746 1222 1223 1240 1244 1283 1294 1255 1232 24 890 893 1292 1285 1137 1316 1324 945 946 1330 1340".split(" ");
+
+/*
+ * Membership number = PCPA, class letter, and the member's MS # from the 2025-26 lists (at least three digits).
+ * The Associate list gives a few MS numbers to two companies; those get -1 and -2 until the Secretariat confirms them.
+ * `photo` is added when logos are supplied.
+ */
+function numbers(cls: "C" | "A", list: string[]) {
+  const digits = list.map((ms) => ms.replace(/\D/g, "").padStart(3, "0"));
+  const seen: Record<string, number> = {};
+  return digits.map((d) => {
+    const repeated = digits.filter((x) => x === d).length > 1;
+    seen[d] = (seen[d] ?? 0) + 1;
+    return `PCPA-${cls}-${d}${repeated ? `-${seen[d]}` : ""}`;
+  });
+}
+
+const corporateNos = numbers("C", corporateMs);
+const associateNos = numbers("A", associate.map((m) => m.ms));
 
 export const directory: DirectoryEntry[] = [
-  ...corporate.map(([company, city], i) => ({ company, cls: "Corporate" as const, city, no: num("C", i), person: corporatePersons[i] || undefined, email: corporateEmails.get(i + 1) })),
-  ...associate.map(({ company, city }, i) => ({ company, cls: "Associate" as const, city, no: num("A", i), person: associatePersons[i] || undefined, email: associateEmails.get(i + 1) })),
+  ...corporate.map(([company, city], i) => ({ company, cls: "Corporate" as const, city, no: corporateNos[i], person: corporatePersons[i] || undefined, email: corporateEmails.get(i + 1) })),
+  ...associate.map(({ company, city }, i) => ({ company, cls: "Associate" as const, city, no: associateNos[i], person: associatePersons[i] || undefined, email: associateEmails.get(i + 1) })),
 ];

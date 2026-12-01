@@ -6,18 +6,18 @@ import { meetingTabs, type MeetingRow } from "@/content/events";
 
 /** Tabbed meetings register. Only published records are listed; empty tabs say so honestly. */
 export function MeetingsCentre({ rows }: { rows: MeetingRow[] }) {
-  const [tab, setTab] = useState<(typeof meetingTabs)[number]>("Executive Committee");
-  const list = rows.filter((r) => r.group === tab);
+  const [tab, setTab] = useState<(typeof meetingTabs)[number]>("EC Meetings");
+  const list = rows.filter((r) => (r.group === "Executive Committee") === (tab === "EC Meetings"));
   return (
     <div>
       <div className="pc-tabs" role="tablist" aria-label="Meeting categories">
         {meetingTabs.map((t) => (
-          <button key={t} role="tab" id={`tab-${t}`} aria-selected={tab === t} aria-controls="meetings-panel" className={`pc-tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>
+          <button key={t} role="tab" id={`tab-${t.replace(/\s+/g, "-")}`} aria-selected={tab === t} aria-controls="meetings-panel" className={`pc-tab${tab === t ? " active" : ""}`} onClick={() => setTab(t)}>
             {t}
           </button>
         ))}
       </div>
-      <div id="meetings-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="pc-table-wrap" tabIndex={0} aria-label="Meetings table">
+      <div id="meetings-panel" role="tabpanel" aria-labelledby={`tab-${tab.replace(/\s+/g, "-")}`} className="pc-table-wrap" tabIndex={0} aria-label="Meetings table">
         <table className="pc-table">
           <thead>
             <tr>
@@ -45,7 +45,7 @@ export function MeetingsCentre({ rows }: { rows: MeetingRow[] }) {
             {list.length === 0 && (
               <tr>
                 <td colSpan={6} className="pc-empty-cell">
-                  No {tab.toLowerCase()} records have been published online yet. Contact the Secretariat for copies.
+                  No {tab === "EC Meetings" ? "Executive Committee meeting" : "other meeting"} records have been published online yet. Contact the Secretariat for copies.
                 </td>
               </tr>
             )}

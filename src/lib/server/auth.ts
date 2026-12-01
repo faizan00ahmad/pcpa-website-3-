@@ -1,0 +1,86 @@
+import "server-only";
+import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { db } from "./db";
+
+/*
+ * Single administrator. The email and a scrypt hash of the password come from environment variables
+ * (see .env.example and scripts/set-admin.mjs); the password itself is never stored.
+ */
+const COOKIE = "pcpa-admin";
+const HOURS = 8;
+const WINDOW_MS = 15 * 60 * 1000;
+const MAX_PER_IP = 5;
+const MAX_TOTAL = 30;
+
+function config() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  const hash = process.env.ADMIN_PASSWORD_HASH;
+  const secret = process.env.SESSION_SECRET;
+  return email && hash && secret && secret.length >= 32 ? { email, hash, secret } : null;
+}
+
+export const adminConfigured = () => config() !== null;
+
+function passwordMatches(password: string, stored: string) {
+  const [salt, key] = stored.split(":");
+  if (!salt || !key) return false;
+  const expected = Buffer.from(key, "hex");
+  const actual = scryptSync(password, Buffer.from(salt, "hex"), 64);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+/** The signature also covers the password hash, so changing the password ends every open session. */
+const sign = (payload: string, secret: string, hash: string) => createHmac("sha256", secret).update(`${payload}|${hash}`).digest("base64url");
+
+export async function signIn(email: string, password: string): Promise<{ error: string } | null> {
+  const c = config();
+  if (!c) return { error: "Admin login is not set up on this server." };
+
+  const client = await db();
+  const head = await headers();
+  const ip = head.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const since = Date.now() - WINDOW_MS;
+  await client.execute({ sql: "DELETE FROM login_attempts WHERE at < ?", args: [since] });
+  const row = (await client.execute({ sql: "SELECT COUNT(*) AS total, COALESCE(SUM(ip = ?), 0) AS mine FROM login_attempts", args: [ip] })).rows[0];
+  if (Number(row.mine) >= MAX_PER_IP || Number(row.total) >= MAX_TOTAL) return { error: "Too many attempts. Please wait 15 minutes and try again." };
+
+  // Both checks always run, so the reply time does not reveal whether the email exists.
+  const passwordOk = passwordMatches(password, c.hash);
+  if (email.trim().toLowerCase() !== c.email || !passwordOk) {
+    await client.execute({ sql: "INSERT INTO login_attempts (ip, at) VALUES (?, ?)", args: [ip, Date.now()] });
+    return { error: "Email or password is not correct." };
+  }
+  await client.execute({ sql: "DELETE FROM login_attempts WHERE ip = ?", args: [ip] });
+
+  const expires = Date.now() + HOURS * 3600 * 1000;
+  const payload = String(expires);
+  (await cookies()).set(COOKIE, `${payload}.${sign(payload, c.secret, c.hash)}`, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    expires: new Date(expires),
+  });
+  return null;
+}
+
+export async function signOut() {
+  (await cookies()).delete(COOKIE);
+}
+
+export async function isAdmin(): Promise<boolean> {
+  const token = (await cookies()).get(COOKIE)?.value;
+  const c = config();
+  if (!token || !c) return false;
+  const [payload, signature = ""] = token.split(".");
+  const expected = Buffer.from(sign(payload, c.secret, c.hash));
+  const actual = Buffer.from(signature);
+  return expected.length === actual.length && timingSafeEqual(expected, actual) && Number(payload) > Date.now();
+}
+
+/** Call at the top of every admin page and admin action. */
+export async function requireAdmin() {
+  if (!(await isAdmin())) redirect("/admin/login");
+}

@@ -7,6 +7,7 @@ import { Icon } from "@/components/Icon";
 import { ProfileCards, type Profile } from "@/components/ProfileCards";
 import { CommitteeLetter } from "@/components/CommitteeLetter";
 import { committees, type CommitteeMember } from "@/content/committees";
+import { photoOf } from "@/content/member-photos";
 
 type Props = { params: Promise<{ committee: string }> };
 
@@ -23,7 +24,7 @@ const profile = (m: CommitteeMember, role?: string): Profile => ({
   name: m.name,
   role,
   lines: [m.company, m.area].filter((x): x is string => Boolean(x)),
-  photo: m.photo,
+  photo: m.photo ?? photoOf(m.name, m.company),
 });
 
 export default async function CommitteePage({ params }: Props) {

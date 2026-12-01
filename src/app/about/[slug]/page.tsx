@@ -5,15 +5,15 @@ import { InfoCard, Notice } from "@/components/blocks";
 import { PhotoStrip, photoSets } from "@/components/Figures";
 import { AboutMore, InfoRows, Statement } from "@/components/AboutBits";
 import { RelatedDocs } from "@/components/RelatedDocs";
-import { affiliations, governance, history, mission, objectives, principles, vision } from "@/content/about";
+import { affiliations, governance, history, milestones, mission, objectives, principles, vision } from "@/content/about";
 
 const pages: Record<string, { title: string; subtitle: string }> = {
-  history: { title: "History", subtitle: "How PCPA is organised today" },
+  history: { title: "History", subtitle: "Our story and where PCPA stands today" },
   vision: { title: "Vision", subtitle: "Where we are heading" },
   mission: { title: "Mission", subtitle: "What we commit to" },
   objectives: { title: "Objectives", subtitle: "What the Association works for" },
-  governance: { title: "Governance", subtitle: "How PCPA is led and administered" },
-  affiliations: { title: "Affiliations", subtitle: "Bodies PCPA works with" },
+  governance: { title: "Governance", subtitle: "How PCPA is led, elected and regulated" },
+  affiliations: { title: "Affiliations", subtitle: "Regulators and bodies PCPA works with" },
 };
 
 export function generateStaticParams() {
@@ -36,6 +36,12 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
         <Statement tag="Our story" src="/images/slider/slide-15.jpg" alt="Members meeting around the table at the PCPA Secretariat" pos="50% 50%">
           <p className="pc-statement-lead">{history}</p>
         </Statement>
+      )}
+      {slug === "history" && (
+        <>
+          <h2 className="pc-h2">PCPA in brief</h2>
+          <InfoRows items={milestones} icons={["users", "building", "shield", "calendar"]} />
+        </>
       )}
       {slug === "vision" && (
         <>
@@ -79,6 +85,7 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
         <h2 className="pc-sr">Governance</h2>
         <InfoRows items={governance} />
         <RelatedDocs
+          place="governance"
           title="Legal framework"
           intro="The law that governs trade organisations in Pakistan."
           ids={["DL-038"]}

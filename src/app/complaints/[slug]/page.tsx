@@ -8,7 +8,7 @@ import { suggestionForm } from "@/features/forms";
 import { Tracker } from "@/features/Tracker";
 import { complaintStatuses } from "@/content/membership";
 
-const pages: Record<string, string> = { suggestion: "Submit a Suggestion", track: "Track Status", guidelines: "Guidelines" };
+const pages: Record<string, string> = { suggestion: "Submit a Suggestion", track: "Track Complaint", guidelines: "Guidelines" };
 
 export function generateStaticParams() {
   return Object.keys(pages).map((slug) => ({ slug }));

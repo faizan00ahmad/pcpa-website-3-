@@ -7,9 +7,6 @@ import type { DirectoryEntry } from "@/content/directory";
 
 const PAGE = 24;
 
-/** Up to two initials, shown until a member photo or logo is supplied. */
-const initials = (name: string) => name.replace(/[^A-Za-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
-
 /** Searchable member directory (company, class, city, authorized person and email). */
 export function Directory({ entries }: { entries: DirectoryEntry[] }) {
   const [q, setQ] = useState("");
@@ -64,20 +61,15 @@ export function Directory({ entries }: { entries: DirectoryEntry[] }) {
           {shown.map((e) => (
             <li key={e.no} className="pc-mcard">
               <div className="pc-mcard-head">
-                <span className="pc-mcard-photo">
-                  {e.photo ? <img src={e.photo} alt="" loading="lazy" /> : <span aria-hidden>{initials(e.company)}</span>}
-                </span>
-                <div className="pc-mcard-title">
-                  <h3 className="pc-mcard-name">
-                    <Highlight text={e.company} query={q} />
-                  </h3>
-                  <p className="pc-mcard-meta">
-                    <span className="pc-mcard-class">{e.cls}</span>
-                    <span>
-                      <Highlight text={e.city} query={q} />
-                    </span>
-                  </p>
-                </div>
+                <h3 className="pc-mcard-name">
+                  <Highlight text={e.company} query={q} />
+                </h3>
+                <p className="pc-mcard-meta">
+                  <span className="pc-mcard-class">{e.cls}</span>
+                  <span>
+                    <Highlight text={e.city} query={q} />
+                  </span>
+                </p>
               </div>
               <dl className="pc-mcard-info">
                 <div>

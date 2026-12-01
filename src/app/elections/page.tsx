@@ -3,6 +3,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { DocLink, Notice } from "@/components/blocks";
 import { electionDocs, electionStages, previousElections } from "@/content/events";
 import { Icon } from "@/components/Icon";
+import { RelatedDocs } from "@/components/RelatedDocs";
 
 export const metadata: Metadata = { title: "Elections" };
 
@@ -42,6 +43,7 @@ export default function ElectionsPage() {
           </ul>
         </section>
       ))}
+      <RelatedDocs place="elections" title="More election documents" />
       <Notice>Documents that PCPA has not published online are marked “Not published online”.</Notice>
     </PageFrame>
   );

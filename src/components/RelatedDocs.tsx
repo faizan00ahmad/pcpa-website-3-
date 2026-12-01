@@ -1,15 +1,21 @@
 import { Icon } from "@/components/Icon";
-import { documents } from "@/content/documents";
+import { getDocuments } from "@/lib/server/content";
 import { PreviewButton } from "@/features/PreviewButton";
 import { withSizes } from "@/lib/docs";
 
 /**
- * "Related documents" block for any page. Pass the Download Centre reference numbers (for example "DL-032");
- * each row gets the file name, a one-line note, an in-page preview and a download link.
+ * "Related documents" block for any page. With `place`, it lists the documents assigned to that page in the admin
+ * panel; `ids` then only sets the order. Without `place`, it lists exactly the documents in `ids`.
  * Server component: it reads the real file sizes, so the numbers stay correct when files are replaced.
+ * `skip` and `take` split a long list into two blocks.
  */
-export function RelatedDocs({ ids, title = "Related documents", intro, notes = {}, headingClass = "pc-h2" }: { ids: string[]; title?: string; intro?: string; notes?: Record<string, string>; headingClass?: string }) {
-  const docs = withSizes(ids.map((id) => documents.find((d) => d.id === id)).filter((d): d is (typeof documents)[number] => Boolean(d)));
+export async function RelatedDocs({ place, ids = [], skip = 0, take, title = "Related documents", intro, notes = {}, headingClass = "pc-h2" }: { place?: string; ids?: string[]; skip?: number; take?: number; title?: string; intro?: string; notes?: Record<string, string>; headingClass?: string }) {
+  const documents = await getDocuments();
+  const rank = (id: string) => (ids.includes(id) ? ids.indexOf(id) : ids.length);
+  const list = place
+    ? documents.filter((d) => d.places?.includes(place)).sort((a, b) => rank(a.id) - rank(b.id))
+    : ids.map((id) => documents.find((d) => d.id === id)).filter((d): d is (typeof documents)[number] => Boolean(d));
+  const docs = withSizes(list.slice(skip, take === undefined ? undefined : skip + take));
   if (!docs.length) return null;
   return (
     <section className="pc-reldocs">

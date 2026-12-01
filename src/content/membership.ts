@@ -37,11 +37,11 @@ export const statuses = [
 
 export const services = [
   { title: "Apply for Membership", text: "Start or continue an application.", href: "/membership/apply", icon: "form" },
+  { title: "Renew / Update Membership", text: "Update records and renew.", href: "/membership/renew", icon: "renew" },
   { title: "Membership Procedure", text: "Understand the steps to membership.", href: "/membership/procedure", icon: "steps" },
   { title: "Membership Fees", text: "View the current approved schedule.", href: "/membership/fees", icon: "rs" },
   { title: "Application Forms", text: "Download printable forms.", href: "/membership/forms", icon: "file" },
   { title: "Member Directory", text: "Search verified members.", href: "/membership/directory", icon: "users" },
-  { title: "Renew Membership", text: "Update records and renew.", href: "/membership/renew", icon: "renew" },
 ];
 
 export const complaintStatuses = ["Received", "Under Review", "Information Required", "Referred", "Resolved", "Closed"] as const;

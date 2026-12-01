@@ -75,7 +75,7 @@ export function PortalDemo() {
         {[
           { t: "My application", d: "Status of your membership file.", i: "form" as const, h: "/membership/apply" },
           { t: "Renewals", d: "Renew for the current cycle.", i: "renew" as const, h: "/membership/renew" },
-          { t: "Complaints & suggestions", d: "Submit and track references.", i: "chat" as const, h: "/complaints/track" },
+          { t: "Complaints & suggestions", d: "Submit, and track your complaint.", i: "chat" as const, h: "/complaints/track" },
           { t: "Documents", d: "Forms, circulars and notifications.", i: "file" as const, h: "/downloads" },
           { t: "Meetings", d: "Notices, agendas and minutes.", i: "calendar" as const, h: "/meetings" },
           { t: "Elections", d: "Schedule and voter lists.", i: "vote" as const, h: "/elections" },

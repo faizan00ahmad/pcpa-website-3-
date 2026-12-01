@@ -8,8 +8,7 @@ import { DownloadCentre } from "@/features/DownloadCentre";
 import { Directory } from "@/features/Directory";
 import { RequestForm } from "@/features/RequestForm";
 import { applyForm, renewForm } from "@/features/forms";
-import { directory } from "@/content/directory";
-import { documents } from "@/content/documents";
+import { getDocuments, getMembers } from "@/lib/server/content";
 import { fees, procedureSteps } from "@/content/membership";
 import { withSizes } from "@/lib/docs";
 import { RelatedDocs } from "@/components/RelatedDocs";
@@ -20,7 +19,7 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   fees: { title: "Membership Fees", subtitle: "Approved schedule" },
   forms: { title: "Forms & Documents", subtitle: "Printable forms and lists" },
   directory: { title: "Member Directory", subtitle: "Companies listed as PCPA members" },
-  renew: { title: "Renew Membership", subtitle: "Renew for the current cycle" },
+  renew: { title: "Renew / Update Membership", subtitle: "Renew for the current cycle" },
 };
 
 export function generateStaticParams() {
@@ -35,6 +34,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
+  const [documents, directory] = await Promise.all([getDocuments(), getMembers()]);
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="membership" current={`/membership/${slug}`}>
@@ -46,6 +46,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
           </Notice>
           <RequestForm config={applyForm} />
           <RelatedDocs
+            place="membership-apply"
             title="Printable forms and supporting documents"
             intro="Prefer paper, or need the forms for your records? Preview or download them here."
             ids={["DL-032", "DL-033", "DL-035"]}
@@ -65,6 +66,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
           </section>
           <Notice>Pay the membership fee only after preliminary clearance of your application.</Notice>
           <RelatedDocs
+            place="membership-procedure"
             title="Forms used in the procedure"
             intro="The formats used at each stage of processing a membership application."
             ids={["DL-034", "DL-032", "DL-033", "DL-037", "DL-035"]}
@@ -120,18 +122,18 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
             <Notice tone="alert">The searchable directory is being compiled from the official Corporate and Associate member lists. Meanwhile, open the PDFs below.</Notice>
           ) : (
             <>
-              <Notice>Corporate and Associate members (2025-26 lists) are searchable below. Membership numbers and photos shown here are placeholders until the real ones are supplied.</Notice>
+              <Notice>Corporate and Associate members (2025-26 lists) are searchable below. Membership numbers are the MS numbers from those lists.</Notice>
               <Directory entries={directory} />
             </>
           )}
-          <RelatedDocs title="Official member lists" ids={["DL-007", "DL-008"]} headingClass="pc-h3" />
+          <RelatedDocs place="membership-directory" title="Official member lists" ids={["DL-007", "DL-008"]} headingClass="pc-h3" />
         </>
       )}
 
       {slug === "renew" && (
         <>
           <RequestForm config={renewForm} />
-          <RelatedDocs title="Forms for the membership file" ids={["DL-032", "DL-033", "DL-035"]} />
+          <RelatedDocs place="membership-renew" title="Forms for the membership file" ids={["DL-032", "DL-033", "DL-035"]} />
         </>
       )}
     </PageFrame>

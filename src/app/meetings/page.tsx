@@ -4,6 +4,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { MeetingsCentre } from "@/features/MeetingsCentre";
 import { keyDates, meetings } from "@/content/events";
 import { Icon } from "@/components/Icon";
+import { RelatedDocs } from "@/components/RelatedDocs";
 
 export const metadata: Metadata = { title: "Meetings" };
 
@@ -24,6 +25,7 @@ export default function MeetingsPage() {
       </ol>
       <h2 className="pc-h2">Meetings register</h2>
       <MeetingsCentre rows={meetings} />
+      <RelatedDocs place="meetings" title="Meeting documents" />
       <p className="pc-muted">
         <Icon name="vote" size={16} /> Looking for election documents? See <Link className="pc-link" href="/elections">Elections</Link>.
       </p>

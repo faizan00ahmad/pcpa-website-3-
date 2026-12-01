@@ -92,11 +92,11 @@ export const nav: NavItem[] = [
     children: [
       { label: "Overview", href: "/membership" },
       { label: "Apply for Membership", href: "/membership/apply" },
+      { label: "Renew / Update Membership", href: "/membership/renew" },
       { label: "Membership Procedure", href: "/membership/procedure" },
       { label: "Membership Fees", href: "/membership/fees" },
       { label: "Forms & Documents", href: "/membership/forms" },
       { label: "Member Directory", href: "/membership/directory" },
-      { label: "Renew Membership", href: "/membership/renew" },
     ],
   },
   {
@@ -110,6 +110,7 @@ export const nav: NavItem[] = [
   },
   { label: "Downloads", href: "/downloads" },
   { label: "News", href: "/news" },
+  { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -131,7 +132,7 @@ export const sections: Record<string, { title: string; items: { label: string; h
     items: [
       { label: "Submit Complaint", href: "/complaints" },
       { label: "Submit Suggestion", href: "/complaints/suggestion" },
-      { label: "Track Status", href: "/complaints/track" },
+      { label: "Track Complaint", href: "/complaints/track" },
       { label: "Guidelines", href: "/complaints/guidelines" },
     ],
   },

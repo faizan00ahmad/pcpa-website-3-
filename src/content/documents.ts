@@ -11,6 +11,8 @@ export type DocItem = {
   status?: "Latest" | "Superseded";
   /** Supplied by PCPA for the current procedure: always listed first. */
   featured?: boolean;
+  /** Pages that show this document, besides the Download Centre (see places.ts). */
+  places?: string[];
 };
 
 export const categories = [

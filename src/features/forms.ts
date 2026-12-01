@@ -1,25 +1,41 @@
 import { complaintCategories, secretariatServices } from "@/content/membership";
-import type { FormConfig } from "./RequestForm";
+import type { FieldDef, FormConfig } from "./RequestForm";
+
+/* Every form asks for the same contact details, and all of them are required. */
+const person: FieldDef = { name: "person", label: "Authorized Person", required: true };
+const email: FieldDef = { name: "email", label: "Email", type: "email", required: true };
+const mobile: FieldDef = { name: "mobile", label: "Mobile", type: "tel", required: true, placeholder: "e.g. 0300-1234567", pattern: "[0-9+\\(\\) \\-]{10,20}" };
+const ptcl: FieldDef = { name: "ptcl", label: "PTCL Number", type: "tel", required: true, placeholder: "e.g. 061-6514174", pattern: "[0-9+\\(\\) \\-]{7,20}" };
+const address: FieldDef = { name: "address", label: "Address", placeholder: "Plot / building, street, area, city", required: true, wide: true };
+/* Asked on the membership application and the renewal. */
+const ceoWhatsapp: FieldDef = { ...mobile, name: "ceo_whatsapp", label: "CEO WhatsApp Number", mark: true };
+
+const contact: FieldDef[] = [email, mobile, ptcl, address];
 
 export const complaintForm: FormConfig = {
   heading: "Submit a Complaint",
-  intro: "Describe the issue clearly. Every submission receives a reference number you can use to track it.",
+  intro: "Describe the issue clearly. Your complaint gets a reference number that you can use to track it.",
   confidentialNote: "Attachments are not uploaded through this form: email them to the Secretariat, quoting your reference. Do not post private documents publicly.",
   prefix: "CMP",
   kind: "Complaint",
   submitLabel: "Submit Complaint",
   mailSubject: "Complaint",
+  lookup: "directory",
   fields: [
     { name: "company", label: "Company / Member Name", required: true },
-    { name: "person", label: "Contact Person", required: true },
+    person,
     { name: "membership", label: "Membership No. (if applicable)" },
-    { name: "contact", label: "Email / Mobile", required: true },
+    ...contact,
     { name: "category", label: "Category", type: "select", options: complaintCategories, required: true },
     { name: "subject", label: "Subject", required: true },
     { name: "description", label: "Description", type: "textarea", required: true },
     { name: "attachment", label: "Attachment (optional)", type: "file", help: "Attach the file to the email you send to the Secretariat." },
   ],
 };
+
+/** Writes "(Mandatory)" beside every required field. */
+const marked = (fields: FieldDef[]) => fields.map((f) => (f.required && f.type !== "checkbox" ? { ...f, mark: true } : f));
+complaintForm.fields = marked(complaintForm.fields);
 
 export const suggestionForm: FormConfig = {
   ...complaintForm,
@@ -38,40 +54,57 @@ export const applyForm: FormConfig = {
   intro: "Complete the details below to start your application. Final documents and fee evidence are submitted as listed in the Membership Procedure.",
   prefix: "MEM",
   kind: "Membership application",
-  submitLabel: "Start Application",
+  submitLabel: "Submit Pre Membership Form",
   mailSubject: "Membership application",
+  // no directory lookup: an applicant is a new company
   fields: [
-    { name: "company", label: "Company Name", required: true },
+    { name: "company", label: "Company Name", required: true, wide: true },
     { name: "membership_class", label: "Membership Class", type: "select", options: ["Corporate", "Associate"], required: true },
-    { name: "person", label: "Authorized Person", required: true },
-    { name: "designation", label: "Designation", required: true },
-    { name: "email", label: "Email", type: "email", required: true },
-    { name: "mobile", label: "Mobile", type: "tel", required: true },
-    { name: "city", label: "City", required: true },
     { name: "activity", label: "Business Activity", type: "select", options: ["Manufacturer / Formulator", "Importer", "Distributor", "Service provider", "Other"], required: true },
-    { name: "address", label: "Registered Address", placeholder: "Plot / building, street, area", required: true, wide: true },
-    { name: "declaration", label: "I confirm the information is correct and I will submit the required documents.", type: "checkbox", required: true },
+    person,
+    { name: "designation", label: "Designation", required: true },
+    email,
+    ceoWhatsapp,
+    { ...ptcl, mark: true },
+    { name: "city", label: "City", required: true },
+    { ...address, label: "Registered Address", mark: true, type: "textarea", rows: 3 },
+    { name: "documents", label: "Attach documents (optional)", type: "file", upload: true, wide: true, help: "Up to 5 files: PDF, Word or pictures (JPG, PNG), 20 MB in total. Only the PCPA Secretariat can open them." },
+    { name: "declaration", label: "I confirm the information is correct and I will submit the required documents.", type: "checkbox", required: true, wide: true },
   ],
 };
 
+export const renewChoice = "Renew membership";
+export const updateChoice = "Update company details";
+
+/** One thing that can be changed: shown only for an update; ticking it opens the box for the new value. */
+const change = (name: string, what: string, inputType: "text" | "email" | "tel" | "textarea" = "text"): FieldDef => ({ name, label: `New ${what}`, type: "change", inputType, ask: `Change the ${what}?` });
+
 export const renewForm: FormConfig = {
-  heading: "Renew Membership",
-  intro: "Enter your membership number first. Type just the number (for example 1) and it becomes PCPA-C-001; type A first for Associate members. Your company, class, authorized person and email are then filled in from the member lists.",
+  heading: "Renew / Update Membership",
+  intro: "Say whether you are renewing or updating, choose your membership class, then type your MS number (the one in the member list), or type your company name. Authorized person and email are filled in from the member directory.",
   prefix: "REN",
   kind: "Membership renewal",
-  submitLabel: "Request Renewal",
+  submitLabel: "Submit Request",
   mailSubject: "Membership renewal",
   lookup: "directory",
   lookupField: "membership",
   fields: [
-    { name: "membership", label: "Membership No.", placeholder: "e.g. PCPA-C-001", required: true, wide: true },
-    { name: "company", label: "Company Name", required: true },
+    { name: "request_type", label: "What would you like to do? (Renew / Update)", type: "choice", options: [renewChoice, updateChoice], required: true, wide: true },
     { name: "membership_class", label: "Membership Class", type: "select", options: ["Corporate", "Associate"], required: true },
-    { name: "person", label: "Authorized Person", required: true },
-    { name: "email", label: "Email", type: "email", required: true },
-    { name: "mobile", label: "Mobile", type: "tel", required: true },
-    { name: "changes", label: "Changes to company details (if any)", type: "textarea" },
-    { name: "declaration", label: "I confirm the information is correct and the renewal fee will be paid as per the approved schedule.", type: "checkbox", required: true },
+    { name: "membership", label: "Membership No.", placeholder: "Choose class, then number", required: true },
+    { name: "company", label: "Company Name", required: true },
+    person,
+    email,
+    ceoWhatsapp,
+    { ...ptcl, mark: true },
+    { ...address, mark: true, type: "textarea", rows: 3 },
+    change("new_company", "company name"),
+    change("new_person", "authorized person"),
+    change("new_email", "email", "email"),
+    change("new_ceo_whatsapp", "CEO WhatsApp number", "tel"),
+    change("new_ptcl", "PTCL number", "tel"),
+    change("new_address", "address", "textarea"),
+    { name: "declaration", label: "I confirm the information is correct and any fee due will be paid as per the approved schedule.", type: "checkbox", required: true, wide: true },
   ],
 };
 
@@ -82,11 +115,12 @@ export const requestForm = (preset?: string): FormConfig => ({
   kind: "Secretariat request",
   submitLabel: "Start Request",
   mailSubject: "Secretariat request",
+  lookup: "directory",
   fields: [
     { name: "service", label: "Service", type: "select", options: secretariatServices.map((s) => s.title), required: true },
     { name: "company", label: "Company / Member Name", required: true },
-    { name: "person", label: "Contact Person", required: true },
-    { name: "contact", label: "Email / Mobile", required: true },
+    person,
+    ...contact,
     { name: "subject", label: "Subject", required: true },
     { name: "description", label: "Details", type: "textarea", required: true },
   ],
@@ -98,10 +132,30 @@ export const contactForm: FormConfig = {
   kind: "Message",
   submitLabel: "Send message",
   mailSubject: "Message from the PCPA website",
+  lookup: "directory",
   fields: [
-    { name: "person", label: "Name", required: true },
-    { name: "contact", label: "Email", type: "email", required: true },
+    { name: "company", label: "Company Name (if you are a member)" },
+    { ...person, label: "Authorized Person / Name" },
+    ...contact,
     { name: "subject", label: "Subject", wide: true },
     { name: "description", label: "Your message", type: "textarea", required: true },
+  ],
+};
+
+export const careerForm: FormConfig = {
+  heading: "Send us your CV",
+  intro: "Tell us the position you are interested in and attach your CV. It goes to PCPA's HR and the Secretary General.",
+  prefix: "CAR",
+  kind: "Career application",
+  submitLabel: "Submit CV",
+  mailSubject: "Career application",
+  fields: [
+    { name: "person", label: "Full Name", required: true },
+    { name: "subject", label: "Position / Job Title", required: true, placeholder: "e.g. Accounts Officer" },
+    email,
+    mobile,
+    { name: "cv", label: "Your CV", type: "file", upload: true, single: true, required: true, wide: true, accept: ".pdf,.docx", help: "One file, PDF or Word, up to 20 MB. Drag it here or choose it. Only the PCPA Secretariat can open it." },
+    { name: "description", label: "Short introduction (optional)", type: "textarea", rows: 4 },
+    { name: "declaration", label: "I confirm that the information in my CV is correct.", type: "checkbox", required: true, wide: true },
   ],
 };

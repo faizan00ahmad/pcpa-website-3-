@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Motion } from "@/components/Motion";
+import { SiteChrome } from "@/components/SiteChrome";
 import "./globals.css";
 import "./liquid.css";
 import "./motion.css";
@@ -11,6 +12,9 @@ import "./gallery.css";
 // Fonts are bundled in src/fonts, so no network is needed in dev or build.
 const inter = localFont({ src: "../fonts/inter-latin.woff2", variable: "--font-inter", display: "swap", weight: "100 900" });
 const tight = localFont({ src: "../fonts/inter-tight-latin.woff2", variable: "--font-tight", display: "swap", weight: "100 900" });
+
+// Content is edited in the admin panel, so every page is built fresh from the database.
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: { default: "PCPA – Pakistan Crop Protection Association", template: "%s | PCPA" },
@@ -35,17 +39,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: initScript }} />
       </head>
       <body>
-        <div className="pc-aurora" aria-hidden>
-          <i />
-          <i />
-          <i />
-        </div>
-        <Header />
+        <SiteChrome>
+          <div className="pc-aurora" aria-hidden>
+            <i />
+            <i />
+            <i />
+          </div>
+          <Header />
+        </SiteChrome>
         <main id="main" tabIndex={-1}>
           {children}
         </main>
-        <Footer />
-        <Motion glow />
+        <SiteChrome>
+          <Footer />
+          <Motion glow />
+        </SiteChrome>
       </body>
     </html>
   );

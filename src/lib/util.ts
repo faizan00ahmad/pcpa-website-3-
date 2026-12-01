@@ -19,10 +19,13 @@ export function writeStore<T>(key: string, value: T) {
   } catch {}
 }
 
-/** Build a mailto: link addressed to the Secretariat. */
-export function mailto(subject: string, lines: string[], to = "info@pcpa.pk") {
+/** Who receives what is sent from a website form: HR & IT, with a copy to the Secretary General. */
+export const formRecipients = { to: "hr@pcpa.pk", cc: "secretarygeneral@pcpa.pk" };
+
+/** Build a mailto: link (to the Secretariat unless another address is given). */
+export function mailto(subject: string, lines: string[], to = "info@pcpa.pk", cc = "") {
   const body = lines.filter(Boolean).join("\n");
-  return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `mailto:${to}?${cc ? `cc=${cc}&` : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }
 
 export function formatSize(bytes: number): string {

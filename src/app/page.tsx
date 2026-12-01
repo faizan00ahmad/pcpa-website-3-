@@ -6,21 +6,29 @@ import { PersonCard } from "@/components/blocks";
 import { NewsCard } from "@/components/NewsCard";
 import { PreviewButton } from "@/features/PreviewButton";
 import { HeroVideo } from "@/components/HeroVideo";
-import { documents } from "@/content/documents";
-import { news } from "@/content/news";
+import { getDocuments, getNews } from "@/lib/server/content";
 import { cabinet } from "@/content/people";
 import { offices, site } from "@/content/site";
+
+/** An entry without `image` shows a plain placeholder; add the Legal Advisor's name and photo when PCPA supplies them. */
+const officeAdmin: { title: string; name?: string; image?: string; href: string }[] = [
+  { title: "Secretary General", name: "Muhammad Ali Raza", image: "/images/members/white-ali-raza.jpg", href: "/leadership/secretariat" },
+  { title: "Executive Director", name: "Muhammad Sarwar Rahi", image: "/images/leaders/sarwar-rahi.jpg", href: "/leadership/secretariat" },
+  { title: "Legal Advisor", href: "/leadership/secretariat" },
+  { title: "HR Convener", name: "Choudhry Usman Rafique", image: "/images/members/usman-rafique.jpg", href: "/leadership/committees/hr-it" },
+];
 
 const services: { title: string; text: string; href: string; cta: string; icon: IconName; tone?: "dark" | "accent"; wide?: boolean }[] = [
   { title: "Become a member", text: "A clear procedure, a published fee schedule and a certificate on approval.", href: "/membership/apply", cta: "Apply now", icon: "form", tone: "dark", wide: true },
   { title: "Download centre", text: "Search forms, lists, circulars and records.", href: "/downloads", cta: "Browse", icon: "download" },
   { title: "Meetings & elections", text: "Key dates, meetings and voter lists.", href: "/meetings", cta: "View", icon: "calendar" },
   { title: "Member directory", text: "Find Corporate and Associate members by name and city.", href: "/membership/directory", cta: "Search", icon: "users" },
-  { title: "Renew membership", text: "Update your records and renew for the year.", href: "/membership/renew", cta: "Renew", icon: "renew" },
+  { title: "Renew / update membership", text: "Update your records and renew for the year.", href: "/membership/renew", cta: "Renew", icon: "renew" },
   { title: "Complaints & suggestions", text: "Every submission gets a reference number so you can follow its progress.", href: "/complaints", cta: "Submit", icon: "chat", tone: "accent", wide: true },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const [documents, news] = await Promise.all([getDocuments(), getNews()]);
   const latest = documents.filter((d) => d.status === "Latest").slice(0, 3);
   return (
     <>
@@ -81,6 +89,37 @@ export default function Home() {
             {cabinet.map((p) => (
               <PersonCard key={p.name} p={p} href="/leadership/cabinet" />
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Office administration */}
+      <section className="pc-section" aria-labelledby="office-admin">
+        <div className="pc-wrap">
+          <header className="pc-sec-head pc-sec-head-row">
+            <div>
+              <p className="pc-eyebrow">Secretariat</p>
+              <h2 id="office-admin" className="pc-h2">
+                Meet Office Administration.
+              </h2>
+            </div>
+            <Link href="/leadership/secretariat" className="pc-textlink">
+              Secretariat <Icon name="chevronRight" size={16} />
+            </Link>
+          </header>
+          <div className="pc-grid pc-people pc-people-4">
+            {officeAdmin.map((p) =>
+              p.name && p.image ? (
+                <PersonCard key={p.title} p={{ name: p.name, title: p.title, image: p.image }} href={p.href} />
+              ) : (
+                <article key={p.title} className="pc-card pc-person">
+                  <div className="pc-person-photo pc-person-none" aria-hidden>
+                    <Icon name="user" size={44} />
+                  </div>
+                  <h3>{p.title}</h3>
+                </article>
+              ),
+            )}
           </div>
         </div>
       </section>

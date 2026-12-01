@@ -29,18 +29,25 @@ Requires Node 20.9 or newer. Fonts are bundled, so no network access is needed t
 * Documents marked `featured: true` in `src/content/documents.ts` are always listed first (the membership procedure forms and the Trade Organizations Act and Rules, 2013).
 * The same documents also appear where they are needed, through the `RelatedDocs` block: Membership (overview, apply, procedure, fees, directory, renew), About > Governance, Leadership (committees, executive committee, former chairmen) and Elections.
 
-## Front-end only (no server)
+## Forms and tracking
 
-* Forms (membership application, renewal, complaints, suggestions, Secretariat requests, contact) validate, create a reference number such as `PCPA-CMP-2026-12345`, save it on the visitor's device and, unless an online endpoint is configured (see Forms below), prepare an email to info@pcpa.pk. In that case nothing is sent until the visitor sends the email. Attachments are never uploaded.
-* Track Status looks references up on the same device.
+* All forms (membership application, renewal, complaints, suggestions, Secretariat requests, contact) are saved in the database and appear in the admin panel under Submissions. Attachments are not uploaded; senders email them.
+* If the server cannot save (or on a Vercel demonstration without a hosted database) the visitor is also offered email, copy and download.
+* Track Status works from any device: reference number plus the email or mobile given on the form.
 * Member Portal is a clearly labelled preview: it checks no password and shows no real member data.
+* No email notification is sent when something arrives; check the admin panel.
+
+## Admin panel (in progress)
+
+* Address: `/admin`. One administrator; set the login with `npm run set-admin` (stored as a hash in `.env.local`, never in Git). Use a long password on the live website.
+* Database: SQLite in `data/pcpa.db` (ignored by Git), created on first use and filled from `src/content`. Back this file up; it is not part of the code.
+* Screens: dashboard, Submissions, News (draft or published, picture), Documents (PDF or Word upload, pages that show it), Members (photo cards, CSV export and import). Changes appear on the website at once.
+* News, documents and members are read from the database; leadership, committees, meetings, elections, gallery, contact details and page text still come from `src/content`.
+* Uploads are kept in `data/uploads`; back up the whole `data` folder.
+* Hosting: needs Node 20.9+ and a disk that keeps files (for example cPanel "Setup Node.js App"). On Vercel the local database is temporary, for demonstration only.
 
 ## Structure
 
 * `src/content/*` – all content (edit here).
 * `src/features/*` – interactive features (download centre, directory, forms, tracker, meetings, portal).
 * `src/components/*` – layout and shared blocks. `src/app/globals.css` – this design's styles.
-
-## Forms
-
-The contact, membership, renewal and complaint forms create a reference number and then deliver the details. Set `NEXT_PUBLIC_FORM_ENDPOINT` (see `.env.example`) to a service that accepts a JSON POST, such as Formspree or Web3Forms, and submissions are sent online. Without it, the visitor is offered email, copy-to-clipboard and a text-file download, and the page says clearly that nothing has been sent yet. Status tracking is local to the device that submitted.

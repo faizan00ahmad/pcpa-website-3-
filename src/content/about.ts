@@ -1,68 +1,81 @@
 /*
- * About PCPA copy. Wording follows the redesign proposal. Items marked `draft` are written from public
- * information and should be reviewed and approved by PCPA before the site is published.
+ * About PCPA copy. Facts come from PCPA's own documents (election notifications, committee letters, member lists)
+ * and, for the Directorate General of Trade Organizations, from its public role under the Trade Organizations Act, 2013.
+ * To be reviewed and approved by PCPA before publication.
  */
 
 export const intro =
-  "The Pakistan Crop Protection Association (PCPA) brings together companies engaged in the manufacturing, distribution and related services of Pakistan's crop protection sector. It represents its members and works with government, regulators and stakeholders for the growth of the country's agriculture.";
+  "The Pakistan Crop Protection Association (PCPA) is the trade body of companies that formulate, manufacture, import and distribute crop protection products in Pakistan. It gives the industry one organised voice, works with government and regulators, and supports the responsible use of products that protect the country's crops.";
 
-export const vision = "A modern, credible and responsible crop protection industry supporting sustainable agricultural growth.";
+export const vision = "A trusted, responsible and science-minded crop protection industry that helps Pakistan's farmers protect their harvests and grow sustainably.";
 export const mission =
-  "To strengthen professional standards, member services, responsible products and effective engagement.";
+  "To represent our members with one clear voice, work constructively with government and regulators, raise professional standards, and promote the safe and responsible use of crop protection products.";
 
 export const objectives = [
   {
     title: "Industry Representation",
-    text: "Gives crop protection companies a united voice before chambers of commerce, government departments and industry bodies.",
+    text: "Speaks for crop protection companies before government departments, chambers of commerce and industry bodies.",
     icon: "users",
   },
   {
     title: "Regulatory Coordination",
-    text: "Engages constructively with the authorities on the registration, trade and import policies that affect the sector.",
+    text: "Takes registration, import and trade policy matters to the authorities and works with them on practical solutions.",
     icon: "shield",
   },
   {
     title: "Responsible Agriculture",
-    text: "Promotes responsible, professional practice so that farmers can protect their crops safely and sustainably.",
+    text: "Encourages quality products and their safe, correct use, so that farmers, consumers and the environment are protected.",
     icon: "leaf",
   },
   {
     title: "Member Services",
-    text: "Runs membership, elections, meetings and records transparently, with clear procedures for every member.",
+    text: "Runs membership, elections, meetings and committees by clear procedures, and keeps members informed.",
     icon: "doc",
   },
 ];
 
 export const principles = [
-  { title: "Transparency", text: "Decisions, documents and procedures are published clearly." },
-  { title: "Professional Conduct", text: "Members and office bearers act with integrity and professionalism." },
-  { title: "Responsible Growth", text: "Growth of the industry is balanced with safety and sustainability." },
-  { title: "Collaboration", text: "Working with members, authorities and partner organisations." },
-  { title: "Member Accountability", text: "Every member is accountable to the Association's rules and standards." },
-  { title: "Service Quality", text: "Prompt, reliable service from the Secretariat to every member." },
+  { title: "Integrity", text: "Members and office bearers act honestly and professionally, in the interest of the industry as a whole." },
+  { title: "Transparency", text: "Elections, appointments, procedures and key documents are published for members to see." },
+  { title: "Responsibility", text: "Industry growth goes hand in hand with product quality, safety and care for the environment." },
+  { title: "Collaboration", text: "Progress comes from working with members, government, research institutions and partner organisations." },
+  { title: "Accountability", text: "The Association and its members follow the law, the Trade Organizations Rules and PCPA's own articles." },
+  { title: "Service", text: "The Secretariat answers members promptly and helps them with the matters that affect their business." },
 ];
 
 export const governance = [
-  { title: "Elected Executive Committee", text: "Members elect the Executive Committee under the Memorandum and Articles of Association; elections are held by an Election Commission." },
-  { title: "Cabinet", text: "The Chairman, Senior Vice Chairman, Vice Chairman, Finance Secretary, Legal Secretary and Secretary General lead the Association during the current term." },
-  { title: "Committees", text: "Standing committees (HR & IT, Finance, Legal) support the Executive Committee on specific mandates." },
-  { title: "Secretariat", text: "The Secretary General's office at Multan, supported by the Lahore office, administers membership, meetings, documents and correspondence." },
-  { title: "Annual General Meeting", text: "Members meet at the Annual General Meeting, held at Multan." },
+  { title: "Elected Executive Committee", text: "Members elect an Executive Committee of Corporate and Associate representatives under the Memorandum and Articles of Association. An Election Commission conducts the elections." },
+  { title: "Cabinet", text: "The Chairman, Senior Vice Chairman, Vice Chairman, Finance Secretary, Legal Secretary and Secretary General lead the Association for the term." },
+  { title: "Committees and Coordinators", text: "Committees for HR and IT, finance, legal affairs, fertilizer, technical and strategic planning, fund raising, e-business and artificial intelligence, and high value addition take up their own subjects. A Chief Coordinator handles liaison with officials and government departments." },
+  { title: "Secretariat", text: "The Secretary General's office at Multan, supported by the Lahore office, looks after membership, meetings, records and correspondence." },
+  { title: "Annual General Meeting", text: "Members meet at the Annual General Meeting held at Multan; AGM 2026 took place on 3 October 2026." },
+  { title: "Regulatory oversight", text: "As a trade organisation, PCPA works under the Trade Organizations Act, 2013, which is administered by the Directorate General of Trade Organizations (DGTO)." },
 ];
 
 export const affiliations = [
   {
+    title: "Directorate General of Trade Organizations (DGTO)",
+    text: "The DGTO, under the Ministry of Commerce, licenses and regulates trade organisations in Pakistan under the Trade Organizations Act, 2013. PCPA reports its Election Commission and elected office bearers to the DGTO and follows the Act and the Rules made under it.",
+  },
+  {
     title: "Federation of Pakistan Chambers of Commerce & Industry (FPCCI)",
-    text: "PCPA and FPCCI have met in Multan and Lahore to discuss collaboration for the growth of the agriculture and crop protection sector.",
+    text: "FPCCI is the national apex body of chambers and trade associations. PCPA and FPCCI have met in Multan and Lahore on cooperation for the growth of agriculture and the crop protection sector.",
   },
   {
     title: "Government departments and regulators",
-    text: "PCPA raises sector matters, such as the efficiency of regulatory processes and trade policy for agricultural products, with the relevant authorities.",
+    text: "PCPA raises sector matters with the relevant ministries and departments, including those concerned with agriculture, plant protection, product registration and trade policy.",
   },
 ];
 
 export const history =
-  "PCPA is headquartered at the Industrial Estate, Multan, with an office in Lahore. Its Executive Committee is elected by the members; the current Executive Committee was elected for the 2026-2028 term.";
+  "PCPA was formed to give Pakistan's crop protection companies a common platform. Today its Secretariat is based at the Industrial Estate, Multan, with an office in Lahore, and its leadership is chosen by the members through elections.";
+
+export const milestones = [
+  { title: "A line of elected Chairmen", text: "The Association's record of Chairmen runs from 2008 to the present term." },
+  { title: "A national membership", text: "The 2025-26 lists show 77 Corporate and 379 Associate members, from Multan and Lahore to Karachi, Quetta and Peshawar." },
+  { title: "The 2026-28 Executive Committee", text: "15 Corporate and 15 Associate members were declared elected unopposed on 19 September 2026." },
+  { title: "Annual General Meeting 2026", text: "Held at Multan on 3 October 2026, when the newly elected Executive Committee members were announced." },
+];
 
 export const keyFacts = [
   "The Secretariat is at Industrial Estate Phase-I, Multan, with an office in Lahore.",

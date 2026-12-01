@@ -5,11 +5,11 @@ export type Person = { name: string; title: string; org?: string; image: string;
 /** Current office bearers. Names and photos for the first five as supplied by the PCPA Secretariat; the Secretary General photo is the one published on pcpa.pk. */
 export const cabinet: Person[] = [
   { name: "Muhammad Mushtaq Ahmad", title: "Chairman", image: "/images/leaders/mushtaq-ahmed.jpg", org: "Target Agro Chemicals", address: "Head Office at C-11, Etihad Town, Raiwind Road, Lahore", web: "www.targetagro.com.pk" },
-  { name: "Muhammad Altaf Shahid", title: "Senior Vice Chairman", image: "/images/leaders/altaf-shahid.jpg", org: "Solex Chemicals (Pvt.) Ltd.", address: "25-A-II, Industrial Estate, Multan", web: "www.solex.com.pk" },
-  { name: "Iftikhar Ahmad", title: "Vice Chairman", image: "/images/leaders/iftikhar-ahmad.jpg", org: "Al-Ghani International", address: "Plot No. 89, Industrial Estate, Multan" },
+  { name: "Muhammad Altaf Shahid", title: "Senior Vice Chairman", image: "/images/members/white-altaf-shahid.jpg", org: "Solex Chemicals (Pvt.) Ltd.", address: "25-A-II, Industrial Estate, Multan", web: "www.solex.com.pk" },
+  { name: "Iftikhar Ahmad", title: "Vice Chairman", image: "/images/members/white-iftikhar-ahmad.jpg", org: "Al-Ghani International", address: "Plot No. 89, Industrial Estate, Multan" },
   { name: "Muhammad Farooq", title: "Finance Secretary", image: "/images/leaders/farooq-hasnain.jpg", org: "Topsun Chemicals Enterprises", address: "93-A, Khayban-e-Sarwar, DG Khan", web: "www.topsunchemical.com" },
   { name: "Asfand Riaz Goraya", title: "Legal Secretary", image: "/images/leaders/asfand-goraya.jpg", org: "Agro Zat International", address: "10-11 Km, Lahore Side, Near Attawa Restaurant, G.T. Road, Gujranwala", web: "www.agrozatinternational.com" },
-  { name: "Muhammad Ali Raza", title: "Secretary General", image: "/images/leaders/ali-raza.webp", org: "PCPA Secretariat", address: "Plot No. 7 & 8, Phase-I, Industrial Estate, Multan" },
+  { name: "Muhammad Ali Raza", title: "Secretary General", image: "/images/members/white-ali-raza.jpg", org: "PCPA Secretariat", address: "Plot No. 7 & 8, Phase-I, Industrial Estate, Multan" },
 ];
 
 /** Chairman of the current term (2026-2028). Name and photo come from the Cabinet list. */

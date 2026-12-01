@@ -18,6 +18,7 @@ import { SeeMore } from "@/features/SeeMore";
 import { offices } from "@/content/site";
 import { secretariatServices } from "@/content/membership";
 import { RelatedDocs } from "@/components/RelatedDocs";
+import { getDocuments } from "@/lib/server/content";
 import { Avatar } from "@/components/ProfileCards";
 
 const svcIcon: Record<string, IconName> = { membership: "users", meeting: "calendar", complaint: "megaphone", document: "doc", member: "shield", general: "mail" };
@@ -42,6 +43,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
+  const committeeCount = (await getDocuments()).filter((d) => d.places?.includes("committees")).length;
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="leadership" current={`/leadership/${slug}`}>
@@ -50,6 +52,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
           <h2 className="pc-sr">Cabinet</h2>
           <CabinetCards people={cabinet} />
           <RelatedDocs
+            place="cabinet"
             title="Latest office bearers list"
             intro="The notification announcing the 2026-28 office bearers. Preview it here or download the PDF."
             ids={["DL-041"]}
@@ -78,10 +81,12 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
           <p className="pc-lead">Choose a committee to see its convener and members for the 2026-28 term.</p>
           <CommitteeList />
           <Notice>{publicVsConfidential}</Notice>
-          <RelatedDocs title="Committee documents" intro="Announcement letters and committee forms. Preview here or download the PDF." ids={committeeDocs.slice(0, 3)} />
-          <SeeMore count={committeeDocs.length - 3}>
-            <RelatedDocs title="More committee documents" headingClass="pc-sr" ids={committeeDocs.slice(3)} notes={{ "DL-037": "HR Committee form (MEM-05) used to record membership admission decisions" }} />
-          </SeeMore>
+          <RelatedDocs place="committees" take={3} title="Committee documents" intro="Announcement letters and committee forms. Preview here or download the PDF." ids={committeeDocs} />
+          {committeeCount > 3 && (
+            <SeeMore count={committeeCount - 3}>
+              <RelatedDocs place="committees" skip={3} title="More committee documents" headingClass="pc-sr" ids={committeeDocs} notes={{ "DL-037": "HR Committee form (MEM-05) used to record membership admission decisions" }} />
+            </SeeMore>
+          )}
         </>
       )}
 

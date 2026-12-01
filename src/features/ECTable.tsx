@@ -5,6 +5,7 @@ import { Avatar } from "@/components/ProfileCards";
 import { Highlight } from "@/components/Highlight";
 import { Icon } from "@/components/Icon";
 import type { EcClass, Member } from "@/content/ec-2026-28";
+import { photoOf } from "@/content/member-photos";
 
 type Group = { cls: EcClass; rows: Member[] };
 
@@ -52,7 +53,7 @@ export function ECTable({ groups }: { groups: Group[] }) {
           <ul className="pc-profs">
             {g.rows.map((r) => (
               <li key={`${r.cls}-${r.sr}`} className="pc-prof">
-                <Avatar name={r.person} size={88} />
+                <Avatar name={r.person} photo={photoOf(r.person, r.company)} size={88} />
                 <div className="pc-prof-body">
                   <h4 className="pc-prof-name">
                     <Highlight text={r.person} query={q} />

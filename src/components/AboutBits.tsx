@@ -17,7 +17,7 @@ export function Statement({ tag, children, src, alt, pos = "50% 50%" }: { tag: s
   );
 }
 
-const govIcons: IconName[] = ["users", "shield", "stack", "building", "calendar"];
+const govIcons: IconName[] = ["users", "shield", "stack", "building", "calendar", "scale"];
 
 /** Stacked rows (icon, title, text): reads as a list and never leaves a half-empty grid row. */
 export function InfoRows({ items, icons = govIcons }: { items: { title: string; text: string }[]; icons?: IconName[] }) {
@@ -40,7 +40,7 @@ export function InfoRows({ items, icons = govIcons }: { items: { title: string; 
 
 const sections = [
   { href: "/about", label: "Overview", text: "Who we are and what we do" },
-  { href: "/about/history", label: "History", text: "How PCPA is organised today" },
+  { href: "/about/history", label: "History", text: "Our story and PCPA today" },
   { href: "/about/vision", label: "Vision", text: "Where we are heading" },
   { href: "/about/mission", label: "Mission", text: "What we commit to" },
   { href: "/about/objectives", label: "Objectives", text: "What the Association works for" },
