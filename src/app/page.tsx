@@ -15,7 +15,6 @@ const officeAdmin: { title: string; name?: string; image?: string; href: string 
   { title: "Secretary General", name: "Muhammad Ali Raza", image: "/images/members/white-ali-raza.jpg", href: "/leadership/secretariat" },
   { title: "Executive Director", name: "Muhammad Sarwar Rahi", image: "/images/members/white-sarwar-rahi.jpg", href: "/leadership/secretariat" },
   { title: "Legal Advisor", href: "/leadership/secretariat" },
-  { title: "HR Convener", name: "Choudhry Usman Rafique", image: "/images/members/usman-rafique.jpg", href: "/leadership/committees/hr-it" },
 ];
 
 const services: { title: string; text: string; href: string; cta: string; icon: IconName; tone?: "dark" | "accent"; wide?: boolean }[] = [
@@ -85,8 +84,9 @@ export default async function Home() {
               All leadership <Icon name="chevronRight" size={16} />
             </Link>
           </header>
-          <div className="pc-grid pc-grid-6 pc-people">
-            {cabinet.map((p) => (
+          <div className="pc-grid pc-grid-6 pc-people pc-home-cabinet">
+            {/* the Secretary General is shown under Office Administration below */}
+            {cabinet.filter((p) => p.title !== "Secretary General").map((p) => (
               <PersonCard key={p.name} p={p} href="/leadership/cabinet" />
             ))}
           </div>
@@ -107,7 +107,7 @@ export default async function Home() {
               Secretariat <Icon name="chevronRight" size={16} />
             </Link>
           </header>
-          <div className="pc-grid pc-people pc-people-4">
+          <div className="pc-grid pc-people pc-home-admin">
             {officeAdmin.map((p) =>
               p.name && p.image ? (
                 <PersonCard key={p.title} p={{ name: p.name, title: p.title, image: p.image }} href={p.href} />

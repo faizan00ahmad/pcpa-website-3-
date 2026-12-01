@@ -852,11 +852,12 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-refpop .pc-actions { justify-content: center; flex-wrap: wrap; }
 
 /* Home: office administration */
-/* four cards, each the same width as a cabinet card (six to a row, 18px gaps) */
-.pc-people-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(66.667% - 6px); margin-inline: auto; }
-.pc-people-4 .pc-person-photo { background: #fff; }
-@media (max-width: 1000px) { .pc-people-4 { width: 100%; } }
-@media (max-width: 600px) { .pc-people-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Home: five cabinet cards to a row; the three administration cards are the same width, centred (18px gaps) */
+@media (min-width: 1001px) { .pc-home-cabinet { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.pc-home-admin { grid-template-columns: repeat(3, minmax(0, 1fr)); width: calc(60% - 7.2px); margin-inline: auto; }
+.pc-home-admin .pc-person-photo { background: #fff; }
+@media (max-width: 1000px) { .pc-home-admin { width: 100%; } }
+@media (max-width: 600px) { .pc-home-admin { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Member directory: text-only cards (no pictures) */
 .pc-mcards .pc-mcard-head { display: block; }

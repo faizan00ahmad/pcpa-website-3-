@@ -39,7 +39,7 @@ export const offices = {
     geo: { lat: 30.128036, lon: 71.386444 },
     contacts: [
       { name: "Muhammad Ali Raza", role: "Secretary General", phone: "0347-1415161" },
-      { name: "Muhammad Awais Sarwar", role: "Office Secretary, Multan", phone: "0301-0690606" },
+      { name: "Muhammad Mubashir", role: "Office Secretary, Multan", phone: "0301-0690606" },
     ],
   },
   lahore: {
@@ -49,7 +49,10 @@ export const offices = {
     email: "info@pcpa.pk",
     /** APPROXIMATE (Raiwind Road, Lahore area): confirm the exact position of the Etihad Town office and correct if needed. */
     geo: { lat: 31.393806, lon: 74.230122 },
-    contacts: [{ name: "Rana Mughees Iqbal", role: "Office Secretary, Lahore", phone: "0306-0525229" }],
+    contacts: [
+      { name: "Muhammad Sarwar Rahi", role: "Executive Director", phone: "0333-5889911" },
+      { name: "Rana Mughees Iqbal", role: "Office Secretary, Lahore", phone: "0306-0525229" },
+    ],
   },
 };
 
