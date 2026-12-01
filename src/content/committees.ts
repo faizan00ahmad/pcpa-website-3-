@@ -32,7 +32,7 @@ export const committees: Committee[] = [
     name: "HR & IT Committee",
     icon: "users",
     group: "main",
-    purpose: "Reviews complete membership files before final approval (the HR Membership Review step of the membership procedure) and looks after the Association's IT and digital systems.",
+    purpose: "The Human Resources & IT Committee is dedicated to strengthening PCPA’s institutional framework through effective human resource management, transparent membership procedures, administrative reforms and digital transformation. The Committee strives to promote professionalism, accountability, operational efficiency and good governance, contributing towards a progressive and professionally managed Association.",
     convener: one("Choudhry Usman Rafique|Gharbeen (Pvt) Ltd"),
     coConvener: one("Ghulam Farid|Rise AG Pakistan (Pvt) Ltd"),
     members: people([
@@ -57,6 +57,7 @@ export const committees: Committee[] = [
     name: "Finance Committee",
     icon: "rs",
     group: "main",
+    purpose: "The Finance Committee is committed to ensuring financial discipline, transparency and accountability through effective financial planning, budgeting and resource management. The Committee strives to strengthen the financial integrity, sustainability and institutional credibility of PCPA through prudent financial management.",
     // same name, company and portrait as the Cabinet page (Finance Secretary)
     convener: { ...one("Muhammad Farooq|Topsun Chemicals Enterprises"), photo: "/images/leaders/farooq-hasnain.jpg" },
     note: "The other members of this committee will be published here.",
@@ -67,6 +68,7 @@ export const committees: Committee[] = [
     name: "Legal Committee",
     icon: "scale",
     group: "main",
+    purpose: "The Legal Committee is dedicated to addressing legal, regulatory and legislative matters concerning PCPA and the crop protection industry. The Committee strives to safeguard the legitimate interests of the Association and its members, promote regulatory compliance and contribute towards a fair and conducive regulatory environment.",
     // same portrait as the Cabinet page (Legal Secretary)
     convener: { ...one("Asfand Riaz Goraya|Agro Zat International"), photo: "/images/leaders/asfand-goraya.jpg" },
     coConvener: one("Muhammad Mansoor Shahid|Agro One Enterprises"),
@@ -91,7 +93,7 @@ export const committees: Committee[] = [
     name: "Fertilizer Committee",
     icon: "stack",
     group: "other",
-    purpose: "Formed to resolve fertilizer registration and renewal issues and other matters with the Fertilizer Departments.",
+    purpose: "The Fertilizer Committee is dedicated to addressing regulatory, legislative and technical matters concerning the fertilizer and plant nutrition sector. The Committee actively engages with relevant regulatory authorities, keeps PCPA members informed of developments in fertilizer laws, regulations and policies, and serves as a bridge between the industry and government institutions. It strives to safeguard members’ legitimate interests, facilitate regulatory compliance and promote the sustainable development of the fertilizer sector in Pakistan.",
     convener: one("Farhan Aziz|Agrow Shell|Lahore"),
     coConvener: one("Kamran Saeed|Crown Star Agro Chemicals|Shawl"),
     members: people([
@@ -119,7 +121,7 @@ export const committees: Committee[] = [
     name: "Technical & Strategic Planning Committee",
     icon: "shield",
     group: "other",
-    purpose: "Formed to address issues related to farmers and the industry.",
+    purpose: "The Strategic Planning Committee is dedicated to shaping PCPA’s long-term vision, institutional priorities and developmental roadmap. The Committee focuses on identifying emerging opportunities, addressing industry challenges and formulating forward-looking strategies to strengthen the Association’s institutional capacity, industry representation and sustainable growth.",
     convener: one("Shamsher Hussain|Innova Agri Solution|Lahore"),
     coConvener: one("Qaiser Abbas|Agrow Limited|Lahore"),
     members: people([
@@ -144,6 +146,7 @@ export const committees: Committee[] = [
   {
     slug: "fund-raising",
     name: "Fund Raising Committee",
+    purpose: "The Fundraising Committee is dedicated to mobilizing financial resources through sponsorships, strategic partnerships and fundraising initiatives. The Committee strives to strengthen PCPA’s financial sustainability and support its institutional development, industry initiatives and welfare activities.",
     icon: "rs",
     group: "other",
     note: "The Chief Coordinator, Regional Coordinators and Cabinet members are also part of this committee.",
@@ -167,6 +170,7 @@ export const committees: Committee[] = [
   {
     slug: "ebiz-ai",
     name: "E-Biz & Artificial Intelligence in Agriculture Committee",
+    purpose: "The e-biz & Artificial Intelligence for Agriculture Committee is committed to promoting digital innovation, artificial intelligence and emerging technologies within the agricultural sector. The Committee strives to encourage precision agriculture, data-driven decision-making and technology adoption to enhance agricultural efficiency, productivity and sustainability.",
     icon: "stack",
     group: "other",
     convener: one("Muhammad Umar Waheed|Agrofena (Pvt) Ltd|Lahore"),
@@ -187,6 +191,7 @@ export const committees: Committee[] = [
   {
     slug: "value-addition",
     name: "High Value Addition Committee",
+    purpose: "The High Value Addition Committee is dedicated to promoting innovation, technological advancement, local manufacturing and value addition within the agrochemical sector. The Committee strives to encourage product diversification, quality enhancement, research and development, and investment opportunities to strengthen the competitiveness of Pakistan’s crop protection industry.",
     icon: "building",
     group: "other",
     convener: one("Shahid Salim Qureshi|Orange Protection (Pvt.) Ltd|Lahore"),
