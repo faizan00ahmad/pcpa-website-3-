@@ -4,6 +4,7 @@ import { PageFrame } from "@/components/PageFrame";
 import { Notice, TileLink } from "@/components/blocks";
 import { PhotoStrip, photoSets } from "@/components/Figures";
 import { fees, services } from "@/content/membership";
+import { membershipFormNotes, membershipForms } from "@/content/documents";
 import { RelatedDocs } from "@/components/RelatedDocs";
 
 export const metadata: Metadata = { title: "Membership" };
@@ -39,7 +40,7 @@ export default function MembershipHub() {
           </tbody>
         </table>
       </div>
-      <RelatedDocs place="membership" title="Forms to get started" ids={["DL-032", "DL-033"]} />
+      <RelatedDocs place="membership" title="Membership procedure and forms" ids={membershipForms} notes={membershipFormNotes} />
       <Notice>
         See the <Link className="pc-link" href="/membership/fees">full fee schedule and notes</Link>.
       </Notice>

@@ -15,6 +15,16 @@ export type DocItem = {
   places?: string[];
 };
 
+/** The five membership documents, in the order every page lists them. */
+export const membershipForms = ["DL-050", "DL-051", "DL-052", "DL-053", "DL-054"];
+export const membershipFormNotes: Record<string, string> = {
+  "DL-050": "Step-by-step guide, from the first enquiry to the certificate",
+  "DL-051": "Filed after Coordinator and Chief Coordinator verification",
+  "DL-052": "Mandatory: one signed undertaking for each applicant company",
+  "DL-053": "Authority for voting and representation, if applicable",
+  "DL-054": "Verification sheet for the Regional Coordinator and Chief Coordinator",
+};
+
 export const categories = [
   "Membership Forms",
   "Member Lists",
@@ -48,11 +58,12 @@ const d = (
 });
 
 const all: DocItem[] = [
-  // Membership procedure forms (formats supplied for the new application procedure)
-  d(32, "Formal Membership Application", "/docs/PCPA-MEMBERSHIP-APPLICATION.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  d(33, "Formal Membership Application with Authority Letter", "/docs/PCPA-MEMBERSHIP-APPLICATION-AND-AUTHORITY.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
-  d(34, "Membership Verification & Recommendation – Coordinator / Chief Coordinator", "/docs/MEMBERSHIP-VERIFICATION-COORDINATOR-CHIEF-COORDINATOR.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, date: "Oct 2026", status: "Latest" }),
-  d(35, "PCPA Member Undertaking", "/docs/PCPA-MEMBER-UNDERTAKING.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, date: "Oct 2026", status: "Latest" }),
+  // Membership procedure and forms, in the order PCPA asked for
+  d(50, "Membership Procedure", "/docs/PCPA-MEMBERSHIP-PROCEDURE.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(51, "Formal Application Form", "/docs/PCPA-FORMAL-APPLICATION-FORM.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(52, "Membership Undertaking", "/docs/PCPA-MEMBERSHIP-UNDERTAKING.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(53, "Authority Letter", "/docs/PCPA-AUTHORITY-LETTER.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
+  d(54, "Chief Coordinator Form", "/docs/PCPA-CHIEF-COORDINATOR-FORM.pdf", "Membership Forms", "2026", "PCPA Secretariat", { featured: true, status: "Latest" }),
   // HR & IT Committee
   d(37, "HR Committee Membership Review", "/docs/HR-COMMITTEE-MEMBERSHIP-REVIEW.pdf", "HR & IT Committee", "2026", "PCPA Secretariat", { featured: true, date: "Oct 2026", status: "Latest" }),
   // Committee announcements 2026-28 (recipient mobiles and personal email covered)

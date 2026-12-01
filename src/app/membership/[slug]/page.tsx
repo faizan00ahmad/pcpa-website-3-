@@ -10,6 +10,7 @@ import { RequestForm } from "@/features/RequestForm";
 import { applyForm, renewForm } from "@/features/forms";
 import { getDocuments, getMembers } from "@/lib/server/content";
 import { fees, procedureSteps } from "@/content/membership";
+import { membershipFormNotes, membershipForms } from "@/content/documents";
 import { withSizes } from "@/lib/docs";
 import { RelatedDocs } from "@/components/RelatedDocs";
 
@@ -47,14 +48,10 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
           <RequestForm config={applyForm} />
           <RelatedDocs
             place="membership-apply"
-            title="Printable forms and supporting documents"
+            title="Membership procedure and forms"
             intro="Prefer paper, or need the forms for your records? Preview or download them here."
-            ids={["DL-032", "DL-033", "DL-035"]}
-            notes={{
-              "DL-032": "Complete after Coordinator and Chief Coordinator verification",
-              "DL-033": "Application together with the authority letter",
-              "DL-035": "One signed undertaking for each applicant company",
-            }}
+            ids={membershipForms}
+            notes={membershipFormNotes}
           />
         </>
       )}
@@ -64,19 +61,13 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
           <section className="pc-card">
             <Steps steps={procedureSteps} />
           </section>
-          <Notice>Pay the membership fee only after preliminary clearance of your application.</Notice>
+          <Notice>The Coordinators recommend; the HR Committee makes the final decision. Payment alone does not grant membership.</Notice>
           <RelatedDocs
             place="membership-procedure"
-            title="Forms used in the procedure"
-            intro="The formats used at each stage of processing a membership application."
-            ids={["DL-034", "DL-032", "DL-033", "DL-037", "DL-035"]}
-            notes={{
-              "DL-034": "MEM-01 and MEM-02 · Joint sheet for the Regional Coordinator and Chief Coordinator",
-              "DL-032": "Filed after Coordinator and Chief Coordinator verification",
-              "DL-033": "Application together with the authority letter",
-              "DL-037": "MEM-05 · Membership admission decision record",
-              "DL-035": "One signed undertaking for each applicant company",
-            }}
+            title="Membership procedure and forms"
+            intro="Read the procedure first, then complete the forms in this order."
+            ids={membershipForms}
+            notes={membershipFormNotes}
           />
         </>
       )}
@@ -133,7 +124,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
       {slug === "renew" && (
         <>
           <RequestForm config={renewForm} />
-          <RelatedDocs place="membership-renew" title="Forms for the membership file" ids={["DL-032", "DL-033", "DL-035"]} />
+          <RelatedDocs place="membership-renew" title="Membership procedure and forms" ids={membershipForms} notes={membershipFormNotes} />
         </>
       )}
     </PageFrame>
