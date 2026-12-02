@@ -10,10 +10,13 @@ import { seed } from "./seed";
  * DATABASE_URL (and DATABASE_AUTH_TOKEN) can point at a hosted libSQL / Turso database instead.
  * On Vercel only /tmp is writable and it is wiped regularly, so the database there is for demonstration only.
  */
+/** Folder for the database and uploaded files. Set DATA_DIR to a folder OUTSIDE the app folder on cPanel, so a redeploy never erases it. */
+export const dataDir = () => (process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(process.cwd(), "data"));
+
 function url(): string {
   if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
   if (process.env.VERCEL) return "file:/tmp/pcpa.db";
-  const dir = path.join(process.cwd(), "data");
+  const dir = dataDir();
   mkdirSync(dir, { recursive: true });
   return `file:${path.join(dir, "pcpa.db").replace(/\\/g, "/")}`;
 }
@@ -33,6 +36,8 @@ const schema = [
   `CREATE TABLE IF NOT EXISTS login_attempts (ip TEXT NOT NULL, at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS hits (bucket TEXT NOT NULL, ip TEXT NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS hits_bucket_at ON hits (bucket, at)`,
+  `CREATE INDEX IF NOT EXISTS login_attempts_ip ON login_attempts (ip, at)`,
 ];
 
 /** Columns added after a table was first created: [table, column, definition]. */
@@ -43,13 +48,6 @@ const columns: [string, string, string][] = [
   ["submissions", "mail_status", "TEXT NOT NULL DEFAULT ''"],
   ["submissions", "mail_error", "TEXT NOT NULL DEFAULT ''"],
 ];
-
-async function migrate(client: Client) {
-  for (const [table, column, definition] of columns) {
-    const existing = await client.execute(`PRAGMA table_info(${table})`);
-    if (!existing.rows.some((r) => r.name === column)) await client.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
-  }
-}
 
 /** One-time: records which pages show each of the documents that came with the website. */
 async function addPlaces(client: Client) {
@@ -64,17 +62,64 @@ async function addPlaces(client: Client) {
   );
 }
 
+/**
+ * Numbered steps, run once each, in order, and recorded in schema_migrations. Never edit a step that has shipped:
+ * add a new one at the end. Every step is safe to run on a database that already has its changes.
+ */
+const migrations: { id: number; name: string; run: (client: Client) => Promise<void> }[] = [
+  { id: 1, name: "base tables", run: async (c) => void (await c.batch(schema, "write")) },
+  {
+    id: 2,
+    name: "submission columns",
+    run: async (c) => {
+      for (const [table, column, definition] of columns) {
+        const existing = await c.execute(`PRAGMA table_info(${table})`);
+        if (!existing.rows.some((r) => r.name === column)) await c.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+      }
+    },
+  },
+  { id: 3, name: "content from the website files", run: seed },
+  { id: 4, name: "document places", run: addPlaces },
+  {
+    id: 5,
+    name: "audit log and block versions",
+    run: async (c) =>
+      void (await c.batch(
+        [
+          `CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY, at TEXT NOT NULL, action TEXT NOT NULL, target TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '')`,
+          `CREATE INDEX IF NOT EXISTS audit_at ON audit (id DESC)`,
+          `CREATE TABLE IF NOT EXISTS block_versions (id INTEGER PRIMARY KEY, key TEXT NOT NULL, at TEXT NOT NULL, data TEXT NOT NULL)`,
+          `CREATE INDEX IF NOT EXISTS block_versions_key ON block_versions (key, id DESC)`,
+        ],
+        "write",
+      )),
+  },
+];
+
+async function runMigrations(client: Client) {
+  await client.execute("CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, at TEXT NOT NULL)");
+  const done = new Set((await client.execute("SELECT id FROM schema_migrations")).rows.map((r) => Number(r.id)));
+  for (const m of migrations) {
+    if (done.has(m.id)) continue;
+    await m.run(client);
+    await client.execute({ sql: "INSERT OR IGNORE INTO schema_migrations (id, name, at) VALUES (?, ?, ?)", args: [m.id, m.name, new Date().toISOString()] });
+  }
+}
+
 /** False on a server that forgets its files (Vercel without a hosted database). */
 export const durableStorage = () => !process.env.VERCEL || Boolean(process.env.DATABASE_URL);
 
 let ready: Promise<Client> | undefined;
 
 async function open(): Promise<Client> {
-  const client = createClient({ url: url(), authToken: process.env.DATABASE_AUTH_TOKEN });
-  await client.batch(schema, "write");
-  await migrate(client);
-  await seed(client);
-  await addPlaces(client);
+  const target = url();
+  const client = createClient({ url: target, authToken: process.env.DATABASE_AUTH_TOKEN });
+  if (target.startsWith("file:")) {
+    // several server processes may share the file: wait for a lock instead of failing, and let readers work during a write
+    await client.execute("PRAGMA busy_timeout = 5000");
+    await client.execute("PRAGMA journal_mode = WAL");
+  }
+  await runMigrations(client);
   return client;
 }
 

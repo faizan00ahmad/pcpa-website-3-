@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PageFrame } from "@/components/PageFrame";
 import { Notice } from "@/components/blocks";
 import { Icon } from "@/components/Icon";
-import { RequestForm } from "@/features/RequestForm";
-import { suggestionForm } from "@/features/forms";
 import { Tracker } from "@/features/Tracker";
 import { complaintStatuses } from "@/content/membership";
 
-const pages: Record<string, string> = { suggestion: "Submit a Suggestion", track: "Track Complaint", guidelines: "Guidelines" };
+const pages: Record<string, string> = { track: "Track", guidelines: "Guidelines" };
 
 export function generateStaticParams() {
   return Object.keys(pages).map((slug) => ({ slug }));
@@ -21,19 +18,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function ComplaintsSub({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "suggestion") redirect("/complaints?type=suggestion"); // suggestions now share the complaint form
   if (!pages[slug]) notFound();
   return (
     <PageFrame title={pages[slug]} subtitle="Complaints & Suggestions" section="complaints" current={`/complaints/${slug}`}>
-      {slug === "suggestion" && (
-        <>
-          <p>
-            <Link href="/leadership/secretariat#secretariat-form" className="pc-link pc-com-back">
-              <Icon name="arrow" size={14} /> Back to the Secretariat form
-            </Link>
-          </p>
-          <RequestForm config={suggestionForm} />
-        </>
-      )}
       {slug === "track" && <Tracker />}
       {slug === "guidelines" && (
         <>

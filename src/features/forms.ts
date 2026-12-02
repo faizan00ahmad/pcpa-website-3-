@@ -15,8 +15,9 @@ const contact: FieldDef[] = [email, mobile, ptcl, address];
 
 export const complaintForm: FormConfig = {
   heading: "Submit a Complaint",
-  intro: "Describe the issue clearly. Your complaint gets a reference number that you can use to track it.",
+  intro: "Describe the issue clearly. Your membership number is needed for a complaint. You get a reference number to track it.",
   confidentialNote: "Attachments are not uploaded through this form: email them to the Secretariat, quoting your reference. Do not post private documents publicly.",
+  noMarks: true,
   prefix: "CMP",
   kind: "Complaint",
   submitLabel: "Submit Complaint",
@@ -34,26 +35,19 @@ export const complaintForm: FormConfig = {
   ],
 };
 
-/** Writes "(Mandatory)" beside every required field. */
-const marked = (fields: FieldDef[]) => fields.map((f) => (f.required && f.type !== "checkbox" ? { ...f, mark: true } : f));
-complaintForm.fields = marked(complaintForm.fields);
-
 export const suggestionForm: FormConfig = {
   ...complaintForm,
   heading: "Submit a Suggestion",
-  intro: "Share an idea to improve PCPA services, procedures or this website.",
+  intro: "Share an idea to improve PCPA services, procedures or this website. You get a reference number to track it, separate from complaints.",
   prefix: "SUG",
   kind: "Suggestion",
   submitLabel: "Submit Suggestion",
   mailSubject: "Suggestion",
   confidentialNote: undefined,
-  fields: complaintForm.fields.map((f) =>
-    f.name === "category"
-      ? { ...f, options: ["Membership", "Services", "Meetings & Elections", "Website", "Other"] }
-      : f.name === "membership"
-        ? { ...f, label: "Membership No. (if applicable)", required: false, mark: false } // mandatory for complaints only
-        : f,
-  ),
+  // no Membership No. on a suggestion (it is asked on complaints only)
+  fields: complaintForm.fields
+    .filter((f) => f.name !== "membership")
+    .map((f) => (f.name === "category" ? { ...f, options: ["Membership", "Services", "Meetings & Elections", "Website", "Other"] } : f)),
 };
 
 export const applyForm: FormConfig = {
@@ -124,7 +118,7 @@ export const requestForm = (preset?: string): FormConfig => ({
   mailSubject: "Secretariat request",
   lookup: "directory",
   fields: [
-    { name: "service", label: "Service", type: "select", options: secretariatServices.map((s) => s.title), required: true },
+    { name: "service", label: "Service", type: "select", options: [...secretariatServices.map((s) => s.title), "Others"], required: true },
     { name: "company", label: "Company / Member Name", required: true },
     person,
     ...contact.filter((f) => f.name !== "ptcl"), // no PTCL number on the Secretariat request

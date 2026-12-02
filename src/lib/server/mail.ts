@@ -19,12 +19,15 @@ const MAX_ATTACHED = 15 * 1024 * 1024; // many mail servers refuse more
 function settings() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_TEST_TO } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
+  // No built-in recipients: a test copy of the site must never email the real people by accident.
+  const to = MAIL_TEST_TO || MAIL_TO;
+  if (!to) return null;
   const port = Number(SMTP_PORT) || 465;
   return {
     transport: { host: SMTP_HOST, port, secure: port === 465, auth: { user: SMTP_USER, pass: SMTP_PASS }, connectionTimeout: 20_000, socketTimeout: 60_000 },
     from: MAIL_FROM || SMTP_USER,
-    to: MAIL_TEST_TO || MAIL_TO || "hr@pcpa.pk",
-    cc: MAIL_TEST_TO ? undefined : MAIL_CC || "secretarygeneral@pcpa.pk",
+    to,
+    cc: MAIL_TEST_TO ? undefined : MAIL_CC || undefined,
   };
 }
 

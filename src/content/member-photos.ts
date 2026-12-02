@@ -6,6 +6,8 @@
 const rows: [string, string, string][] = [
   ["muhammadshahidazeem shahidazeem", "agrowmark", "/images/members/shahid-azeem.jpg"],
   ["shahidsalimqureshi", "orange", "/images/members/white-shahid-salim-qureshi.jpg"],
+  ["khalidmahmood khalidmehmood", "burhan", "/images/members/khalid-mahmood.jpg"],
+  ["pirfakharahmadbodla pirfakharahmad", "newfarm", "/images/members/pir-fakhar-ahmad.jpg"],
   ["maqsoodahmad", "tara", "/images/members/maqsood-ahmad.jpg"],
   ["altafshahid muhammadaltafshahid", "solex", "/images/members/white-altaf-shahid.jpg"],
   ["hammadahmadmiyan", "kkemikals", "/images/members/hammad-ahmad-miyan.jpg"],

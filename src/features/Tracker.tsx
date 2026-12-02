@@ -18,7 +18,7 @@ export function Tracker() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => setRecords(readStore<StoredRecord[]>(RECORDS_KEY, []).filter((r) => r.kind === "Complaint")), []);
+  useEffect(() => setRecords(readStore<StoredRecord[]>(RECORDS_KEY, []).filter((r) => r.kind === "Complaint" || r.kind === "Suggestion")), []);
 
   async function search(r: string, c: string) {
     setBusy(true);
@@ -40,7 +40,7 @@ export function Tracker() {
   return (
     <div>
       <p className="pc-note pc-track-note">
-        <Icon name="info" size={18} /> Track a complaint: enter its reference number and the email address or mobile number you gave on the form. You can check from any phone or computer.
+        <Icon name="info" size={18} /> Enter the reference number of your complaint or suggestion and the email address or mobile number you gave on the form. You can check from any phone or computer.
       </p>
       <form
         className="pc-card pc-form"
@@ -50,10 +50,10 @@ export function Tracker() {
         }}
         aria-label="Track a reference"
       >
-        <h2 className="pc-h3">Track your complaint</h2>
+        <h2 className="pc-h3">Track your complaint / suggestion</h2>
         <div className="pc-field">
           <label htmlFor="track-ref">Reference number</label>
-          <input id="track-ref" className="pc-input" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="PCPA-CMP-2026-123456" required />
+          <input id="track-ref" className="pc-input" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="PCPA-CMP-2026-123456 or PCPA-SUG-2026-123456" required />
         </div>
         <div className="pc-field">
           <label htmlFor="track-contact">Email or mobile used on the form</label>

@@ -1,8 +1,9 @@
 import "server-only";
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
+import { clientIp } from "./ip";
 
 /*
  * Single administrator. The email and a scrypt hash of the password come from environment variables
@@ -12,7 +13,6 @@ const COOKIE = "pcpa-admin";
 const HOURS = 8;
 const WINDOW_MS = 15 * 60 * 1000;
 const MAX_PER_IP = 5;
-const MAX_TOTAL = 30;
 
 function config() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -39,12 +39,16 @@ export async function signIn(email: string, password: string): Promise<{ error: 
   if (!c) return { error: "Admin login is not set up on this server." };
 
   const client = await db();
-  const head = await headers();
-  const ip = head.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
+  const ip = await clientIp();
   const since = Date.now() - WINDOW_MS;
   await client.execute({ sql: "DELETE FROM login_attempts WHERE at < ?", args: [since] });
-  const row = (await client.execute({ sql: "SELECT COUNT(*) AS total, COALESCE(SUM(ip = ?), 0) AS mine FROM login_attempts", args: [ip] })).rows[0];
-  if (Number(row.mine) >= MAX_PER_IP || Number(row.total) >= MAX_TOTAL) return { error: "Too many attempts. Please wait 15 minutes and try again." };
+  // Per address only: a global cap would let anyone lock the real administrator out.
+  const row = (await client.execute({ sql: "SELECT COUNT(*) AS mine, COALESCE(MAX(at), 0) AS last FROM login_attempts WHERE ip = ?", args: [ip] })).rows[0];
+  const mine = Number(row.mine);
+  if (mine >= MAX_PER_IP) return { error: "Too many attempts. Please wait 15 minutes and try again." };
+  // each failed try makes the next one wait a little longer (1, 2, 4, 8 seconds)
+  const wait = mine ? Math.min(8000, 1000 * 2 ** (mine - 1)) - (Date.now() - Number(row.last)) : 0;
+  if (wait > 0) return { error: `Please wait ${Math.ceil(wait / 1000)} seconds before trying again.` };
 
   // Both checks always run, so the reply time does not reveal whether the email exists.
   const passwordOk = passwordMatches(password, c.hash);

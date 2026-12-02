@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireAdmin } from "@/lib/server/auth";
+import { cleanOrphans } from "@/lib/server/maintenance";
 import { dashboardStats, type Count } from "@/lib/server/stats";
 import { listSubmissions, summaryOf } from "@/lib/server/submissions";
 import { AdminShell, when } from "./AdminShell";
@@ -41,6 +42,7 @@ function Bars({ rows, empty }: { rows: Count[]; empty: string }) {
 
 export default async function AdminDashboard() {
   await requireAdmin();
+  void cleanOrphans().catch(() => {});
   const [s, latest, fresh] = await Promise.all([dashboardStats(), listSubmissions({}, 5), listSubmissions({ status: "Received" }, 0)]);
   const top = s.cities.slice(0, 10);
   const rest = s.cities.slice(10).reduce((n, c) => n + c.count, 0);
@@ -66,6 +68,8 @@ export default async function AdminDashboard() {
           <Stat label="Suggestions" value={s.kind("Suggestion")} href="/admin/submissions?kind=Suggestion" />
           <Stat label="Secretariat requests" value={s.kind("Secretariat request")} href="/admin/submissions?kind=Secretariat%20request" />
           <Stat label="Messages" value={s.kind("Message")} href="/admin/submissions?kind=Message" />
+          <Stat label="Career applications" value={s.kind("Career application")} href="/admin/submissions?kind=Career%20application" />
+          <Stat label="Emails not sent" value={s.mailProblems} href="/admin/submissions?mail=problem" />
         </div>
         <section className="adm-card adm-latest">
           <h2>Latest submissions</h2>

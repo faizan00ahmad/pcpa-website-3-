@@ -9,13 +9,13 @@ export const metadata: Metadata = { title: "Submissions" };
 
 const PAGE = 50;
 
-export default async function SubmissionsPage({ searchParams }: { searchParams: Promise<{ kind?: string; status?: string; q?: string; page?: string }> }) {
+export default async function SubmissionsPage({ searchParams }: { searchParams: Promise<{ kind?: string; status?: string; q?: string; mail?: string; page?: string }> }) {
   await requireAdmin();
-  const { kind = "", status = "", q = "", page: p = "1" } = await searchParams;
+  const { kind = "", status = "", q = "", mail = "", page: p = "1" } = await searchParams;
   const page = Math.max(1, Number(p) || 1);
-  const { rows, total } = await listSubmissions({ kind, status, q }, PAGE, (page - 1) * PAGE);
+  const { rows, total } = await listSubmissions({ kind, status, q, mail }, PAGE, (page - 1) * PAGE);
   const statuses = Array.from(new Set((kind ? [kind] : kinds).flatMap((k) => statusesFor(k))));
-  const query = (extra: Record<string, string>) => new URLSearchParams({ kind, status, q, ...extra }).toString();
+  const query = (extra: Record<string, string>) => new URLSearchParams({ kind, status, q, mail, ...extra }).toString();
 
   return (
     <AdminShell current="/admin/submissions">
@@ -42,7 +42,9 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
         </a>
       </form>
 
-      <p className="adm-muted">{total} found</p>
+      <p className="adm-muted">
+        {total} found{mail === "problem" && " (emails not sent)"}
+      </p>
       <div className="adm-card adm-scroll">
         <table className="adm-table">
           <thead>

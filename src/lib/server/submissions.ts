@@ -57,14 +57,18 @@ function read(r: Record<string, unknown>): Submission {
   };
 }
 
-export type Filter = { kind?: string; status?: string; q?: string };
+export type Filter = { kind?: string; status?: string; q?: string; /** "problem": emails that failed or were never sent */ mail?: string };
 
-function where({ kind, status, q }: Filter) {
+/** Text to search for, with the characters LIKE treats specially made literal. */
+const literal = (q: string) => `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+
+function where({ kind, status, q, mail }: Filter) {
   const parts: string[] = [];
   const args: string[] = [];
   if (kind) parts.push("kind = ?"), args.push(kind);
   if (status) parts.push("status = ?"), args.push(status);
-  if (q) parts.push("(ref LIKE ? OR data LIKE ?)"), args.push(`%${q}%`, `%${q}%`);
+  if (mail === "problem") parts.push("mail_status IN ('failed', 'off')");
+  if (q) parts.push("(ref LIKE ? ESCAPE '\\' OR data LIKE ? ESCAPE '\\')"), args.push(literal(q), literal(q));
   return { sql: parts.length ? ` WHERE ${parts.join(" AND ")}` : "", args };
 }
 
@@ -91,19 +95,4 @@ export async function deleteSubmission(ref: string) {
   await (await db()).execute({ sql: "DELETE FROM submissions WHERE ref = ?", args: [ref] });
 }
 
-/**
- * The email addresses and phone numbers written in a piece of text. Phone numbers are cut to their last 10 digits,
- * so 0300… and +92 300… are the same number.
- */
-function contactsIn(text: string) {
-  const words = text.toLowerCase().split(/[\s,;/|]+/);
-  const phones = (text.match(/\d[\d\s()-]{7,}\d/g) ?? []).map((p) => p.replace(/\D/g, "")).filter((p) => p.length >= 10);
-  return [...words.filter((w) => w.includes("@")), ...phones.map((p) => p.slice(-10))];
-}
-
-/** Whether `typed` holds an email address or phone number that was given with the submission. */
-export function contactMatches(data: Record<string, string>, typed: string) {
-  const given = new Set(contactsIn([data.email, data.mobile, data.ceo_whatsapp, data.contact].filter(Boolean).join(" , ")));
-  // At most two (an email and a mobile), so one request cannot try a whole list of guesses.
-  return contactsIn(typed.slice(0, 200)).slice(0, 2).some((c) => given.has(c));
-}
+export { contactMatches } from "../contact";

@@ -7,7 +7,7 @@
 export const intro =
   "The Pakistan Crop Protection Association (PCPA) brings together industry professionals, businesses and stakeholders with a shared commitment to the progress and prosperity of Pakistan’s agricultural sector. As a representative trade body, PCPA fosters collaboration, innovation, knowledge sharing and constructive engagement with government institutions and regulatory authorities. Guided by the principles of integrity, unity and collective growth, the Association is committed to supporting its members, strengthening the crop protection and allied agricultural industries, and building a more productive, sustainable and prosperous agricultural future for Pakistan.";
 
-export const vision = "To be a leading and unified voice of Pakistan’s crop protection and allied agricultural industries, championing innovation, institutional excellence and sustainable agricultural development towards a prosperous and food-secure Pakistan.";
+export const vision = "To safeguard members’ interests, advocate progressive policies, address regulatory challenges and strengthen industry collaboration while advancing innovation, responsible business practices and sustainable agricultural growth in Pakistan.";
 export const mission =
   "To be the unified voice of Pakistan’s crop protection industry, driving innovation, sustainable agriculture and national prosperity.";
 

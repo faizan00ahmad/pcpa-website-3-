@@ -6,7 +6,7 @@ import { mailSubmission } from "@/lib/server/mail";
 import { attachmentError, type Attachment } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
 import { durableStorage } from "@/lib/server/db";
-import { readableType, savePrivate, UploadError } from "@/lib/server/files";
+import { privateSpaceLeft, readableType, removePrivate, savePrivate, UploadError } from "@/lib/server/files";
 import { allow } from "@/lib/server/rate";
 import { contactMatches, createSubmission, formFor, getSubmission, summaryOf } from "@/lib/server/submissions";
 
@@ -48,12 +48,23 @@ export async function submitForm(prefix: string, values: Record<string, string>,
     throw error;
   }
   if (!(await allow("submit", 10, 300, 60))) return { error: "Too many submissions just now. Please try again later." };
+  if (files.length) {
+    // uploads are stricter: few per hour from one address, and never beyond the space set aside for them
+    if (!(await allow("upload", 4, 60, 60))) return { error: "Too many attachments just now. Please try again later or email the documents to the Secretariat." };
+    if (!(await privateSpaceLeft(files.reduce((n, f) => n + f.size, 0)))) return { error: "Attachments cannot be accepted right now. Please email the documents to the Secretariat." };
+  }
 
   const saved: Attachment[] = [];
-  for (const file of files) saved.push({ file: await savePrivate(file), name: file.name.slice(0, 150), size: file.size });
-  if (saved.length) data.attachments = JSON.stringify(saved);
-
-  const ref = await createSubmission(config, data);
+  let ref: string;
+  try {
+    for (const file of files) saved.push({ file: await savePrivate(file), name: file.name.slice(0, 150), size: file.size });
+    if (saved.length) data.attachments = JSON.stringify(saved);
+    ref = await createSubmission(config, data);
+  } catch (error) {
+    // nothing is kept of a submission that failed
+    for (const a of saved) await removePrivate(a.file);
+    throw error;
+  }
   after(() => mailSubmission(ref)); // emailed once the visitor has their answer
   return { ref, durable: durableStorage() };
 }
@@ -65,6 +76,6 @@ export async function trackReference(ref: string, contact: string): Promise<Trac
   if (!(await allow("track", 20, 600, 15))) return { error: "Too many attempts. Please wait a few minutes and try again." };
   const found = await getSubmission(ref.trim().toUpperCase());
   // One message for both cases, so reference numbers cannot be probed.
-  if (!found || found.kind !== "Complaint" || !contactMatches(found.data, contact)) return { error: "No complaint matches this reference number and email or mobile." };
+  if (!found || (found.kind !== "Complaint" && found.kind !== "Suggestion") || !contactMatches(found.data, contact)) return { error: "No complaint or suggestion matches this reference number and email or mobile." };
   return { ref: found.ref, kind: found.kind, status: found.status, summary: summaryOf(found.data, found.kind), createdAt: found.createdAt, reply: found.reply };
 }

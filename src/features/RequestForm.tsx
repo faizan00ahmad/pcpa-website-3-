@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { accept, attachmentError } from "@/features/attachments";
 import { companyNames, lookupMember } from "@/features/member";
@@ -42,6 +42,8 @@ export type FormConfig = {
   submitLabel: string;
   mailSubject: string;
   confidentialNote?: string;
+  /** No "(Mandatory)" text and no red asterisks; required fields are still checked. */
+  noMarks?: boolean;
   /** "directory": typing a company name, or a membership number in the field named `lookupField`, fills the form from the member directory. */
   lookup?: "directory";
   lookupField?: string;
@@ -53,7 +55,7 @@ export const RECORDS_KEY = "pcpa-records";
 
 /** Request form: sends the details to the website's database. If that fails (or the server cannot keep them), they can be sent by email, copy or download. */
 /** Shown once after a complaint is received, so the reference number is not missed. */
-function RefPopup({ reference }: { reference: string }) {
+function RefPopup({ reference, kind }: { reference: string; kind: string }) {
   const box = useRef<HTMLDialogElement>(null);
   const [copied, setCopied] = useState(false);
   useEffect(() => {
@@ -65,11 +67,11 @@ function RefPopup({ reference }: { reference: string }) {
         <Icon name="check" size={26} />
       </span>
       <h2 id="refpop-title" className="pc-h3">
-        Complaint received
+        {kind} received
       </h2>
       <p>Your reference number is</p>
       <p className="pc-ref">{reference}</p>
-      <p className="pc-muted">Save this number. You need it, with your email or mobile, to track the status.</p>
+      <p className="pc-muted">Save this number. You need it, with your email or mobile, to track the status. {kind === "Suggestion" ? "Suggestions have their own number, separate from complaints." : ""}</p>
       <div className="pc-actions">
         <button
           type="button"
@@ -94,7 +96,7 @@ function RefPopup({ reference }: { reference: string }) {
   );
 }
 
-export function RequestForm({ config, defaults = {} }: { config: FormConfig; defaults?: Record<string, string> }) {
+export function RequestForm({ config, defaults = {}, top }: { config: FormConfig; defaults?: Record<string, string>; top?: ReactNode }) {
   const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -336,14 +338,14 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
   if (result) {
     const attach = config.fields.some((f) => f.type === "file") ? " Attach any supporting files to your message." : "";
     const mustEmail = config.fields.some((f) => f.type === "file" && !f.upload);
-    const complaint = config.prefix === "CMP";
-    if ((config.prefix === "SUG" || config.prefix === "CAR") && result.sent) {
+    const complaint = config.prefix === "CMP" || config.prefix === "SUG"; // both get a reference number and a pop-up
+    if (config.prefix === "CAR" && result.sent) {
       return (
         <div className="pc-card pc-success" role="status">
           <span className="pc-icon pc-icon-lg">
             <Icon name="check" size={26} />
           </span>
-          <h2 className="pc-h3">{config.prefix === "CAR" ? "Thank you, your CV has been received" : "Thank you for your suggestion"}</h2>
+          <h2 className="pc-h3">Thank you, your CV has been received</h2>
           <p className="pc-muted">It has reached the PCPA Secretariat.</p>
           <div className="pc-actions">
             <button type="button" className="pc-btn pc-btn-outline" onClick={() => setResult(null)}>
@@ -355,7 +357,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
     }
     return (
       <div className="pc-card pc-success" role="status">
-        {complaint && result.sent && <RefPopup reference={result.ref} />}
+        {complaint && result.sent && <RefPopup reference={result.ref} kind={config.kind} />}
         <span className="pc-icon pc-icon-lg">
           <Icon name={result.sent ? "check" : "mail"} size={26} />
         </span>
@@ -398,6 +400,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
 
   return (
     <form className="pc-card pc-form" onSubmit={onSubmit} onChange={onChange} aria-label={config.heading}>
+      {top}
       <h2 className="pc-h3">{config.heading}</h2>
       {config.intro && <p className="pc-muted">{config.intro}</p>}
       {config.confidentialNote && (
@@ -416,7 +419,7 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
               <fieldset key={fd.name} className="pc-field pc-wide pc-choice">
                 <legend>
                   {fd.label}
-                  {fd.required && <span className="pc-req" aria-hidden> *</span>}
+                  {fd.required && !config.noMarks && <span className="pc-req" aria-hidden> *</span>}
                 </legend>
                 <div className="pc-choice-row">
                   {fd.options?.map((o) => (
@@ -465,8 +468,8 @@ export function RequestForm({ config, defaults = {} }: { config: FormConfig; def
                 <>
                   <label htmlFor={id}>
                     {fd.label}
-                    {fd.mark && <span className="pc-mandatory"> (Mandatory)</span>}
-                    {fd.required && <span className="pc-req" aria-hidden> *</span>}
+                    {fd.mark && !config.noMarks && <span className="pc-mandatory"> (Mandatory)</span>}
+                    {fd.required && !config.noMarks && <span className="pc-req" aria-hidden> *</span>}
                   </label>
                   {type === "select" ? (
                     <select {...common} className="pc-select" defaultValue={defaults[fd.name] ?? ""}>

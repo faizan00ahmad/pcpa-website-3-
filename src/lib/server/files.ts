@@ -1,13 +1,14 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { detect } from "../filetype";
 
 /*
  * Files uploaded in the admin panel are kept in data/uploads (ignored by Git) and served from /media/...
  * On Vercel only /tmp is writable, so uploads there are temporary.
  */
-export const uploadsDir = () => (process.env.VERCEL ? "/tmp/pcpa-uploads" : path.join(process.cwd(), "data", "uploads"));
+export const uploadsDir = () => (process.env.VERCEL ? "/tmp/pcpa-uploads" : path.join(process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(process.cwd(), "data"), "uploads"));
 
 export const folders = ["images", "docs"] as const;
 export type Folder = (typeof folders)[number];
@@ -21,16 +22,6 @@ export const types: Record<string, string> = {
 };
 
 export const namePattern = /^[a-f0-9]{24}\.(jpg|png|webp|pdf|docx)$/;
-
-/** The real type of the file, judged by its first bytes rather than by its name. */
-function detect(bytes: Buffer, name: string): string | null {
-  if (bytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) return "jpg";
-  if (bytes.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]))) return "png";
-  if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "webp";
-  if (bytes.toString("ascii", 0, 4) === "%PDF") return "pdf";
-  if (bytes.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04])) && name.toLowerCase().endsWith(".docx")) return "docx";
-  return null;
-}
 
 /** A file chosen in a form field, or null when the field was left empty. */
 export const chosen = (value: FormDataEntryValue | null): File | null => (value instanceof File && value.size > 0 ? value : null);
@@ -75,6 +66,24 @@ export async function savePrivate(file: File): Promise<string> {
   await mkdir(privateDir(), { recursive: true });
   await writeFile(path.join(privateDir(), name), Buffer.from(await file.arrayBuffer()));
   return name;
+}
+
+/** All files in the private folder with their sizes. */
+export async function privateFiles(): Promise<{ name: string; size: number; at: number }[]> {
+  const names = await readdir(privateDir()).catch(() => [] as string[]);
+  const out: { name: string; size: number; at: number }[] = [];
+  for (const name of names) {
+    const info = await stat(path.join(privateDir(), name)).catch(() => null);
+    if (info?.isFile()) out.push({ name, size: info.size, at: info.mtimeMs });
+  }
+  return out;
+}
+
+/** Whether visitors may still attach files. The limit protects the server's disk (PRIVATE_QUOTA_MB, default 2048). */
+export async function privateSpaceLeft(extra: number): Promise<boolean> {
+  const limit = (Number(process.env.PRIVATE_QUOTA_MB) || 2048) * 1024 * 1024;
+  const used = (await privateFiles()).reduce((n, f) => n + f.size, 0);
+  return used + extra <= limit;
 }
 
 export async function readPrivate(name: string): Promise<Buffer | null> {

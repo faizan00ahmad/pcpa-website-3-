@@ -133,9 +133,8 @@ export const sections: Record<string, { title: string; items: { label: string; h
   complaints: {
     title: "Complaints & Suggestions",
     items: [
-      { label: "Submit Complaint", href: "/complaints" },
-      { label: "Submit Suggestion", href: "/complaints/suggestion" },
-      { label: "Track Complaint", href: "/complaints/track" },
+      { label: "Complaint / Suggestion", href: "/complaints" },
+      { label: "Track", href: "/complaints/track" },
       { label: "Guidelines", href: "/complaints/guidelines" },
     ],
   },
