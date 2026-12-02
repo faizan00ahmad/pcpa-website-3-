@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { accept, attachmentError } from "@/features/attachments";
-import { companyNames, lookupMember } from "@/features/member";
+import { lookupMember } from "@/features/member";
 import { renewChoice, updateChoice } from "@/features/forms";
 import { submitForm } from "@/features/submit";
 import { formRecipients, mailto, makeRef, readStore, writeStore } from "@/lib/util";
@@ -102,8 +102,6 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [match, setMatch] = useState<{ ok: boolean; text: string; at: string } | null>(null);
-  const [names, setNames] = useState<string[]>([]);
-  const asked = useRef(false);
   /** Renew form: what the visitor chose to do, and which details they ticked to change. */
   const [choice, setChoice] = useState("");
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
@@ -112,17 +110,6 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
 
   const lookup = config.lookup === "directory";
   const lookupName = config.lookupField ?? "membership";
-  const listId = `companies-${config.prefix}`;
-  const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-  /** The suggestion list is fetched once, when the visitor first reaches the company field. */
-  function loadNames() {
-    if (asked.current) return;
-    asked.current = true;
-    companyNames()
-      .then(setNames)
-      .catch(() => (asked.current = false));
-  }
 
   /** Builds PCPA-C-094 / PCPA-A-885 (class letter and MS #) while the member types: the prefix and dashes are added for them (C unless they type A). */
   function formatMemberNo(value: string, deleting: boolean) {
@@ -209,9 +196,6 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       const value = t.value.trim().toUpperCase();
       // MS numbers have up to four digits: look up once at least three are typed
       runLookup(e.currentTarget, lookupName, /^PCPA-[CA]-\d{3,4}$/.test(value) ? value : "");
-    } else if (t.name === "company") {
-      const found = names.find((n) => plain(n) === plain(t.value));
-      runLookup(e.currentTarget, "company", found ?? "");
     }
   }
 
@@ -491,20 +475,12 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
                       className="pc-input"
                       pattern={fd.pattern}
                       title={fd.pattern ? "Numbers only, for example " + (fd.placeholder ?? "").replace("e.g. ", "") : undefined}
-                      placeholder={fd.placeholder ?? (lookup && fd.name === "company" ? "Start typing the company name" : undefined)}
+                      placeholder={fd.placeholder}
                       autoComplete="off"
                       {...(lookup && fd.name === lookupName ? { onChange: onMemberInput, onBlur: onMemberBlur, maxLength: 14, autoCapitalize: "characters" } : {})}
-                      {...(lookup && fd.name === "company" ? { list: listId, onFocus: loadNames } : {})}
                     />
                   )}
                   {fd.help && <small className="pc-help">{fd.help}</small>}
-                  {lookup && fd.name === "company" && (
-                    <datalist id={listId}>
-                      {names.map((n) => (
-                        <option key={n} value={n} />
-                      ))}
-                    </datalist>
-                  )}
                   {match && fd.name === match.at && (
                     <small className={`pc-lookup ${match.ok ? "ok" : "miss"}`} role="status">
                       {match.text}
