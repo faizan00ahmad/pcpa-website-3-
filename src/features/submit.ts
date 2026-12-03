@@ -7,6 +7,7 @@ import { attachmentError, type Attachment } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
 import { durableStorage } from "@/lib/server/db";
 import { privateSpaceLeft, readableType, removePrivate, savePrivate, UploadError } from "@/lib/server/files";
+import { matchMembership } from "@/lib/server/membership";
 import { allow } from "@/lib/server/rate";
 import { contactMatches, createSubmission, formFor, getSubmission, summaryOf } from "@/lib/server/submissions";
 
@@ -53,6 +54,9 @@ export async function submitForm(prefix: string, values: Record<string, string>,
     if (!(await allow("upload", 4, 60, 60))) return { error: "Too many attachments just now. Please try again later or email the documents to the Secretariat." };
     if (!(await privateSpaceLeft(files.reduce((n, f) => n + f.size, 0)))) return { error: "Attachments cannot be accepted right now. Please email the documents to the Secretariat." };
   }
+
+  // complaints and suggestions: the class and company come from the directory here, never from the browser
+  if (config.prefix === "CMP" || config.prefix === "SUG") await matchMembership(data);
 
   const saved: Attachment[] = [];
   let ref: string;

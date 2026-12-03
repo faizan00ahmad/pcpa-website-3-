@@ -16,6 +16,11 @@ export default async function ComplaintPage({ searchParams }: { searchParams: Pr
         </Link>
       </p>
       <ComplaintSuggestionForm initial={type === "suggestion" ? "suggestion" : "complaint"} />
+      <div className="pc-com-return">
+        <Link href="/leadership/secretariat#secretariat-form" className="pc-btn pc-btn-outline pc-com-back">
+          <Icon name="arrow" size={16} /> Back to Secretariat Form
+        </Link>
+      </div>
     </PageFrame>
   );
 }

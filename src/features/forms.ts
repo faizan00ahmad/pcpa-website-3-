@@ -17,19 +17,24 @@ export const complaintForm: FormConfig = {
   heading: "Submit a Complaint",
   intro: "Describe the issue clearly. You get a reference number to track it.",
   confidentialNote: "Attachments are not uploaded through this form: email them to the Secretariat, quoting your reference. Do not post private documents publicly.",
-  noMarks: true,
   prefix: "CMP",
   kind: "Complaint",
   submitLabel: "Submit Complaint",
   mailSubject: "Complaint",
+  // a member may type their number to have the directory fill in their details; anyone else leaves it empty
+  lookup: "directory",
+  lookupField: "membership",
+  // only the name, mobile, email and subject are required (checked in the browser and again on the server)
   fields: [
-    { ...person, label: "Name" }, // just the sender's own name: no company or authorized person
+    { name: "company", label: "Company Name (Optional)" },
+    { ...person, label: "Name of Person" },
     mobile,
+    { name: "membership", label: "PCPA Membership Number (Optional)", placeholder: "e.g. PCPA-C-001", help: "Members: type your number to fill in your details." },
     email,
-    { name: "category", label: "Category", type: "select", options: complaintCategories, required: true },
+    { name: "category", label: "Category (Optional)", type: "select", options: complaintCategories },
+    { ...address, label: "Address (Optional)", required: false }, // no PTCL number here
     { name: "subject", label: "Subject", required: true, wide: true },
-    { name: "description", label: "Description", type: "textarea", required: true },
-    address, // no PTCL number here
+    { name: "description", label: "Description (Optional)", type: "textarea" },
     { name: "attachment", label: "Attachment (optional)", type: "file", wide: true, help: "Attach the file to the email you send to the Secretariat." },
   ],
 };
@@ -78,7 +83,7 @@ const change = (name: string, what: string, inputType: "text" | "email" | "tel" 
 
 export const renewForm: FormConfig = {
   heading: "Renew / Update Membership",
-  intro: "Say whether you are renewing or updating, choose your membership class, then type your MS number (the one in the member list), or type your company name. Authorized person and email are filled in from the member directory.",
+  intro: "Say whether you are renewing or updating, choose your membership class, then type your PCPA Membership Number (the one in the member list). Authorized person and email are filled in from the member directory.",
   prefix: "REN",
   kind: "Membership renewal",
   submitLabel: "Submit Request",
@@ -88,7 +93,7 @@ export const renewForm: FormConfig = {
   fields: [
     { name: "request_type", label: "What would you like to do? (Renew / Update)", type: "choice", options: [renewChoice, updateChoice], required: true, wide: true },
     { name: "membership_class", label: "Membership Class", type: "select", options: ["Corporate", "Associate"], required: true },
-    { name: "membership", label: "Membership No.", placeholder: "Choose class, then number", required: true },
+    { name: "membership", label: "PCPA Membership Number", placeholder: "Choose class, then number", required: true },
     { name: "company", label: "Company Name", required: true },
     person,
     email,
@@ -119,10 +124,10 @@ export const requestForm = (preset?: string): FormConfig => ({
     { ...person, label: "Name" },
     email,
     mobile,
-    { name: "membership", label: "Membership No. (optional)", placeholder: "e.g. PCPA-C-001" },
-    { name: "subject", label: "Subject", required: true },
-    { name: "description", label: "Details", type: "textarea", required: true },
+    { name: "membership", label: "PCPA Membership Number (Optional)", placeholder: "e.g. PCPA-C-001" },
     address, // no PTCL number on the Secretariat request
+    { name: "subject", label: "Subject", required: true, wide: true },
+    { name: "description", label: "Details", type: "textarea", required: true },
   ],
 });
 

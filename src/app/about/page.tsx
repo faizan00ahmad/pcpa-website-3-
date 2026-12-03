@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { InfoCard } from "@/components/blocks";
 import { InfoRows } from "@/components/AboutBits";
-import { governance, intro, objectives, vision, mission } from "@/content/about";
+import { governance, intro, vision, mission, whatWeDo } from "@/content/about";
 import { Icon } from "@/components/Icon";
 import Image from "next/image";
 
@@ -44,7 +44,7 @@ export default function AboutPage() {
       <Band src="/images/farm/farmer-spraying-rows.jpg" alt="A farmer with a backpack sprayer walking between rows of a young green crop" caption="Protecting crops, responsibly" pos="50% 70%" />
       <h2 className="pc-h2">What we do</h2>
       <div className="pc-grid pc-grid-2">
-        {objectives.map((o) => (
+        {whatWeDo.map((o) => (
           <InfoCard key={o.title} {...o} />
         ))}
       </div>

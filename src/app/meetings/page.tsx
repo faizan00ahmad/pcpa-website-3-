@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { MeetingsCentre } from "@/features/MeetingsCentre";
-import { keyDates, meetings } from "@/content/events";
+import { getEvents } from "@/lib/server/events";
 import { Icon } from "@/components/Icon";
 import { RelatedDocs } from "@/components/RelatedDocs";
 
 export const metadata: Metadata = { title: "Meetings" };
 
-export default function MeetingsPage() {
+export default async function MeetingsPage() {
+  const { keyDates, meetings } = await getEvents();
   return (
     <PageFrame title="Meetings" subtitle="Notices, agendas and minutes" section="meetings" current="/meetings">
       <h2 className="pc-h2">Key dates</h2>

@@ -288,3 +288,62 @@ Verified: `tsc` clean, `npm test` 8 of 8 pass, `npm run build` succeeds, product
 - **Screens:** Leadership, Meetings & Elections, Gallery, Settings, backup download.
 - **Your actions on the host:** set `DATA_DIR`, `MAIL_TO`, `MAIL_CC`, `TRUST_PROXY`, then test login throttling and a form submission from a second device.
 - Uncommitted: all of the above sits in the working tree together with your earlier edits. Nothing was committed or pushed.
+
+---
+
+## 14. Fix log: foundation round (done 2026-12-02)
+
+Verified: `tsc` clean, `npm test` 9 of 9, production build succeeds. On a running production server: migrations 1 to 5 recorded on the real database (backup kept as `data/pcpa-before-foundation.db`), a test news post was added, published and deleted, the public `/news` page changed at once each time, and the Activity page showed every step. The test post is gone.
+
+| Item | Status | What was done |
+|---|---|---|
+| Numbered migrations (12.3-10) | Done | `db.ts` has a numbered list, recorded in `schema_migrations`. Rule: never edit a shipped step, add a new one. |
+| Audit log (12.3-11) | Done | `audit` table, `logAudit()`, an **Activity** page in the admin menu. Logged: sign-in, news, documents, members (including CSV import), submission updates, deletes, resent emails, content blocks. Keeps the last 5000 lines. |
+| Shared content layer (12.1-1) | Built, not yet used | `src/lib/server/blocks.ts`: `getBlock`, `saveBlock` (with a check function, 2 MB limit, no-op when unchanged), `blockVersions`, `restoreBlock`. Each save keeps the previous content, last 10 versions. The Leadership, Meetings, Gallery and Settings screens will use it. |
+| Cached reads (12.3-9) | Done | News, documents and members are read through tagged caches (`cache.ts`); a save in admin invalidates its tag, so the site changes at once. A one-minute expiry is the safety net. Every page is still rendered per request (`force-dynamic` is kept on purpose, so a build on one machine can never freeze old content). |
+| Hidden old fields (12.1-2) | Done | Details saved with a submission that the form no longer asks for are shown in admin and in the email, labelled "no longer on the form". |
+| Career tile (12.1-4) | Done in round 1 | |
+
+### Still open
+- The public pages for leadership, meetings, gallery, offices and page text **still read the files in `src/content`**. Each must be switched to `getBlock(key, fallback)` together with its admin editor, one screen at a time (the fallback is the current file content, so nothing changes visibly until someone edits).
+- Not started: Urdu-capable PDF font, image resize and EXIF removal, session revocation ("sign out everywhere"), automatic email retry, promoted submission columns, member status columns, CAPTCHA.
+- Multi-process note: the cache lives in each server process's files. If cPanel runs two processes, a change can take up to one minute to show on the other one.
+
+---
+
+## 15. Leadership editor (done 2026-12-02)
+
+**Admin > Leadership** edits the Cabinet (name, position, company, address, website, photo; first person is shown as the current Chairman), the former chairmen (name, years, photo; sorted newest first on save) and the current term years. Add a person in the empty rows at the bottom, remove with the tick box, leave the photo field empty to keep the picture. Every save keeps the earlier version (last 10) with a Restore button, and is logged in Activity.
+
+- The public Cabinet page, the home page and the Former Chairmen page read this content through `getLeadership()`; until the first save they use `src/content/people.ts`, so nothing changed visibly.
+- **Migration 6** deleted the old seeded copies in `blocks` (they were never read and were out of date; the seeded Cabinet still had the Secretary General). Rule from now on: a block exists only after someone saves it in admin; any block with saved versions is kept. Backup before this step: `data/pcpa-before-leadership.db`.
+- After the first admin save, edits to `src/content/people.ts` no longer show; the admin is then the source.
+- Old photos are not deleted when replaced, so that restoring an earlier version never points to a missing picture.
+- Not editable yet: Executive Committee table and committees (still in `src/content`).
+- Tested live: invalid row rejected, edit visible on `/leadership/former-chairmen` at once, test data removed.
+
+---
+
+## 16. Meetings & Elections editor (done 2026-12-02)
+
+**Admin > Meetings & Elections** edits: the meetings register (title, date, kind, status, reference, agenda, minutes, optional online meeting link), the key dates, the election stages, the election documents and the previous elections.
+
+- Agenda, minutes and election documents: type a link (an existing document or any web address) or choose a PDF/Word file (up to 20 MB); a chosen file wins and is stored in the uploads folder.
+- Meetings and key dates are sorted newest first on save; a missing reference is made automatically.
+- **Online meeting link** is built as an optional field. The website shows a "Join online" link only when it is filled in, so leaving it empty changes nothing (decision 1 in section 11 can stay open).
+- Previous elections: one line per document, `Title | link`.
+- Versions (last 10) with Restore, and every save in Activity. Until the first save the pages use `src/content/events.ts`.
+- Tested live: a meeting with an online link and agenda link appeared on `/meetings` at once; the elections page and key dates were unchanged; test data removed.
+- Not done: automatic hiding of an online link after the meeting date, and email notices of meetings.
+
+---
+
+## 17. Gallery editor (done 2026-12-02)
+
+**Admin > Gallery** edits the albums (title, meeting or event, place, optional date) and their photos. Add photos with the file box of an album (JPG, PNG or WebP, up to 5 MB each, up to 20 new per save, 25 MB per request). The picture size is read from the file, the file name becomes the caption and description, and both can be edited. A photo or a whole album can be removed with a tick box. Dated albums are listed first, newest first; undated ones follow in the order of the form.
+
+- The Photo Gallery page and the home-page strip read this content. If a photo used in the strip is removed, the strip is filled with the first photos of other albums. Until the first save the pages use `src/content/gallery.ts`.
+- Versions (last 10) with Restore; every save in Activity.
+- Removed photos stay on disk so a restored version never points to a missing picture.
+- Tested live: an album with an uploaded PNG appeared on `/gallery` at once with the right size (800 x 500); the 17 existing photos were kept; test data and file removed. New tests: dates and image size (11 tests pass).
+- Not done: image resize, EXIF removal, drag-and-drop ordering of photos (photos keep the order they were added).

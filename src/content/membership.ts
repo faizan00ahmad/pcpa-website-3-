@@ -2,13 +2,13 @@
 
 /** The membership procedure, as in the PCPA procedure document (DL-050). */
 export const procedureSteps = [
-  { title: "Contact the PCPA Secretariat", note: "The Secretariat in Multan records the enquiry, issues a Pre-Membership Reference Number and informs the Regional Coordinator." },
-  { title: "Regional Coordinator verifies the business", note: "Business and premises are verified and the verification form signed. Without a physical visit, three-member verification is required." },
-  { title: "Chief Coordinator reviews and recommends", note: "Checks the Regional Coordinator’s report, records any remarks and signs the same sheet." },
-  { title: "Submit the membership application", note: "Application, Member Undertaking and documents go through the Regional Coordinator. A Membership Application Reference Number is issued." },
-  { title: "Document checks", note: "The Coordinators check the application against their verification record; the Secretary General checks the attached documents." },
-  { title: "Membership fee and Finance verification", note: "The fee is requested at this stage. The Finance Secretary confirms that the payment has cleared." },
-  { title: "HR Committee review and decision", note: "The HR Committee approves, defers for further documents or rejects the application." },
+  { title: "Submit a preliminary request through the PCPA website", note: "For new membership, renewal or updating details. It goes to the Secretary General, and the Secretariat records it, issues a Pre-Membership Reference Number and informs the Regional Coordinator." },
+  { title: "Regional Coordinator verifies the business", note: "Contacts the applicant, verifies the business and premises, and signs the verification and recommendation form. Without a physical visit, three-member verification is required." },
+  { title: "Chief Coordinator reviews and recommends", note: "Checks the Regional Coordinator’s report and supporting information, records any remarks and signs the same sheet." },
+  { title: "Submit the membership application", note: "The application, Member Undertaking and documents go through the Regional Coordinator. A Membership Application Reference Number is issued, linked to the earlier reference." },
+  { title: "Document checks by the Coordinators and Secretary General", note: "The Coordinators check the application against their verification record. The Secretary General checks the attached documents but does not approve or reject." },
+  { title: "Membership fee and Finance verification", note: "The applicant is asked to deposit the fee. The Finance Secretary confirms the payment has cleared and signs and stamps the Finance Verification box." },
+  { title: "HR Committee review and decision", note: "The Secretary General forwards the full file to the HR Committee, which approves, defers for further documents or rejects the application." },
   { title: "Membership certificate", note: "After approval the Secretariat assigns the membership number and issues the certificate. Refunds on rejection or closure follow PCPA procedure." },
 ];
 

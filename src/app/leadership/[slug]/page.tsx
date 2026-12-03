@@ -10,7 +10,7 @@ import { RequestForm } from "@/features/RequestForm";
 import { requestForm } from "@/features/forms";
 import { ECTable } from "@/features/ECTable";
 import { ecAssociate, ecCorporate, ecDeclared } from "@/content/ec-2026-28";
-import { cabinet } from "@/content/people";
+import { getLeadership } from "@/lib/server/leadership";
 import { ChairmenCatalog } from "@/components/ChairmenCatalog";
 import { publicVsConfidential } from "@/content/committees";
 import { CommitteeList } from "@/components/CommitteeList";
@@ -42,6 +42,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
+  const { cabinet } = slug === "cabinet" ? await getLeadership() : { cabinet: [] };
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="leadership" current={`/leadership/${slug}`}>
@@ -108,7 +109,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
                 <ul className="pc-office-people">
                   {o.contacts.map((c) => (
                     <li key={c.name}>
-                      {c.photo && <Image className="pc-office-photo" src={c.photo} alt={c.name} width={152} height={184} sizes="76px" />}
+                      {c.photo && <Image className="pc-office-photo" src={c.photo} alt={c.name} width={150} height={200} sizes="75px" />}
                       <div>
                         <strong>{c.name}</strong>
                         <span>{c.role}</span>

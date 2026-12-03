@@ -55,7 +55,7 @@ export function PersonCard({ p, large = false, href }: { p: Person; large?: bool
   const card = (
     <article className={`pc-card pc-person${large ? " pc-person-lg" : ""}`}>
       <div className="pc-person-photo">
-        <Image src={p.image} alt={p.name} width={320} height={320} sizes="(max-width:700px) 50vw, 240px" />
+        <Image src={p.image} alt={p.name} width={360} height={480} sizes="(max-width:700px) 50vw, 240px" />
       </div>
       <h3>{p.name}</h3>
       <p>{p.title}</p>

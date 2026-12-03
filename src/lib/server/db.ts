@@ -94,6 +94,13 @@ const migrations: { id: number; name: string; run: (client: Client) => Promise<v
         "write",
       )),
   },
+  {
+    // The copies made in step 3 were never read or edited, and can be older than the files in src/content.
+    // Until an editor saves a block, the files are the content; any block with saved versions has been edited and is kept.
+    id: 6,
+    name: "drop unedited seeded blocks",
+    run: async (c) => void (await c.execute("DELETE FROM blocks WHERE key NOT IN (SELECT DISTINCT key FROM block_versions)")),
+  },
 ];
 
 async function runMigrations(client: Client) {

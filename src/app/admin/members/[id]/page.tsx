@@ -45,7 +45,7 @@ export default async function EditMember({ params }: { params: Promise<{ id: str
             <option>Corporate</option>
             <option>Associate</option>
           </select>
-          <label htmlFor="no">Membership number *</label>
+          <label htmlFor="no">PCPA Membership Number *</label>
           <input id="no" name="no" defaultValue={m?.no} placeholder="PCPA-A-1343 (class letter and MS #)" required maxLength={30} />
           <label htmlFor="city">City</label>
           <input id="city" name="city" defaultValue={m?.city} maxLength={200} />

@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { logoutAction } from "./actions";
 
-const upcoming = ["Leadership", "Meetings & Elections", "Gallery", "Settings"];
+const upcoming = ["Settings"];
 const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/submissions", label: "Submissions" },
   { href: "/admin/news", label: "News" },
   { href: "/admin/documents", label: "Documents" },
   { href: "/admin/members", label: "Members" },
+  { href: "/admin/leadership", label: "Leadership" },
+  { href: "/admin/meetings", label: "Meetings & Elections" },
+  { href: "/admin/gallery", label: "Gallery" },
+  { href: "/admin/activity", label: "Activity" },
 ];
 
 /** Sidebar and page area shared by the signed-in admin screens. */

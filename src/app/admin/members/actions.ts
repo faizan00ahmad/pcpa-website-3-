@@ -1,7 +1,8 @@
 "use server";
 
 import type { InStatement } from "@libsql/client";
-import { revalidatePath } from "next/cache";
+import { logAudit } from "@/lib/server/audit";
+import { invalidate, tags } from "@/lib/server/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/server/auth";
 import { toMember } from "@/lib/server/content";
@@ -52,7 +53,8 @@ export async function saveMember(form: FormData) {
   else await client.execute({ sql: "INSERT INTO members (no, cls, company, city, person, email, photo) VALUES (?, ?, ?, ?, ?, ?, ?)", args: values });
   if (current?.photo && current.photo !== photo) await removeUpload(current.photo);
 
-  revalidatePath("/", "layout");
+  await logAudit(current ? "Edited member" : "Added member", m.no, m.company);
+  invalidate(tags.members);
   redirect(`/admin/members?q=${encodeURIComponent(m.no)}`);
 }
 
@@ -62,8 +64,9 @@ export async function deleteMember(form: FormData) {
   if (current) {
     await (await db()).execute({ sql: "DELETE FROM members WHERE id = ?", args: [current.id] });
     await removeUpload(current.photo);
+    await logAudit("Deleted member", current.no, current.company);
   }
-  revalidatePath("/", "layout");
+  invalidate(tags.members);
   redirect("/admin/members");
 }
 
@@ -118,6 +121,7 @@ export async function importMembers(form: FormData) {
     }),
   ];
   await client.batch(statements, "write");
-  revalidatePath("/", "layout");
+  await logAudit("Imported members", file.name.slice(0, 80), `${ids.length} updated, ${records.length - ids.length} added`);
+  invalidate(tags.members);
   return { message: `Imported: ${ids.length} updated, ${records.length - ids.length} added.` };
 }

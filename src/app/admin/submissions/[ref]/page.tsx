@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { attachmentsOf } from "@/features/attachments";
 import { statusesFor } from "@/features/statuses";
+import { extraDetails, matchedMember } from "@/lib/extras";
 import { requireAdmin } from "@/lib/server/auth";
 import { formFor, getSubmission } from "@/lib/server/submissions";
 import { AdminShell, when } from "../../AdminShell";
@@ -61,6 +62,18 @@ export default async function SubmissionPage({ params, searchParams }: { params:
                   <dd>{s.data[f.name] || "—"}</dd>
                 </div>
               ))}
+            {matchedMember(s.data).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label} (from the member list)</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+            {extraDetails(s.data, fields).map(([label, value]) => (
+              <div key={label}>
+                <dt>{label} (no longer on the form)</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
           {attachmentsOf(s.data).length > 0 && (
             <>

@@ -94,9 +94,9 @@ const all: DocItem[] = [
   d(24, "List of Candidates 2019", A + "list-of-candidates-2019.pdf", "Election Documents", "2019", "Election Commission", { status: "Superseded" }),
   d(25, "Provisional Results – Reserve Seat for Women (2019)", A + "provisional-results-reserve-seat-women-2019.pdf", "Election Documents", "2019", "Election Commission", { status: "Superseded" }),
   // Policies & rules (reference legislation)
+  d(40, "Trade Organizations Rules 2013 Updated", "/docs/Trade Organizations Rules 2013 Updated.pdf", "Policies & Rules", "2025", "FPCCI / DGTO", { featured: true, date: "22 Sep 2025", status: "Latest", places: ["governance"] }),
+  d(39, "Trade Organizations Rules 2013", "/docs/Trade Organizations Rules 2013.pdf", "Policies & Rules", "2013", "Ministry of Commerce", { featured: true, date: "26 Mar 2013", places: ["governance"] }),
   d(38, "The Trade Organizations Act, 2013", "/docs/TRADE-ORGANIZATIONS-ACT-2013.pdf", "Policies & Rules", "2013", "Government of Pakistan", { featured: true, status: "Latest" }),
-  d(39, "Trade Organizations Rules, 2013", "/docs/TRADE-ORGANIZATIONS-RULES-2013.pdf", "Policies & Rules", "2013", "Ministry of Commerce", { featured: true, date: "26 Mar 2013", status: "Latest" }),
-  d(40, "Trade Organizations Rules, 2013 (Updated) – FPCCI circular", "/docs/TRADE-ORGANIZATIONS-RULES-2013-UPDATED.pdf", "Policies & Rules", "2025", "FPCCI / DGTO", { featured: true, date: "22 Sep 2025", status: "Latest" }),
   d(41, "Office Bearers 2026-28 – Election Result Notification", "/docs/OFFICE-BEARERS-2026-28.pdf", "Notifications", "2026", "PCPA Secretariat", { featured: true, date: "30 Sep 2026", status: "Latest" }),
   d(28, "Seed Act 1976", A + "seed-act-1976.pdf", "Policies & Rules", "1976", "Government of Pakistan", { status: "Latest" }),
   d(29, "The Seed (Amendment) Act 2015", A + "seed-amendment-act-2015.pdf", "Policies & Rules", "2015", "Government of Pakistan", { status: "Latest" }),

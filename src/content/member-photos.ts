@@ -47,6 +47,11 @@ const rows: [string, string, string][] = [
   ["ranaiqrarali", "dharti", "/images/members/rana-iqrar.jpg"],
   ["muhammadmumtaz", "flower", "/images/members/muhammad-mumtaz.jpg"],
   ["sibghatullahniazi", "globalcrop", "/images/members/sibghat-ullah-niazi.jpg"],
+  ["farhanaziz", "agrowshell", "/images/members/farhan-aziz.jpg"],
+  ["shamsherhussain", "innova", "/images/members/shamsher-hussain.jpg"],
+  ["drmiankhalidhameed miankhalidhameed", "taracrop", "/images/members/khalid-hameed.jpg"],
+  ["saadakbarkhan", "aliakbar", "/images/members/saad-akbar.jpg"],
+  ["raufakif abdulraufakif", "eon", "/images/members/rauf-akif.jpg"],
 ];
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");

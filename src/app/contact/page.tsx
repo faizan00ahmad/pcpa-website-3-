@@ -109,7 +109,7 @@ export default function ContactPage() {
             <ul className="pc-office-people">
               {o.contacts.map((c) => (
                 <li key={c.name}>
-                  {c.photo && <Image className="pc-office-photo" src={c.photo} alt={c.name} width={152} height={184} sizes="76px" />}
+                  {c.photo && <Image className="pc-office-photo" src={c.photo} alt={c.name} width={150} height={200} sizes="75px" />}
                   <div>
                     <strong>{c.name}</strong>
                     <span>{c.role}</span>

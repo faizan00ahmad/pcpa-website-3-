@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { logAudit } from "@/lib/server/audit";
+import { invalidate, tags } from "@/lib/server/cache";
 import { redirect } from "next/navigation";
 import { categories, type DocItem } from "@/content/documents";
 import { places } from "@/content/places";
@@ -54,7 +55,8 @@ export async function saveDocument(form: FormData) {
   } else {
     await client.execute({ sql: "INSERT INTO documents (id, position, data) VALUES (?, (SELECT COALESCE(MIN(position), 0) - 1 FROM documents), ?)", args: [id, JSON.stringify(doc)] });
   }
-  revalidatePath("/", "layout");
+  await logAudit(current ? "Edited document" : "Added document", id, title);
+  invalidate(tags.documents);
   redirect("/admin/documents");
 }
 
@@ -64,7 +66,8 @@ export async function deleteDocument(form: FormData) {
   if (doc) {
     await (await db()).execute({ sql: "DELETE FROM documents WHERE id = ?", args: [doc.id] });
     await removeUpload(doc.file);
+    await logAudit("Deleted document", doc.id, doc.title);
   }
-  revalidatePath("/", "layout");
+  invalidate(tags.documents);
   redirect("/admin/documents");
 }

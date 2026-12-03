@@ -4,17 +4,18 @@ import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
-import { catOf, gallery, galleryCats, galleryEvents, type GalleryCat } from "@/content/gallery";
+import { galleryCats, type GalleryCat, type GalleryEvent, type GalleryItem } from "@/content/gallery";
 
 /** Filterable photo gallery with a keyboard- and swipe-friendly lightbox. */
-export function Gallery() {
+export function Gallery({ galleryEvents, gallery }: { galleryEvents: GalleryEvent[]; gallery: GalleryItem[] }) {
+  const catOf = (g: GalleryItem): GalleryCat => galleryEvents.find((e) => e.id === g.event)?.cat ?? "events";
   const [cat, setCat] = useState<GalleryCat | "all">("all");
   const [open, setOpen] = useState<number | null>(null);
   /** Albums to show (one per event or meeting, newest first) and the photos in album order, which is also the lightbox order. */
   const albums = useMemo(() => {
     const evs = galleryEvents.filter((e) => cat === "all" || e.cat === cat);
     return evs.map((e) => ({ e, photos: gallery.filter((g) => g.event === e.id) })).filter((a) => a.photos.length > 0);
-  }, [cat]);
+  }, [cat, galleryEvents, gallery]);
   const items = useMemo(() => albums.flatMap((a) => a.photos), [albums]);
   const opener = useRef<HTMLElement | null>(null);
   const box = useRef<HTMLDivElement>(null);

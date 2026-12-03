@@ -7,7 +7,7 @@ import { NewsCard } from "@/components/NewsCard";
 import { PreviewButton } from "@/features/PreviewButton";
 import { HeroVideo } from "@/components/HeroVideo";
 import { getDocuments, getNews } from "@/lib/server/content";
-import { cabinet } from "@/content/people";
+import { getLeadership } from "@/lib/server/leadership";
 import { offices, site } from "@/content/site";
 
 /** An entry without `image` shows a plain placeholder; add the Legal Advisor's name and photo when PCPA supplies them. */
@@ -27,7 +27,7 @@ const services: { title: string; text: string; href: string; cta: string; icon: 
 ];
 
 export default async function Home() {
-  const [documents, news] = await Promise.all([getDocuments(), getNews()]);
+  const [documents, news, { cabinet }] = await Promise.all([getDocuments(), getNews(), getLeadership()]);
   const latest = documents.filter((d) => d.status === "Latest").slice(0, 3);
   return (
     <>

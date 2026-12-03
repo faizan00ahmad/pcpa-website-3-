@@ -232,7 +232,8 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       else delete el.dataset.auto;
     }
     const has = (name: string) => config.fields.some((f) => f.name === name);
-    const missing = [!found.person && has("person") && "authorized person", !found.email && (has("email") || has("contact")) && "email"].filter(Boolean).join(" and ");
+    const nameLabel = config.fields.find((f) => f.name === "person")?.label.startsWith("Name") ? "name" : "authorized person";
+    const missing = [!found.person && has("person") && nameLabel, !found.email && (has("email") || has("contact")) && "email"].filter(Boolean).join(" and ");
     setMatch({
       ok: true,
       at: source,

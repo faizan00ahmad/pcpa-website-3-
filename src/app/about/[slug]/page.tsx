@@ -5,7 +5,7 @@ import { InfoCard, Notice } from "@/components/blocks";
 import { PhotoStrip, photoSets } from "@/components/Figures";
 import { AboutMore, InfoRows, Statement } from "@/components/AboutBits";
 import { RelatedDocs } from "@/components/RelatedDocs";
-import { affiliations, governance, history, milestones, mission, objectives, principles, vision } from "@/content/about";
+import { affiliations, governance, history, howWeDeliver, milestones, mission, objectives, principles, vision } from "@/content/about";
 
 const pages: Record<string, { title: string; subtitle: string }> = {
   history: { title: "History", subtitle: "Our story and where PCPA stands today" },
@@ -52,7 +52,7 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
           <Statement tag="Our vision" src="/images/stock/seedling-smart-farming.jpg" alt="A young seedling in the soil, with smart-farming icons around it" pos="50% 55%">
             <blockquote className="pc-statement-quote">{vision}</blockquote>
           </Statement>
-          <h2 className="pc-h2">What guides us</h2>
+          <h2 className="pc-h2">How we achieve our vision</h2>
           <div className="pc-grid pc-grid-3">
             {principles.map((p) => (
               <InfoCard key={p.title} {...p} />
@@ -65,9 +65,9 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
           <Statement tag="Our mission" src="/images/stock/farmer-tablet.jpg" alt="A farmer checking his crop with a tablet" pos="50% 50%">
             <blockquote className="pc-statement-quote">{mission}</blockquote>
           </Statement>
-          <h2 className="pc-h2">How we deliver</h2>
+          <h2 className="pc-h2">How we deliver our mission</h2>
           <div className="pc-grid pc-grid-2">
-            {objectives.map((o) => (
+            {howWeDeliver.map((o) => (
               <InfoCard key={o.title} {...o} />
             ))}
           </div>
@@ -92,8 +92,12 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
           place="governance"
           title="Legal framework"
           intro="The law that governs trade organisations in Pakistan."
-          ids={["DL-038"]}
-          notes={{ "DL-038": "The Trade Organizations Act, 2013 (Act II of 2013)" }}
+          ids={["DL-040", "DL-039", "DL-038"]}
+          notes={{
+            "DL-040": "Updated version · circulated by FPCCI, 22 Sep 2025",
+            "DL-039": "Notification of 26 Mar 2013",
+            "DL-038": "The Trade Organizations Act, 2013 (Act II of 2013)",
+          }}
         />
         </>
       )}

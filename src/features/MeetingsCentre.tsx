@@ -34,7 +34,17 @@ export function MeetingsCentre({ rows }: { rows: MeetingRow[] }) {
               <tr key={m.ref}>
                 <td className="pc-mono">{m.ref}</td>
                 <td>{m.date}</td>
-                <td className="pc-strong">{m.title}</td>
+                <td className="pc-strong">
+                  {m.title}
+                  {m.online && (
+                    <>
+                      {" "}
+                      <a href={m.online} target="_blank" rel="noopener noreferrer">
+                        Join online
+                      </a>
+                    </>
+                  )}
+                </td>
                 <td>{m.agenda ? <a href={m.agenda}>Agenda</a> : "—"}</td>
                 <td>{m.minutes ? <a href={m.minutes}>Minutes</a> : "—"}</td>
                 <td>

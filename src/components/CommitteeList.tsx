@@ -27,7 +27,7 @@ function Feature({ id, tag, tagIcon, name, meta, text, mark, photo, href, view =
   return (
     <section className="pc-chief" aria-labelledby={id}>
       <span className="pc-chief-mark" aria-hidden={photo ? undefined : true}>
-        {photo ? <Image src={photo} alt={name} width={296} height={296} sizes="148px" /> : (mark ?? <Icon name={tagIcon} size={44} />)}
+        {photo ? <Image src={photo} alt={name} width={300} height={400} sizes="150px" /> : (mark ?? <Icon name={tagIcon} size={44} />)}
       </span>
       <div className="pc-chief-body">
         <h3 id={id} className="pc-chief-tag">

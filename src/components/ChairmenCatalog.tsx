@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
-import { currentChairman, formerChairmen, type Chairman } from "@/content/people";
+import type { Chairman } from "@/content/people";
+import { getLeadership } from "@/lib/server/leadership";
 
 const ordinal = (n: number) => (n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : `${n}th`);
 const span = (c: { from: number; to: number }) => `${c.from} – ${c.to}`;
@@ -27,7 +28,10 @@ const eras = [
 ];
 
 /** Current chairman featured on top, then every past chairman as a horizontal catalogue card, newest first, grouped by period. */
-export function ChairmenCatalog() {
+export async function ChairmenCatalog() {
+  const { cabinet, formerChairmen: all, term } = await getLeadership();
+  const formerChairmen = [...all].sort((a, b) => b.from - a.from || b.to - a.to);
+  const currentChairman = { term, ...cabinet[0] };
   const nums = termNumbers(formerChairmen);
   return (
     <div className="pc-chair">

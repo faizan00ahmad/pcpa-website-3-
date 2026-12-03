@@ -48,3 +48,31 @@ test("parseCsv: quotes, semicolons and the protective quote mark", () => {
   assert.deepEqual(parseCsv("a;b\n1;2"), [["a", "b"], ["1", "2"]]);
   assert.deepEqual(parseCsv("a\n'=SUM(1)"), [["a"], ["=SUM(1)"]]);
 });
+
+import { extraDetails } from "../src/lib/extras";
+
+test("extraDetails: shows saved values the form no longer asks for", () => {
+  const data = { company: "A", old_field: "kept", attachments: "[]", contact: "x", empty: "" };
+  assert.deepEqual(extraDetails(data, [{ name: "company" }]), [["Old field", "kept"]]);
+});
+
+test("dates: showDate and isoOf round-trip, bad input gives empty text", async () => {
+  const { showDate, isoOf } = await import("../src/lib/dates");
+  assert.equal(showDate("2026-10-03"), "3 Oct 2026");
+  assert.equal(isoOf("3 Oct 2026"), "2026-10-03");
+  assert.equal(isoOf(showDate("2026-09-24")), "2026-09-24");
+  assert.equal(showDate("nonsense"), "");
+  assert.equal(isoOf(""), "");
+});
+
+test("imageSize reads PNG and JPEG headers, null for junk", async () => {
+  const { imageSize } = await import("../src/lib/filetype");
+  const png = Buffer.alloc(24);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47]).copy(png);
+  png.writeUInt32BE(640, 16);
+  png.writeUInt32BE(480, 20);
+  assert.deepEqual(imageSize(png), { w: 640, h: 480 });
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xc0, 0x00, 0x11, 0x08, 0x01, 0xe0, 0x02, 0x80, 0x03, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(imageSize(jpg), { w: 640, h: 480 });
+  assert.equal(imageSize(Buffer.from("junk")), null);
+});

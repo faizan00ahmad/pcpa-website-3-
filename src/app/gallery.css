@@ -417,7 +417,7 @@
 .pc-office-people strong { overflow-wrap: anywhere; }
 .pc-office-people span { font-size: 0.84rem; color: var(--fg-2); }
 .pc-office-people .pc-prof-photo { border-radius: 14px; font-size: 1rem; }
-img.pc-office-photo { width: 76px; height: 92px; border-radius: 14px; object-fit: cover; object-position: top; background: #fff; }
+img.pc-office-photo { width: 75px; height: 100px; border-radius: 14px; object-fit: cover; object-position: top; background: #fff; }
 .pc-office-main { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.92rem; color: var(--fg-2); }
 .pc-svc { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin: 14px 0 28px; padding: 0; list-style: none; }
 .pc-svc-tile { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--glass-in); border: 1px solid var(--line); }
@@ -817,7 +817,7 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-chief .pc-chief-actions a:focus-visible,.pc-chief .pc-chief-actions button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pc-chief h3.pc-chief-tag{font-size:14px;padding:6px 14px}
 .pc-chief-mark{overflow:hidden}
-.pc-chief-mark img{width:100%;height:100%;object-fit:cover;object-position:50% 15%}
+.pc-chief-mark img{width:100%;height:100%}
 .pc-change{gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
 .pc-change .pc-check{min-height:32px}
 
@@ -845,7 +845,6 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-form-grid { row-gap: 14px; align-items: start; }
 .pc-form-grid > .pc-change { margin: 0; }
 .pc-contact-form .pc-form-grid { align-items: stretch; }
-.pc-prof-photo img{object-fit:cover;object-position:50% 20%}
 
 /* Reference number popup after a complaint */
 .pc-refpop { width: min(440px, calc(100vw - 32px)); padding: 26px 22px; border: 0; border-radius: 22px; text-align: center; color: var(--fg); background: var(--bg); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.35); }
@@ -882,3 +881,18 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-toggle-btn { border: 0; cursor: pointer; padding: 9px 22px; border-radius: 999px; font: inherit; font-weight: 650; color: var(--fg-2); background: transparent; }
 .pc-toggle-btn.is-on { color: #fff; background: var(--accent); box-shadow: 0 4px 12px rgba(11, 93, 59, 0.25); }
 .pc-toggle-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Complaint / Suggestion: the way back to the Secretariat form, under the form */
+.pc-com-return { display: flex; justify-content: center; margin-top: 18px; }
+.pc-com-return .pc-btn { gap: 8px; align-items: center; text-decoration: none; }
+@media (max-width: 600px) { .pc-com-return .pc-btn { width: 100%; justify-content: center; } }
+
+/* ---------- Portraits: every picture is 480x640 on white, and every frame is 3:4, so the whole portrait always shows ---------- */
+.pc-prof-photo img, .pc-person-photo img, .pc-chief-mark img, .pc-cab-photo img, .pc-chair-photo img, .pc-chair-hero-photo img, img.pc-office-photo { object-fit: cover; object-position: 50% 0; }
+.pc-person-photo, .pc-person-none { aspect-ratio: 3 / 4; }
+.pc-chief-mark { width: 144px; height: 192px; border-radius: 24px; }
+@media (max-width: 640px) { .pc-chief-mark { width: 114px; height: 152px; border-radius: 20px; } }
+@media (max-width: 380px) { .pc-prof { gap: 12px; padding: 12px; } }
+.pc-prof-photo:has(img), .pc-person-photo:has(img), .pc-cab-photo, .pc-chair-photo, .pc-chair-hero-photo, .pc-chief-mark { background: #fff; }
+/* hover zoom grows from the top, so the face never moves out of the frame */
+.pc-prof-photo img, .pc-person-photo img, .pc-cab-photo img, .pc-chair-photo img { transform-origin: 50% 30%; }

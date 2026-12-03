@@ -15,6 +15,8 @@ export type MeetingRow = {
   title: string;
   agenda?: string;
   minutes?: string;
+  /** Link to an online meeting (optional; shown on the website only when filled in). */
+  online?: string;
   status: string;
   group: "Executive Committee" | "Cabinet Meetings" | "HR & IT Committee" | "AGM / EGM" | "Other Meetings";
 };
@@ -33,14 +35,18 @@ export const meetings: MeetingRow[] = [
 /** Executive Committee meetings have their own tab; every other kind of meeting is listed under "Other Meetings". */
 export const meetingTabs = ["EC Meetings", "Other Meetings"] as const;
 
-export const electionStages = [
+export type ElectionStage = { label: string; status: string; date: string; done: boolean };
+export type ElectionDoc = { title: string; status: string; file: string };
+export type ElectionCycle = { cycle: string; docs: { title: string; file: string }[] };
+
+export const electionStages: ElectionStage[] = [
   { label: "Schedule", status: "Published", date: "15 Jul 2026", done: true },
   { label: "Provisional List", status: "Published", date: "22 Jul 2026", done: true },
   { label: "Final Voter List", status: "Published", date: "24 Aug 2026", done: true },
   { label: "Election / AGM", status: "Held", date: "3 Oct 2026", done: true },
 ];
 
-export const electionDocs = [
+export const electionDocs: ElectionDoc[] = [
   { title: "Election Schedule", status: "Published", file: "/docs/ANNOUNCEMENT-OF-ELECTION-SCHEDULE-PCPA-2026-2028.pdf" },
   { title: "Election Commission", status: "Published", file: "/docs/ANNOUNCEMENT-OF-ELECTION-COMMISSION-2026-2028.pdf" },
   { title: "Provisional Voter List", status: "Published (superseded)", file: "/docs/archive/provisional-voters-list-2026-28.pdf" },
@@ -50,7 +56,7 @@ export const electionDocs = [
   { title: "Election Results", status: "Not published online", file: "" },
 ];
 
-export const previousElections = [
+export const previousElections: ElectionCycle[] = [
   { cycle: "2020-21", docs: [{ title: "Final Election Schedule 2020-21", file: "/docs/archive/final-election-schedule-2020-21.pdf" }] },
   {
     cycle: "2019",

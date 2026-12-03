@@ -1,6 +1,7 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { logAudit } from "@/lib/server/audit";
+import { invalidate, tags } from "@/lib/server/cache";
 import { redirect } from "next/navigation";
 import type { NewsPost } from "@/content/news";
 import { requireAdmin } from "@/lib/server/auth";
@@ -66,7 +67,8 @@ export async function saveNews(form: FormData) {
     // new posts go to the top of the list
     await client.execute({ sql: "INSERT INTO news (slug, position, published, data) VALUES (?, (SELECT COALESCE(MIN(position), 0) - 1 FROM news), ?, ?)", args: [slug, published, JSON.stringify(post)] });
   }
-  revalidatePath("/", "layout");
+  await logAudit(current ? "Edited news" : "Added news", slug, `${title}${published ? "" : " (draft)"}`);
+  invalidate(tags.news);
   redirect("/admin/news");
 }
 
@@ -76,7 +78,8 @@ export async function deleteNews(form: FormData) {
   if (post) {
     await (await db()).execute({ sql: "DELETE FROM news WHERE slug = ?", args: [post.slug] });
     await removeUpload(post.image);
+    await logAudit("Deleted news", post.slug, post.title);
   }
-  revalidatePath("/", "layout");
+  invalidate(tags.news);
   redirect("/admin/news");
 }

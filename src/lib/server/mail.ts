@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { attachmentsOf } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
+import { extraDetails, matchedMember } from "../extras";
 import { db } from "./db";
 import { readPrivate } from "./files";
 import { formFor, getSubmission, type Submission } from "./submissions";
@@ -55,7 +56,9 @@ function linesOf(s: Submission): [string, string][] {
     const value = s.data[f.name];
     if (!value) continue;
     rows.push([f.label.replace(/\?\s*\(Renew \/ Update\)/, "?"), value]);
+    if (f.name === "membership") rows.push(...matchedMember(s.data));
   }
+  rows.push(...extraDetails(s.data, fields));
   const files = attachmentsOf(s.data);
   if (files.length) rows.push(["Documents", files.map((a) => a.name).join(", ")]);
   return rows;

@@ -14,7 +14,7 @@ export const places = [
 /** Where the documents that came with the website are shown. */
 export const initialPlaces: Record<string, string[]> = {
   ...Object.fromEntries(["DL-050", "DL-051", "DL-052", "DL-053", "DL-054"].map((id) => [id, ["membership", "membership-apply", "membership-procedure", "membership-renew"]])),
-  "DL-038": ["governance"],
+  ...Object.fromEntries(["DL-038", "DL-039", "DL-040"].map((id) => [id, ["governance"]])),
   "DL-041": ["cabinet"],
   "DL-007": ["membership-directory"],
   "DL-008": ["membership-directory"],

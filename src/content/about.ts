@@ -34,13 +34,65 @@ export const objectives = [
   },
 ];
 
+/* The three card groups on the About pages. Each follows the statement above it: "What we do" follows the
+   Overview, the Vision page cards follow the Vision and the Mission page cards follow the Mission. */
+
+/** Overview page. */
+export const whatWeDo = [
+  {
+    title: "Industry Representation",
+    text: "Represents crop protection and allied agricultural businesses as a trade body, giving the industry a unified voice.",
+    icon: "users",
+  },
+  {
+    title: "Government Engagement",
+    text: "Engages constructively with government institutions and regulatory authorities on matters that affect the industry.",
+    icon: "building",
+  },
+  {
+    title: "Collaboration and Knowledge",
+    text: "Brings professionals, businesses and stakeholders together to share knowledge and encourage innovation.",
+    icon: "leaf",
+  },
+  {
+    title: "Member Services",
+    text: "Supports members through membership services, meetings, committees and help from the PCPA Secretariat.",
+    icon: "doc",
+  },
+];
+
+/** Vision page: cards for the parts of the vision statement, in the order it is written. */
 export const principles = [
-  { title: "Integrity", text: "Members and office bearers act honestly and professionally, in the interest of the industry as a whole." },
-  { title: "Transparency", text: "Elections, appointments, procedures and key documents are published for members to see." },
-  { title: "Responsibility", text: "Industry growth goes hand in hand with product quality, safety and care for the environment." },
-  { title: "Collaboration", text: "Progress comes from working with members, government, research institutions and partner organisations." },
-  { title: "Accountability", text: "The Association and its members follow the law, the Trade Organizations Rules and PCPA's own articles." },
-  { title: "Service", text: "The Secretariat answers members promptly and helps them with the matters that affect their business." },
+  { title: "Members’ Interests", text: "We safeguard the interests of our members and stand by them on matters that affect them.", icon: "shield" },
+  { title: "Progressive Policies", text: "We advocate forward-looking policies that help the crop protection industry to grow.", icon: "scale" },
+  { title: "Regulatory Challenges", text: "We address regulatory challenges and work with the authorities on practical solutions.", icon: "building" },
+  { title: "Industry Collaboration", text: "We strengthen cooperation among members, businesses and stakeholders across the industry.", icon: "users" },
+  { title: "Innovation and Responsibility", text: "We advance new ideas together with responsible and honest business practices.", icon: "stack" },
+  { title: "Sustainable Growth", text: "We support agricultural growth in Pakistan that is productive and built for the long term.", icon: "leaf" },
+];
+
+/** Mission page: one card for each part of the mission statement, in the order it is written. */
+export const howWeDeliver = [
+  {
+    title: "A Unified Voice",
+    text: "Brings Pakistan’s crop protection industry together and speaks for it with one clear voice.",
+    icon: "users",
+  },
+  {
+    title: "Driving Innovation",
+    text: "Encourages new ideas, modern practices and knowledge sharing across the industry.",
+    icon: "stack",
+  },
+  {
+    title: "Sustainable Agriculture",
+    text: "Promotes responsible crop protection that supports productive and sustainable farming.",
+    icon: "leaf",
+  },
+  {
+    title: "National Prosperity",
+    text: "Works to strengthen agriculture so that it adds to the progress and prosperity of Pakistan.",
+    icon: "building",
+  },
 ];
 
 export const governance = [

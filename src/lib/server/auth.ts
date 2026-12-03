@@ -2,6 +2,7 @@ import "server-only";
 import { createHmac, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { logAudit } from "./audit";
 import { db } from "./db";
 import { clientIp } from "./ip";
 
@@ -57,6 +58,7 @@ export async function signIn(email: string, password: string): Promise<{ error: 
     return { error: "Email or password is not correct." };
   }
   await client.execute({ sql: "DELETE FROM login_attempts WHERE ip = ?", args: [ip] });
+  await logAudit("Signed in", "", `from ${ip}`);
 
   const expires = Date.now() + HOURS * 3600 * 1000;
   const payload = String(expires);

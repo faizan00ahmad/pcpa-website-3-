@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import { PageFrame } from "@/components/PageFrame";
 import { DocLink, Notice } from "@/components/blocks";
-import { electionDocs, electionStages, previousElections } from "@/content/events";
+import { getEvents } from "@/lib/server/events";
 import { Icon } from "@/components/Icon";
 import { RelatedDocs } from "@/components/RelatedDocs";
 
 export const metadata: Metadata = { title: "Elections" };
 
-export default function ElectionsPage() {
+export default async function ElectionsPage() {
+  const { electionDocs, electionStages, previousElections } = await getEvents();
   return (
     <PageFrame title="Elections" subtitle="Executive Committee 2026-2028" section="meetings" current="/elections">
       <h2 className="pc-h2">Election stages</h2>
@@ -18,7 +19,7 @@ export default function ElectionsPage() {
             <span>
               <strong>{s.label}</strong>
               <small>
-                {s.status} · {s.date}
+                {[s.status, s.date].filter(Boolean).join(" · ")}
               </small>
             </span>
           </li>

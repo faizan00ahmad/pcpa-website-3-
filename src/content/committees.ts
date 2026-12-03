@@ -58,8 +58,7 @@ export const committees: Committee[] = [
     icon: "rs",
     group: "main",
     purpose: "The Finance Committee is committed to ensuring financial discipline, transparency and accountability through effective financial planning, budgeting and resource management. The Committee strives to strengthen the financial integrity, sustainability and institutional credibility of PCPA through prudent financial management.",
-    // same name, company and portrait as the Cabinet page (Finance Secretary)
-    convener: { ...one("Muhammad Farooq|Topsun Chemicals Enterprises"), photo: "/images/leaders/farooq-hasnain.jpg" },
+    convener: one("Muhammad Farooq|Topsun Chemicals Enterprises"),
     note: "The other members of this committee will be published here.",
     members: [],
   },
@@ -69,8 +68,7 @@ export const committees: Committee[] = [
     icon: "scale",
     group: "main",
     purpose: "The Legal Committee is dedicated to addressing legal, regulatory and legislative matters concerning PCPA and the crop protection industry. The Committee strives to safeguard the legitimate interests of the Association and its members, promote regulatory compliance and contribute towards a fair and conducive regulatory environment.",
-    // same portrait as the Cabinet page (Legal Secretary)
-    convener: { ...one("Asfand Riaz Goraya|Agro Zat International"), photo: "/images/leaders/asfand-goraya.jpg" },
+    convener: one("Asfand Riaz Goraya|Agro Zat International"),
     coConvener: one("Muhammad Mansoor Shahid|Agro One Enterprises"),
     members: people([
       "Pir Fakhar Ahmad Bodla|New Farm Agri Services (Pvt) Ltd",
@@ -95,7 +93,7 @@ export const committees: Committee[] = [
     group: "other",
     purpose: "The Fertilizer Committee is dedicated to addressing regulatory, legislative and technical matters concerning the fertilizer and plant nutrition sector. The Committee actively engages with relevant regulatory authorities, keeps PCPA members informed of developments in fertilizer laws, regulations and policies, and serves as a bridge between the industry and government institutions. It strives to safeguard members’ legitimate interests, facilitate regulatory compliance and promote the sustainable development of the fertilizer sector in Pakistan.",
     convener: one("Farhan Aziz|Agrow Shell|Lahore"),
-    coConvener: one("Kamran Saeed|Crown Star Agro Chemicals|Shawl"),
+    coConvener: one("Kamran Saeed|Crown Star Agro Chemicals|Sahiwal"),
     members: people([
       "Ahmed Yar Bhatti|EON Bio Sciences|Multan",
       "Sheraz Ahmed|Innovative Chemicals|Multan",
@@ -155,7 +153,7 @@ export const committees: Committee[] = [
       "Saad Akbar Khan|Ali Akbar Enterprises (Pvt.) Ltd|Lahore",
       "Shahid Salim Qureshi|Orange Protection (Pvt.) Ltd|Lahore",
       "Qaiser Abbas|Agrow Limited|Lahore",
-      "Kamran Saeed|Crown Star Agro Chemicals|Multan",
+      "Kamran Saeed|Crown Star Agro Chemicals|Sahiwal",
       "Sh. Muhammad Arif|Croplands Chemicals & Seed Services|Bahawalpur",
       "Muhammad Umar Waheed|Agrofena (Pvt) Ltd|Lahore",
       "Zahoor Ahmad|Cynor Enterprises|Vehari",

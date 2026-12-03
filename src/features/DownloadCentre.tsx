@@ -169,7 +169,7 @@ export function DownloadCentre({ docs, initialCategory = "All" }: { docs: Doc[];
                       <Icon name="eye" size={18} />
                       <span className="pc-lbl">Preview</span>
                     </button>
-                    <a href={d.file} target="_blank" rel="noopener noreferrer" className="pc-icon-link" aria-label={`Download ${d.title}`}>
+                    <a href={d.file} download className="pc-icon-link" aria-label={`Download ${d.title}`}>
                       <Icon name="download" size={18} />
                       <span className="pc-lbl">Download</span>
                     </a>

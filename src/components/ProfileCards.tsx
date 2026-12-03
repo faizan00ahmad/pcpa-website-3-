@@ -22,10 +22,12 @@ export const initialsOf = (name: string) =>
     .join("") || name.slice(0, 1).toUpperCase();
 
 export function Avatar({ name, photo, icon, size = 96 }: { name: string; photo?: string; icon?: IconName; size?: number }) {
+  // portraits are 3:4, and the frame is too, so nothing (a chin, a long beard) is ever cut off
+  const height = Math.round((size * 4) / 3);
   return (
-    <span className="pc-prof-photo" style={{ width: size, height: size }} aria-hidden={photo ? undefined : true}>
+    <span className="pc-prof-photo" style={{ width: size, height }} aria-hidden={photo ? undefined : true}>
       {photo ? (
-        <Image src={photo} alt={name} width={size * 2} height={size * 2} sizes={`${size}px`} />
+        <Image src={photo} alt={name} width={size * 2} height={height * 2} sizes={`${size}px`} />
       ) : icon ? (
         <Icon name={icon} size={Math.round(size * 0.38)} />
       ) : (
