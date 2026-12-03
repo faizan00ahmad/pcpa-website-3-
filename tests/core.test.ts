@@ -65,6 +65,16 @@ test("dates: showDate and isoOf round-trip, bad input gives empty text", async (
   assert.equal(isoOf(""), "");
 });
 
+test("checkSettings: the website content passes, bad entries are refused", async () => {
+  const { checkSettings, defaultSettings, tel } = await import("../src/lib/settings");
+  assert.equal(checkSettings(defaultSettings), null);
+  assert.match(checkSettings({ ...defaultSettings, email: "a@b.com?bcc=x@y.com" }) ?? "", /email/);
+  assert.match(checkSettings({ ...defaultSettings, socials: { Facebook: "javascript:alert(1)", Instagram: "" } }) ?? "", /Facebook/);
+  const { multan, lahore } = defaultSettings.offices;
+  assert.match(checkSettings({ ...defaultSettings, offices: { lahore, multan: { ...multan, geo: { lat: NaN, lon: 71 } } } }) ?? "", /map position/);
+  assert.equal(tel("+92 (61) 651-4174"), "tel:+92616514174");
+});
+
 test("imageSize reads PNG and JPEG headers, null for junk", async () => {
   const { imageSize } = await import("../src/lib/filetype");
   const png = Buffer.alloc(24);

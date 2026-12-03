@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { logoutAction } from "./actions";
 
-const upcoming = ["Settings"];
 const links = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/submissions", label: "Submissions" },
@@ -11,6 +10,7 @@ const links = [
   { href: "/admin/leadership", label: "Leadership" },
   { href: "/admin/meetings", label: "Meetings & Elections" },
   { href: "/admin/gallery", label: "Gallery" },
+  { href: "/admin/settings", label: "Settings" },
   { href: "/admin/activity", label: "Activity" },
 ];
 
@@ -25,11 +25,6 @@ export function AdminShell({ current, children }: { current: string; children: R
             <Link key={l.href} href={l.href} className={current === l.href ? "active" : ""} aria-current={current === l.href ? "page" : undefined}>
               {l.label}
             </Link>
-          ))}
-          {upcoming.map((item) => (
-            <span key={item} className="adm-soon">
-              {item} <small>soon</small>
-            </span>
           ))}
         </nav>
         <Link href="/" className="adm-sidelink">

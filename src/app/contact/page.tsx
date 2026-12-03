@@ -5,39 +5,37 @@ import Image from "next/image";
 import { ContactMap } from "@/features/ContactMap";
 import { RequestForm } from "@/features/RequestForm";
 import { contactForm } from "@/features/forms";
-import { officialEmails, offices, site, socialLinks } from "@/content/site";
+import { getSettings } from "@/lib/server/settings";
+import { officeKeys, socialNames, tel } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Contact" };
 
-const tel = (n: string) => `tel:${n.replace(/-/g, "")}`;
-
-export default function ContactPage() {
-  const places = [
-    { id: "multan", name: offices.multan.name, address: offices.multan.address, ...offices.multan.geo },
-    { id: "lahore", name: offices.lahore.name, address: offices.lahore.address, ...offices.lahore.geo },
-  ];
-  const [general, ...roles] = officialEmails;
+export default async function ContactPage() {
+  const settings = await getSettings();
+  const { offices } = settings;
+  const places = officeKeys.map((id) => ({ id, name: offices[id].name, address: offices[id].address, ...offices[id].geo }));
+  const socials = socialNames.filter((n) => settings.socials[n]);
   return (
     <PageFrame banner="crops" title="Contact" subtitle="Reach the PCPA Secretariat">
       {/* 1 · Fastest ways to reach us */}
       <ul className="pc-quick" aria-label="Quick contact">
         <li>
-          <a className="pc-quick-tile" href={tel(site.phone)}>
+          <a className="pc-quick-tile" href={tel(settings.phone)}>
             <span className="pc-icon">
               <Icon name="phone" size={22} />
             </span>
             <span className="pc-quick-label">Call the Secretariat</span>
-            <strong>{site.phone}</strong>
-            <span className="pc-quick-hint">Multan head office</span>
+            <strong>{settings.phone}</strong>
+            <span className="pc-quick-hint">{offices.multan.name}</span>
           </a>
         </li>
         <li>
-          <a className="pc-quick-tile" href={`mailto:${general.email}`}>
+          <a className="pc-quick-tile" href={`mailto:${settings.email}`}>
             <span className="pc-icon">
               <Icon name="mail" size={22} />
             </span>
             <span className="pc-quick-label">Email us</span>
-            <strong>{general.email}</strong>
+            <strong>{settings.email}</strong>
             <span className="pc-quick-hint">General enquiries</span>
           </a>
         </li>
@@ -47,7 +45,7 @@ export default function ContactPage() {
               <Icon name="pin" size={22} />
             </span>
             <span className="pc-quick-label">Visit us</span>
-            <strong>Industrial Estate, Multan</strong>
+            <strong>{offices.multan.area}</strong>
             <span className="pc-quick-hint">Offices in Multan and Lahore · see map</span>
           </a>
         </li>
@@ -64,7 +62,7 @@ export default function ContactPage() {
           </h2>
           <p className="pc-muted">Send your matter straight to the right office.</p>
           <ul className="pc-emails">
-            {roles.map((e) => (
+            {settings.mailboxes.map((e) => (
               <li key={e.email}>
                 <span className="pc-emails-role">{e.role}</span>
                 <a href={`mailto:${e.email}`}>
@@ -74,15 +72,15 @@ export default function ContactPage() {
             ))}
           </ul>
           <p className="pc-contactcard-line">
-            <Icon name="phone" size={16} /> Mobile <a href={tel(site.mobile)}>{site.mobile}</a>
+            <Icon name="phone" size={16} /> Mobile <a href={tel(settings.mobile)}>{settings.mobile}</a>
           </p>
-          {socialLinks.length > 0 && (
+          {socials.length > 0 && (
             <div className="pc-follow">
               <h3 className="pc-h4">Follow PCPA</h3>
               <p className="pc-actions">
-                {socialLinks.map((l) => (
-                  <a key={l.name} className={`pc-btn pc-btn-social pc-btn-${l.name.toLowerCase()}`} href={l.href} target="_blank" rel="noopener noreferrer">
-                    <Icon name={l.icon} size={18} /> {l.name}
+                {socials.map((n) => (
+                  <a key={n} className={`pc-btn pc-btn-social pc-btn-${n.toLowerCase()}`} href={settings.socials[n]} target="_blank" rel="noopener noreferrer">
+                    <Icon name={n === "Facebook" ? "facebook" : "instagram"} size={18} /> {n}
                   </a>
                 ))}
               </p>
@@ -90,12 +88,12 @@ export default function ContactPage() {
           )}
         </aside>
       </div>
-      <p className="pc-muted pc-form-note">Your message is sent online to the Secretariat. If that is not possible, you can send it by email to {site.email}.</p>
+      <p className="pc-muted pc-form-note">Your message is sent online to the Secretariat. If that is not possible, you can send it by email to {settings.email}.</p>
 
       {/* 3 · Offices */}
       <h2 className="pc-h2">Our offices</h2>
       <div className="pc-grid pc-grid-2">
-        {[offices.multan, offices.lahore].map((o) => (
+        {officeKeys.map((k) => offices[k]).map((o) => (
           <section key={o.name} className="pc-card pc-office pc-office-card">
             <header className="pc-office-head">
               <span className="pc-icon">

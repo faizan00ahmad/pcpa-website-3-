@@ -1,17 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { nav, offices, site, socialLinks } from "@/content/site";
+import { nav, site } from "@/content/site";
+import { getSettings } from "@/lib/server/settings";
+import { officeKeys, socialNames, tel } from "@/lib/settings";
 import { Icon } from "./Icon";
 
-const tel = (n: string) => `tel:${n.replace(/-/g, "")}`;
-
-const placeCards = [
-  { o: offices.multan, phones: [offices.multan.phone, offices.multan.mobile] },
-  { o: offices.lahore, phones: [offices.lahore.phone] },
-];
-
 /** Site footer: brand and social, both offices with phones and email, then the site map. Server-rendered, no scripts. */
-export function Footer() {
+export async function Footer() {
+  const settings = await getSettings();
+  const socials = socialNames.filter((n) => settings.socials[n]);
+  const placeCards = officeKeys.map((key) => {
+    const o = settings.offices[key];
+    return { o, phones: [...new Set([o.phone, o.mobile ?? ""].filter(Boolean))] };
+  });
   return (
     <footer className="pc-footer">
       <div className="pc-wrap">
@@ -23,13 +24,13 @@ export function Footer() {
                 <Image src="/images/brand/logo-pcpa.png" alt="PCPA – Pakistan Crop Protection Association" width={72} height={72} />
               </Link>
               <p className="pc-ft-name">{site.fullName}</p>
-              <p className="pc-ft-tag">{site.tagline}</p>
-              {socialLinks.length > 0 && (
+              <p className="pc-ft-tag">{settings.tagline}</p>
+              {socials.length > 0 && (
                 <ul className="pc-social" aria-label="PCPA on social media">
-                  {socialLinks.map((s) => (
-                    <li key={s.name}>
-                      <a href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`PCPA on ${s.name}`} title={s.name}>
-                        <Icon name={s.icon} size={20} />
+                  {socials.map((n) => (
+                    <li key={n}>
+                      <a href={settings.socials[n]} target="_blank" rel="noopener noreferrer" aria-label={`PCPA on ${n}`} title={n}>
+                        <Icon name={n === "Facebook" ? "facebook" : "instagram"} size={20} />
                       </a>
                     </li>
                   ))}
@@ -102,7 +103,7 @@ export function Footer() {
           </nav>
 
           <div className="pc-footer-bar">
-            <span>{site.copyright}</span>
+            <span>{settings.copyright}</span>
             <span className="pc-ft-links">
               <Link href="/complaints/guidelines">Complaint guidelines</Link>
               <a href="#main">Back to top ↑</a>

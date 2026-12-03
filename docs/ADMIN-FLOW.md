@@ -39,7 +39,7 @@ Admin ──► Submission: status + reply + private notes ──► Visitor see
 | 7 | Leadership | (soon) | TODO | Cabinet, former chairmen, EC 2026-28, committees |
 | 8 | Meetings & Elections | (soon) | TODO | Meeting rows, key dates, election stages/docs |
 | 9 | Gallery | (soon) | TODO | Albums and photos |
-| 10 | Settings | (soon) | TODO | Phone, emails, offices, social links, text |
+| 10 | Settings | `/admin/settings` | DONE | Phones, emails, offices, contacts, social links, footer lines (section 18) |
 
 **Important finding:** the `blocks` table is filled on first run (about, committees, executive committee, events, gallery, membership, leadership, site) but **no public page reads it yet**. Items 7 to 10 are still driven by files in `src/content/`. Building them means: make the public pages read from `blocks`, then build the admin editors.
 
@@ -347,3 +347,15 @@ Verified: `tsc` clean, `npm test` 9 of 9, production build succeeds. On a runnin
 - Removed photos stay on disk so a restored version never points to a missing picture.
 - Tested live: an album with an uploaded PNG appeared on `/gallery` at once with the right size (800 x 500); the 17 existing photos were kept; test data and file removed. New tests: dates and image size (11 tests pass).
 - Not done: image resize, EXIF removal, drag-and-drop ordering of photos (photos keep the order they were added).
+
+---
+
+## 18. Settings screen (done 2026-12-03)
+
+**Admin > Settings** edits the general email, main phone and mobile, the footer line and copyright line, both offices (name, short location, address, phones, email, map position, contact people with optional photo), the "Who to write to" addresses on the Contact page, and the Facebook and Instagram links (an empty box hides the icon).
+
+- Read by the home page, Contact page, Secretariat page and footer. Until the first save they use `src/content/site.ts`. Saved as block `site`, with the last 10 versions and Restore.
+- Home page "Office Administration" now shows the office contacts that have a photo, plus a Legal Advisor placeholder until a contact with that role has a photo.
+- Not editable here: form recipients (environment variables), About page texts, membership fee texts, the website menu.
+- Admin editors: grouped fields are now stacked one under the other (this also affects Leadership, Meetings and Gallery).
+- Verified: type check, 12 tests, a production build, and a live run of that build on a temporary copy with an empty database (invalid phone refused; save visible on the public pages; Restore put the earlier value back).

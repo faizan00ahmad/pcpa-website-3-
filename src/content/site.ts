@@ -31,6 +31,7 @@ export const officialEmails = [
 export const offices = {
   multan: {
     name: "Multan Head Office",
+    area: "Industrial Estate, Multan",
     address: "PCPA Secretariat, Plot 7 & 8 Commercial Area Phase-I, Industrial Estate, Multan",
     phone: "061-6514174",
     mobile: "0347-1415161",
@@ -44,6 +45,7 @@ export const offices = {
   },
   lahore: {
     name: "Lahore Office",
+    area: "Etihad Town, Lahore",
     address: "Plot No. 34, 4th Floor, Block E, Commercial Building, Etihad Town, Main Rawind Road, Lahore",
     phone: "0306-0525229",
     email: "info@pcpa.pk",

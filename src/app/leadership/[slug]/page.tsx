@@ -14,7 +14,8 @@ import { getLeadership } from "@/lib/server/leadership";
 import { ChairmenCatalog } from "@/components/ChairmenCatalog";
 import { publicVsConfidential } from "@/content/committees";
 import { CommitteeList } from "@/components/CommitteeList";
-import { offices } from "@/content/site";
+import { getSettings } from "@/lib/server/settings";
+import { officeKeys, tel } from "@/lib/settings";
 import { secretariatServices } from "@/content/membership";
 import { RelatedDocs } from "@/components/RelatedDocs";
 import { getDocuments } from "@/lib/server/content";
@@ -43,6 +44,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
   const meta = pages[slug];
   if (!meta) notFound();
   const { cabinet } = slug === "cabinet" ? await getLeadership() : { cabinet: [] };
+  const { offices } = await getSettings();
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="leadership" current={`/leadership/${slug}`}>
@@ -93,7 +95,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
         <>
           <p className="pc-lead">The PCPA Secretariat runs the Association&apos;s day-to-day work from two offices. Call the person below or send a request.</p>
           <div className="pc-offices">
-            {[offices.multan, offices.lahore].map((o) => (
+            {officeKeys.map((k) => offices[k]).map((o) => (
               <section key={o.name} className="pc-office">
                 <header className="pc-office-head">
                   <span className="pc-icon">
@@ -114,14 +116,14 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
                         <strong>{c.name}</strong>
                         <span>{c.role}</span>
                       </div>
-                      <a className="pc-btn pc-btn-outline pc-btn-sm" href={`tel:${c.phone.replace(/-/g, "")}`} aria-label={`Call ${c.name}`}>
+                      <a className="pc-btn pc-btn-outline pc-btn-sm" href={tel(c.phone)} aria-label={`Call ${c.name}`}>
                         <Icon name="phone" size={14} /> {c.phone}
                       </a>
                     </li>
                   ))}
                 </ul>
                 <p className="pc-office-main">
-                  <Icon name="phone" size={16} /> Office line <a href={`tel:${o.phone.replace(/-/g, "")}`}>{o.phone}</a>
+                  <Icon name="phone" size={16} /> Office line <a href={tel(o.phone)}>{o.phone}</a>
                 </p>
               </section>
             ))}

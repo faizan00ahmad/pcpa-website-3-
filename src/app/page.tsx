@@ -8,14 +8,8 @@ import { PreviewButton } from "@/features/PreviewButton";
 import { HeroVideo } from "@/components/HeroVideo";
 import { getDocuments, getNews } from "@/lib/server/content";
 import { getLeadership } from "@/lib/server/leadership";
-import { offices, site } from "@/content/site";
-
-/** An entry without `image` shows a plain placeholder; add the Legal Advisor's name and photo when PCPA supplies them. */
-const officeAdmin: { title: string; name?: string; image?: string; href: string }[] = [
-  { title: "Secretary General", name: "Muhammad Ali Raza", image: "/images/members/white-ali-raza.jpg", href: "/leadership/secretariat" },
-  { title: "Executive Director", name: "Muhammad Sarwar Rahi", image: "/images/members/white-sarwar-rahi.jpg", href: "/leadership/secretariat" },
-  { title: "Legal Advisor", href: "/leadership/secretariat" },
-];
+import { getSettings } from "@/lib/server/settings";
+import { officeKeys } from "@/lib/settings";
 
 const services: { title: string; text: string; href: string; cta: string; icon: IconName; tone?: "dark" | "accent"; wide?: boolean }[] = [
   { title: "Become a member", text: "A clear procedure, a published fee schedule and a certificate on approval.", href: "/membership/apply", cta: "Apply now", icon: "form", tone: "dark", wide: true },
@@ -27,7 +21,10 @@ const services: { title: string; text: string; href: string; cta: string; icon: 
 ];
 
 export default async function Home() {
-  const [documents, news, { cabinet }] = await Promise.all([getDocuments(), getNews(), getLeadership()]);
+  const [documents, news, { cabinet }, settings] = await Promise.all([getDocuments(), getNews(), getLeadership(), getSettings()]);
+  // Office administration: the Secretariat contacts that have a photo. A plain placeholder stands in until a Legal Advisor is added in Settings.
+  const officeAdmin: { title: string; name?: string; image?: string }[] = officeKeys.flatMap((k) => settings.offices[k].contacts.filter((c) => c.photo).map((c) => ({ title: c.role, name: c.name, image: c.photo })));
+  if (!officeAdmin.some((p) => p.title === "Legal Advisor")) officeAdmin.push({ title: "Legal Advisor" });
   const latest = documents.filter((d) => d.status === "Latest").slice(0, 3);
   return (
     <>
@@ -109,7 +106,7 @@ export default async function Home() {
           <div className="pc-grid pc-people pc-home-admin">
             {officeAdmin.map((p) =>
               p.name && p.image ? (
-                <PersonCard key={p.title} p={{ name: p.name, title: p.title, image: p.image }} href={p.href} />
+                <PersonCard key={p.name} p={{ name: p.name, title: p.title, image: p.image }} href="/leadership/secretariat" />
               ) : (
                 <article key={p.title} className="pc-card pc-person">
                   <div className="pc-person-photo pc-person-none" aria-hidden>
@@ -193,7 +190,7 @@ export default async function Home() {
             <div>
               <h2>Need help from the Secretariat?</h2>
               <p>
-                {offices.multan.name} · {site.phone} · {site.email}
+                {settings.offices.multan.name} · {settings.phone} · {settings.email}
               </p>
             </div>
             <Link href="/contact" className="pc-btn pc-btn-light">
