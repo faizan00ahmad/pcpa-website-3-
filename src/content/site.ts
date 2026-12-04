@@ -40,7 +40,7 @@ export const offices = {
     geo: { lat: 30.128036, lon: 71.386444 },
     contacts: [
       { name: "Muhammad Ali Raza", role: "Secretary General", phone: "0347-1415161", photo: "/images/members/white-ali-raza.jpg" },
-      { name: "Muhammad Mubashir", role: "Office Secretary, Multan", phone: "0301-0690606" },
+      { name: "Mubashir Ali", role: "Office Secretary, Multan", phone: "0310-8571208" },
     ],
   },
   lahore: {

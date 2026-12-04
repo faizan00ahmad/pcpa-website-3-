@@ -867,6 +867,13 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 /* Office contact without a photo: name and phone button only */
 .pc-office-people li:not(:has(.pc-office-photo)) { grid-template-columns: minmax(0, 1fr) auto; }
 @media (max-width: 600px) { .pc-office-people li:not(:has(.pc-office-photo)) { grid-template-columns: minmax(0, 1fr); } }
+/* Narrow office card (two columns on a tablet): the phone button drops below, so the name keeps its width */
+.pc-office-people { container-type: inline-size; }
+@container (max-width: 420px) {
+  .pc-office-people li { grid-template-columns: auto minmax(0, 1fr); }
+  .pc-office-people li:not(:has(.pc-office-photo)) { grid-template-columns: minmax(0, 1fr); }
+  .pc-office-people li > a.pc-btn { grid-column: 1 / -1; width: 100%; }
+}
 
 /* Photo band that shows a whole building: taller than the standard strip */
 .pc-band.pc-band-tall { height: auto; aspect-ratio: 2 / 1; }
