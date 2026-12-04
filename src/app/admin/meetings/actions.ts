@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import type { ElectionCycle, ElectionDoc, ElectionStage, KeyDate, MeetingRow } from "@/content/events";
 import { requireAdmin } from "@/lib/server/auth";
 import { BlockError, restoreBlock, saveBlock } from "@/lib/server/blocks";
-import { checkEvents, EVENTS_KEY, type Events } from "@/lib/server/events";
+import { checkEvents, EVENTS_KEY, getEvents, type Events } from "@/lib/server/events";
 import { chosen, saveUpload, UploadError } from "@/lib/server/files";
 import { isoOf, showDate } from "@/lib/dates";
 import type { ActionResult } from "../ActionForm";
@@ -82,7 +82,7 @@ export async function saveEvents(form: FormData): Promise<ActionResult> {
     }
 
     const data: Events = { keyDates, meetings, electionStages, electionDocs, previousElections };
-    await saveBlock(EVENTS_KEY, data, `Meetings ${meetings.length}, key dates ${keyDates.length}, election documents ${electionDocs.length}`, checkEvents);
+    await saveBlock(EVENTS_KEY, data, `Meetings ${meetings.length}, key dates ${keyDates.length}, election documents ${electionDocs.length}`, checkEvents, await getEvents());
   } catch (error) {
     if (error instanceof UploadError || error instanceof BlockError) return { error: error.message };
     throw error;

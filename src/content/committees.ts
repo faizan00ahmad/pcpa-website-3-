@@ -160,7 +160,7 @@ export const committees: Committee[] = [
       "Jabbar Ahmad|Saver Enterprises|Faisalabad",
       "M. Mushtaq Arshad|Super Pesticide|Bahawalpur",
       "Hafiz Nasir Ud Din|Waseela Pesticide|Rahim Yar Khan",
-      "Abdul Sattar Azhar|Wellwishers Agro|Shawl",
+      "Abdul Sattar Azhar|Wellwishers Agro|Multan",
       "Farrukh Saeed Durrani|Hextar Chemicals Enterprises|Lahore",
     ]),
     doc: "DL-046",

@@ -3,13 +3,15 @@ import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { Notice, TileLink } from "@/components/blocks";
 import { PhotoStrip, photoSets } from "@/components/Figures";
-import { fees, services } from "@/content/membership";
+import { services } from "@/content/membership";
+import { getPages } from "@/lib/server/pages";
 import { membershipFormNotes, membershipForms } from "@/content/documents";
 import { RelatedDocs } from "@/components/RelatedDocs";
 
 export const metadata: Metadata = { title: "Membership" };
 
-export default function MembershipHub() {
+export default async function MembershipHub() {
+  const { fees } = await getPages();
   return (
     <PageFrame title="Membership" subtitle="Join PCPA as a Corporate or Associate member" section="membership" current="/membership">
       <p className="pc-lead">PCPA welcomes crop protection companies. Choose a service below, or read the procedure first.</p>
@@ -30,7 +32,7 @@ export default function MembershipHub() {
             </tr>
           </thead>
           <tbody>
-            {fees.rows.map((r) => (
+            {fees.map((r) => (
               <tr key={r.category}>
                 <td className="pc-strong">{r.category}</td>
                 <td>{r.fresh}</td>

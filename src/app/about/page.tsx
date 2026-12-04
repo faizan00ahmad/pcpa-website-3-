@@ -3,8 +3,8 @@ import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { InfoCard } from "@/components/blocks";
 import { InfoRows } from "@/components/AboutBits";
-import { governance, intro, vision, mission, whatWeDo } from "@/content/about";
-import { Icon } from "@/components/Icon";
+import { getPages } from "@/lib/server/pages";
+import { Icon, type IconName } from "@/components/Icon";
 import Image from "next/image";
 
 export const metadata: Metadata = { title: "About PCPA" };
@@ -20,7 +20,8 @@ function Band({ src, alt, caption, pos = "50% 50%", priority = false, tall = fal
   );
 }
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const { governance, intro, vision, mission, whatWeDo } = await getPages();
   return (
     <PageFrame title="About PCPA" subtitle="Who we are and what we do" section="about" current="/about">
       <p className="pc-lead">{intro}</p>
@@ -45,7 +46,7 @@ export default function AboutPage() {
       <h2 className="pc-h2">What we do</h2>
       <div className="pc-grid pc-grid-2">
         {whatWeDo.map((o) => (
-          <InfoCard key={o.title} {...o} />
+          <InfoCard key={o.title} {...o} icon={o.icon as IconName | undefined} />
         ))}
       </div>
       <Band src="/images/slider/slide-07.jpg" alt="PCPA office bearers presenting a shield to a guest at an exhibition" caption="Working with members, partners and officials" pos="50% 40%" />

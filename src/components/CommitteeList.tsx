@@ -2,8 +2,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 import { initialsOf } from "@/components/ProfileCards";
-import { photoOf } from "@/content/member-photos";
-import { chiefCoordinator, committees, type Committee } from "@/content/committees";
+import type { Committee } from "@/content/committees";
+import { portraitOf, type Portrait } from "@/lib/committees";
+import { getCommittees } from "@/lib/server/committees";
+import { getLeadership } from "@/lib/server/leadership";
+import { termLabel } from "@/lib/dates";
 
 type FeatureProps = {
   id: string;
@@ -56,7 +59,7 @@ function Feature({ id, tag, tagIcon, name, meta, text, mark, photo, href, view =
   );
 }
 
-function CommitteeCard({ c }: { c: Committee }) {
+function CommitteeCard({ c, portraits }: { c: Committee; portraits: Portrait[] }) {
   return (
     <Feature
       id={`com-${c.slug}`}
@@ -64,7 +67,7 @@ function CommitteeCard({ c }: { c: Committee }) {
       tagIcon={c.icon as IconName}
       name={c.convener?.name ?? "Convener to be announced"}
       mark={c.convener && initialsOf(c.convener.name)}
-      photo={c.convener && (c.convener.photo ?? photoOf(c.convener.name, c.convener.company))}
+      photo={c.convener && (c.convener.photo ?? portraitOf(portraits, c.convener.name, c.convener.company))}
       meta={[
         { icon: "users", text: c.convener ? "Convener" : undefined },
         { icon: "building", text: c.convener?.company },
@@ -76,32 +79,33 @@ function CommitteeCard({ c }: { c: Committee }) {
 }
 
 /** Main committees first, then the other committees, and the Chief Coordinator (with the Regional Coordinators) last. */
-export function CommitteeList() {
-  const { person, text } = chiefCoordinator;
+export async function CommitteeList() {
+  const [{ committees, chief, portraits }, { term }] = await Promise.all([getCommittees(), getLeadership()]);
+  const { person, text } = chief;
   return (
     <>
       <h2 className="pc-h2">Main committees</h2>
       {committees
         .filter((c) => c.group === "main")
         .map((c) => (
-          <CommitteeCard key={c.slug} c={c} />
+          <CommitteeCard key={c.slug} c={c} portraits={portraits} />
         ))}
 
       <h2 className="pc-h2">Other approved committees</h2>
       {committees
         .filter((c) => c.group === "other")
         .map((c) => (
-          <CommitteeCard key={c.slug} c={c} />
+          <CommitteeCard key={c.slug} c={c} portraits={portraits} />
         ))}
 
       <h2 className="pc-h2">Coordinators</h2>
       <Feature
         id="chief-coordinator"
-        tag="Chief Coordinator · 2026-28"
+        tag={`Chief Coordinator · ${termLabel(term)}`}
         tagIcon="shield"
         name={person.name}
         mark={initialsOf(person.name)}
-        photo={photoOf(person.name, person.company)}
+        photo={portraitOf(portraits, person.name, person.company)}
         meta={[
           { icon: "building", text: person.company },
           { icon: "pin", text: person.area },

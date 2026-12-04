@@ -21,11 +21,16 @@ function termNumbers(list: Chairman[]) {
   return out;
 }
 
-const eras = [
-  { label: "2020 – 2026", test: (c: Chairman) => c.from >= 2020 },
-  { label: "2010 – 2019", test: (c: Chairman) => c.from >= 2010 && c.from < 2020 },
-  { label: "2008 – 2009", test: (c: Chairman) => c.from < 2010 },
-];
+/** One group per decade, newest first, labelled with the years it really covers. */
+function erasOf(list: Chairman[]) {
+  const decade = (c: Chairman) => Math.floor(c.from / 10) * 10;
+  return [...new Set(list.map(decade))]
+    .sort((a, b) => b - a)
+    .map((d) => {
+      const group = list.filter((c) => decade(c) === d);
+      return { label: `${Math.min(...group.map((c) => c.from))} – ${Math.max(...group.map((c) => c.to))}`, list: group };
+    });
+}
 
 /** Current chairman featured on top, then every past chairman as a horizontal catalogue card, newest first, grouped by period. */
 export async function ChairmenCatalog() {
@@ -54,12 +59,11 @@ export async function ChairmenCatalog() {
       </section>
 
       <p className="pc-chair-intro">
-        <strong>{formerChairmen.length} chairmen terms</strong> since 2008, from the first elected Chairman to today.
+        <strong>{formerChairmen.length} chairmen terms</strong>{formerChairmen.length > 0 && ` since ${Math.min(...formerChairmen.map((c) => c.from))}`}, from the first elected Chairman to today.
       </p>
 
-      {eras.map((era) => {
-        const list = formerChairmen.filter(era.test);
-        if (!list.length) return null;
+      {erasOf(formerChairmen).map((era) => {
+        const list = era.list;
         return (
           <section key={era.label} className="pc-chair-era" aria-label={`Chairmen ${era.label}`}>
             <h2 className="pc-chair-era-h">

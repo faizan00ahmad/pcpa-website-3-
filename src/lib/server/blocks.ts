@@ -28,7 +28,7 @@ export class BlockError extends Error {}
 /**
  * Saves a block. `check` returns an error message for content that must not be saved (wrong shape, missing parts).
  */
-export async function saveBlock<T>(key: string, data: T, summary: string, check?: (data: T) => string | null) {
+export async function saveBlock<T>(key: string, data: T, summary: string, check?: (data: T) => string | null, original?: T) {
   const problem = check?.(data);
   if (problem) throw new BlockError(problem);
   const text = JSON.stringify(data);
@@ -37,9 +37,11 @@ export async function saveBlock<T>(key: string, data: T, summary: string, check?
   const client = await db();
   const current = (await client.execute({ sql: "SELECT data FROM blocks WHERE key = ?", args: [key] })).rows[0];
   if (current && String(current.data) === text) return; // nothing changed
+  // before the first save the website shows `original`; it is kept as a version so that save can be undone too
+  const previous = current ? String(current.data) : original === undefined ? null : JSON.stringify(original);
   await client.batch(
     [
-      ...(current ? [{ sql: "INSERT INTO block_versions (key, at, data) VALUES (?, ?, ?)", args: [key, new Date().toISOString(), String(current.data)] }] : []),
+      ...(previous === null ? [] : [{ sql: "INSERT INTO block_versions (key, at, data) VALUES (?, ?, ?)", args: [key, new Date().toISOString(), previous] }]),
       { sql: "INSERT INTO blocks (key, data) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET data = excluded.data", args: [key, text] },
       { sql: "DELETE FROM block_versions WHERE key = ? AND id NOT IN (SELECT id FROM block_versions WHERE key = ? ORDER BY id DESC LIMIT ?)", args: [key, key, VERSIONS] },
     ],

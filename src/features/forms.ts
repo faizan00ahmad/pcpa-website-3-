@@ -16,7 +16,7 @@ const contact: FieldDef[] = [email, mobile, ptcl, address];
 export const complaintForm: FormConfig = {
   heading: "Submit a Complaint",
   intro: "Describe the issue clearly. You get a reference number to track it.",
-  confidentialNote: "Attachments are not uploaded through this form: email them to the Secretariat, quoting your reference. Do not post private documents publicly.",
+  confidentialNote: "Only the PCPA Secretariat can open the documents you attach. Do not post private documents publicly.",
   prefix: "CMP",
   kind: "Complaint",
   submitLabel: "Submit Complaint",
@@ -35,7 +35,7 @@ export const complaintForm: FormConfig = {
     { ...address, label: "Address (Optional)", required: false }, // no PTCL number here
     { name: "subject", label: "Subject", required: true, wide: true },
     { name: "description", label: "Description (Optional)", type: "textarea" },
-    { name: "attachment", label: "Attachment (optional)", type: "file", wide: true, help: "Attach the file to the email you send to the Secretariat." },
+    { name: "attachment", label: "Attachments (optional)", type: "file", upload: true, wide: true, help: "Up to 5 files: PDF, Word or pictures (JPG, PNG), 20 MB in total. Only the PCPA Secretariat can open them." },
   ],
 };
 

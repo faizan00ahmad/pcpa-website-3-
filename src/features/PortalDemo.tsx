@@ -45,10 +45,6 @@ export function PortalDemo() {
             <label htmlFor="pm">Member ID or email</label>
             <input id="pm" name="member" className="pc-input" placeholder="Demo — type anything" autoComplete="off" required />
           </div>
-          <div className="pc-field">
-            <label htmlFor="pp">Password</label>
-            <input id="pp" type="password" className="pc-input" placeholder="Not checked in this preview" autoComplete="off" />
-          </div>
           <div className="pc-actions">
             <button className="pc-btn pc-btn-primary" type="submit">
               Open preview

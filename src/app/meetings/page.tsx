@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { MeetingsCentre } from "@/features/MeetingsCentre";
 import { getEvents } from "@/lib/server/events";
+import { withoutPastLinks } from "@/lib/dates";
 import { Icon } from "@/components/Icon";
 import { RelatedDocs } from "@/components/RelatedDocs";
 
@@ -25,7 +26,7 @@ export default async function MeetingsPage() {
         ))}
       </ol>
       <h2 className="pc-h2">Meetings register</h2>
-      <MeetingsCentre rows={meetings} />
+      <MeetingsCentre rows={withoutPastLinks(meetings)} />
       <RelatedDocs place="meetings" title="Meeting documents" />
       <p className="pc-muted">
         <Icon name="vote" size={16} /> Looking for election documents? See <Link className="pc-link" href="/elections">Elections</Link>.

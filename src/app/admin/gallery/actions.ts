@@ -3,11 +3,10 @@
 import { revalidatePath } from "next/cache";
 import type { GalleryEvent, GalleryItem } from "@/content/gallery";
 import { showDate } from "@/lib/dates";
-import { imageSize } from "@/lib/filetype";
 import { requireAdmin } from "@/lib/server/auth";
 import { BlockError, restoreBlock, saveBlock } from "@/lib/server/blocks";
-import { chosen, saveUpload, UploadError } from "@/lib/server/files";
-import { checkGallery, GALLERY_KEY, type GalleryData } from "@/lib/server/gallery";
+import { chosen, storeUpload, UploadError } from "@/lib/server/files";
+import { checkGallery, GALLERY_KEY, getGallery, type GalleryData } from "@/lib/server/gallery";
 import type { ActionResult } from "../ActionForm";
 
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
@@ -53,10 +52,10 @@ export async function saveGallery(form: FormData): Promise<ActionResult> {
         const f = chosen(file);
         if (!f) continue;
         if (++added > MAX_NEW) throw new BlockError(`Add at most ${MAX_NEW} new photos at a time.`);
-        const size = imageSize(Buffer.from(await f.arrayBuffer()));
-        const src = await saveUpload(f, "images");
+        const saved = await storeUpload(f, "images");
+        const src = saved.url;
         const caption = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim().slice(0, 100) || "Photo";
-        photos.push({ src, w: size?.w ?? 1600, h: size?.h ?? 1200, event: id, caption, alt: `${caption} – ${title}` });
+        photos.push({ src, w: saved.w ?? 1600, h: saved.h ?? 1200, event: id, caption, alt: `${caption} – ${title}` });
       }
     }
     // dated albums first (newest first), undated ones after, each keeping the order of the form
@@ -65,7 +64,7 @@ export async function saveGallery(form: FormData): Promise<ActionResult> {
       .sort((x, y) => (y.a.sort ?? "").localeCompare(x.a.sort ?? "") || x.n - y.n)
       .map(({ a }) => a);
     const data: GalleryData = { albums: ordered, photos: ordered.flatMap((a) => photos.filter((p) => p.event === a.id)) };
-    await saveBlock(GALLERY_KEY, data, `Albums ${data.albums.length}, photos ${data.photos.length}`, checkGallery);
+    await saveBlock(GALLERY_KEY, data, `Albums ${data.albums.length}, photos ${data.photos.length}`, checkGallery, await getGallery());
   } catch (error) {
     if (error instanceof UploadError || error instanceof BlockError) return { error: error.message };
     throw error;

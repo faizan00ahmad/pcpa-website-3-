@@ -86,3 +86,38 @@ test("imageSize reads PNG and JPEG headers, null for junk", async () => {
   assert.deepEqual(imageSize(jpg), { w: 640, h: 480 });
   assert.equal(imageSize(Buffer.from("junk")), null);
 });
+
+test("committee and executive lines: format and parse give the same list back", async () => {
+  const c = await import("../src/lib/committees");
+  assert.equal(c.checkCommittees(c.defaultCommittees), null);
+  assert.equal(c.checkExecutive(c.defaultExecutive), null);
+  for (const com of c.defaultCommittees.committees) assert.deepEqual(c.parsePeople(c.formatPeople(com.members)), JSON.parse(JSON.stringify(com.members)));
+  assert.deepEqual(c.parseExecutive(c.formatExecutive(c.defaultExecutive.corporate), "Corporate"), c.defaultExecutive.corporate);
+  assert.match(c.checkExecutive({ ...c.defaultExecutive, corporate: c.parseExecutive("778 | Only a name", "Corporate") }) ?? "", /membership number/);
+});
+
+test("page text: every field survives the editor unchanged, bad lines are refused", async () => {
+  const p = await import("../src/lib/pages");
+  assert.equal(p.checkPages(p.defaultPages), null);
+  for (const f of p.fields) assert.deepEqual(p.parse(f.kind, p.format(f.kind, p.defaultPages[f.key]), p.defaultPages[f.key]), p.defaultPages[f.key], f.key);
+  assert.match(p.checkPages({ ...p.defaultPages, objectives: [{ title: "No text", text: "" }] }) ?? "", /both parts/);
+});
+
+test("online meeting links disappear after the meeting day", async () => {
+  const { withoutPastLinks, termLabel } = await import("../src/lib/dates");
+  const now = new Date("2026-10-03T10:00:00+05:00");
+  const out = withoutPastLinks([{ date: "2 Oct 2026", online: "x" }, { date: "3 Oct 2026", online: "y" }, { date: "To be announced", online: "z" }], now);
+  assert.deepEqual(out.map((m) => m.online), [undefined, "y", "z"]);
+  assert.equal(termLabel({ from: 2026, to: 2028 }), "2026-28");
+});
+
+test("zip: standard checksum and end record", async () => {
+  const { crc32, zip } = await import("../src/lib/zip");
+  assert.equal(crc32(Buffer.from("123456789")), 0xcbf43926);
+  const parts: Uint8Array[] = [];
+  for await (const part of zip([{ name: "a.txt", read: async () => Buffer.from("hello") }])) parts.push(part);
+  const all = Buffer.concat(parts);
+  assert.equal(all.readUInt32LE(0), 0x04034b50);
+  assert.equal(all.readUInt32LE(all.length - 22), 0x06054b50);
+  assert.equal(all.readUInt32LE(all.readUInt32LE(all.length - 6)), 0x02014b50);
+});

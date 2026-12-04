@@ -1402,3 +1402,6 @@ main:focus {
     scroll-behavior: auto !important;
   }
 }
+
+/* a picture or logo uploaded for a member */
+.pc-mcard-photo { width: 56px; height: 56px; object-fit: cover; border-radius: 12px; margin-bottom: 8px; }

@@ -5,7 +5,7 @@ import type { Chairman, Person } from "@/content/people";
 import { requireAdmin } from "@/lib/server/auth";
 import { BlockError, restoreBlock, saveBlock } from "@/lib/server/blocks";
 import { chosen, saveUpload, UploadError } from "@/lib/server/files";
-import { checkLeadership, LEADERSHIP_KEY, type Leadership } from "@/lib/server/leadership";
+import { checkLeadership, getLeadership, LEADERSHIP_KEY, type Leadership } from "@/lib/server/leadership";
 import type { ActionResult } from "../ActionForm";
 
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
@@ -44,7 +44,7 @@ export async function saveLeadership(form: FormData): Promise<ActionResult> {
     formerChairmen.sort((a, b) => b.from - a.from || b.to - a.to);
 
     const data: Leadership = { cabinet, formerChairmen, term: { from: year(form, "term_from"), to: year(form, "term_to") } };
-    await saveBlock(LEADERSHIP_KEY, data, `Cabinet ${cabinet.length}, former chairmen ${formerChairmen.length}`, checkLeadership);
+    await saveBlock(LEADERSHIP_KEY, data, `Cabinet ${cabinet.length}, former chairmen ${formerChairmen.length}`, checkLeadership, await getLeadership());
   } catch (error) {
     if (error instanceof UploadError || error instanceof BlockError) return { error: error.message };
     throw error;

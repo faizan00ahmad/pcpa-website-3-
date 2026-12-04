@@ -61,6 +61,8 @@ export function Directory({ entries }: { entries: DirectoryEntry[] }) {
           {shown.map((e) => (
             <li key={e.no} className="pc-mcard">
               <div className="pc-mcard-head">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                {e.photo && <img className="pc-mcard-photo" src={e.photo} alt="" width={56} height={56} loading="lazy" />}
                 <h3 className="pc-mcard-name">
                   <Highlight text={e.company} query={q} />
                 </h3>

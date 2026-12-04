@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/server/auth";
 import { BlockError, restoreBlock, saveBlock } from "@/lib/server/blocks";
 import { chosen, saveUpload, UploadError } from "@/lib/server/files";
-import { SETTINGS_KEY } from "@/lib/server/settings";
+import { getSettings, SETTINGS_KEY } from "@/lib/server/settings";
 import { checkSettings, officeKeys, socialNames, type Mailbox, type Office, type OfficeContact, type Settings } from "@/lib/settings";
 import type { ActionResult } from "../ActionForm";
 
@@ -58,7 +58,7 @@ export async function saveSettings(form: FormData): Promise<ActionResult> {
       mailboxes,
       socials: { Facebook: text(form, `s_${socialNames[0]}`, 300), Instagram: text(form, `s_${socialNames[1]}`, 300) },
     };
-    await saveBlock(SETTINGS_KEY, data, "Contact details and offices", checkSettings);
+    await saveBlock(SETTINGS_KEY, data, "Contact details and offices", checkSettings, await getSettings());
   } catch (error) {
     if (error instanceof UploadError || error instanceof BlockError) return { error: error.message };
     throw error;

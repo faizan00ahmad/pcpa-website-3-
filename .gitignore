@@ -7,3 +7,6 @@ tsconfig.tsbuildinfo
 !.env.example
 /data/
 /reports/
+# a stray copy of the project and local tool settings; never commit or upload
+/pcpa-website-3-/
+/.claude/

@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readdir, readFile, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { detect } from "../filetype";
+import { db } from "./db";
+import { processImage } from "./image";
 
 /*
  * Files uploaded in the admin panel are kept in data/uploads (ignored by Git) and served from /media/...
@@ -29,22 +31,35 @@ export const chosen = (value: FormDataEntryValue | null): File | null => (value 
 export class UploadError extends Error {}
 
 export async function saveUpload(file: File, folder: Folder): Promise<string> {
+  return (await storeUpload(file, folder)).url;
+}
+
+/** Like saveUpload, but also says how large a picture came out. */
+export async function storeUpload(file: File, folder: Folder): Promise<{ url: string; w?: number; h?: number }> {
   const limit = folder === "images" ? 5 : 20;
   if (file.size > limit * 1024 * 1024) throw new UploadError(`The file is larger than ${limit} MB.`);
   const bytes = Buffer.from(await file.arrayBuffer());
   const ext = detect(bytes, file.name);
   const allowed = folder === "images" ? ["jpg", "png", "webp"] : ["pdf", "docx"];
   if (!ext || !allowed.includes(ext)) throw new UploadError(folder === "images" ? "Choose a JPG, PNG or WebP picture." : "Choose a PDF or Word (.docx) file.");
+  const picture = folder === "images" ? await processImage(bytes, ext as "jpg" | "png" | "webp") : null;
+  if (folder === "images" && !picture) throw new UploadError("The picture is damaged and could not be read. Save it again and retry.");
   const name = `${randomBytes(12).toString("hex")}.${ext}`;
   await mkdir(path.join(uploadsDir(), folder), { recursive: true });
-  await writeFile(path.join(uploadsDir(), folder, name), bytes);
-  return `/media/${folder}/${name}`;
+  await writeFile(path.join(uploadsDir(), folder, name), picture?.bytes ?? bytes);
+  return { url: `/media/${folder}/${name}`, w: picture?.w, h: picture?.h };
+}
+
+/** Whether any saved content, including earlier versions that can be restored, still points to a file. */
+async function inUse(url: string): Promise<boolean> {
+  const sql = ["SELECT 1 FROM blocks WHERE instr(data, ?1)", "SELECT 1 FROM block_versions WHERE instr(data, ?1)", "SELECT 1 FROM documents WHERE instr(data, ?1)", "SELECT 1 FROM news WHERE instr(data, ?1)", "SELECT 1 FROM members WHERE photo = ?1"].join(" UNION ALL ");
+  return (await (await db()).execute({ sql: `${sql} LIMIT 1`, args: [url] })).rows.length > 0;
 }
 
 /** Deletes an uploaded file. Files that came with the website (outside /media) are left alone. */
 export async function removeUpload(url: string | null | undefined) {
   const m = /^\/media\/(images|docs)\/([^/]+)$/.exec(url ?? "");
-  if (!m || !namePattern.test(m[2])) return;
+  if (!m || !namePattern.test(m[2]) || (await inUse(m[0]))) return;
   await unlink(path.join(uploadsDir(), m[1], m[2])).catch(() => {});
 }
 

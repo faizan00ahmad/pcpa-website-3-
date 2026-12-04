@@ -5,7 +5,8 @@ import { InfoCard, Notice } from "@/components/blocks";
 import { PhotoStrip, photoSets } from "@/components/Figures";
 import { AboutMore, InfoRows, Statement } from "@/components/AboutBits";
 import { RelatedDocs } from "@/components/RelatedDocs";
-import { affiliations, governance, history, howWeDeliver, milestones, mission, objectives, principles, vision } from "@/content/about";
+import { getPages } from "@/lib/server/pages";
+import type { IconName } from "@/components/Icon";
 
 const pages: Record<string, { title: string; subtitle: string }> = {
   history: { title: "History", subtitle: "Our story and where PCPA stands today" },
@@ -16,9 +17,6 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   affiliations: { title: "Affiliations", subtitle: "Regulators and bodies PCPA works with" },
 };
 
-export function generateStaticParams() {
-  return Object.keys(pages).map((slug) => ({ slug }));
-}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   return { title: pages[slug]?.title ?? "About" };
@@ -29,6 +27,7 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
   const meta = pages[slug];
   if (!meta) notFound();
   const href = `/about/${slug}`;
+  const { affiliations, governance, history, howWeDeliver, milestones, mission, objectives, principles, vision } = await getPages();
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="about" current={href}>
@@ -55,7 +54,7 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
           <h2 className="pc-h2">How we achieve our vision</h2>
           <div className="pc-grid pc-grid-3">
             {principles.map((p) => (
-              <InfoCard key={p.title} {...p} />
+              <InfoCard key={p.title} {...p} icon={p.icon as IconName | undefined} />
             ))}
           </div>
         </>
@@ -68,7 +67,7 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
           <h2 className="pc-h2">How we deliver our mission</h2>
           <div className="pc-grid pc-grid-2">
             {howWeDeliver.map((o) => (
-              <InfoCard key={o.title} {...o} />
+              <InfoCard key={o.title} {...o} icon={o.icon as IconName | undefined} />
             ))}
           </div>
         </>
@@ -79,7 +78,7 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
         <PhotoStrip photos={photoSets.objectives} />
         <div className="pc-grid pc-grid-2">
           {objectives.map((o) => (
-            <InfoCard key={o.title} {...o} />
+            <InfoCard key={o.title} {...o} icon={o.icon as IconName | undefined} />
           ))}
         </div>
         </>

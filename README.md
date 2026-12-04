@@ -31,23 +31,22 @@ Requires Node 20.9 or newer. Fonts are bundled, so no network access is needed t
 
 ## Forms and tracking
 
-* All forms (membership application, renewal, complaints, suggestions, Secretariat requests, contact) are saved in the database and appear in the admin panel under Submissions. Attachments are not uploaded; senders email them.
-* If the server cannot save (or on a Vercel demonstration without a hosted database) the visitor is also offered email, copy and download.
-* Track Status works from any device: reference number plus the email or mobile given on the form.
-* Member Portal is a clearly labelled preview: it checks no password and shows no real member data.
-* No email notification is sent when something arrives; check the admin panel.
+* All forms (membership application, renewal, complaints, suggestions, Secretariat requests, contact, careers) are saved in the database and appear in the admin panel under Submissions.
+* Documents can be attached to membership applications, complaints, suggestions and career applications; only the signed-in administrator can download them.
+* Every submission is emailed to HR with a copy to the Secretary General once SMTP is set up. Unsent emails can be sent again from Admin > System.
+* Track works from any device for complaints and suggestions: reference number plus the email or mobile given on the form.
+* Member Portal is a clearly labelled preview: it asks for no password and shows no real member data.
 
-## Admin panel (in progress)
+## Admin panel
 
 * Address: `/admin`. One administrator; set the login with `npm run set-admin` (stored as a hash in `.env.local`, never in Git). Use a long password on the live website.
-* Database: SQLite in `data/pcpa.db` (ignored by Git), created on first use and filled from `src/content`. Back this file up; it is not part of the code.
-* Screens: dashboard, Submissions, News (draft or published, picture), Documents (PDF or Word upload, pages that show it), Members (photo cards, CSV export and import). Changes appear on the website at once.
-* News, documents and members are read from the database; leadership, committees, meetings, elections, gallery, contact details and page text still come from `src/content`.
-* Uploads are kept in `data/uploads`; back up the whole `data` folder.
-* Hosting: needs Node 20.9+ and a disk that keeps files (for example cPanel "Setup Node.js App"). On Vercel the local database is temporary, for demonstration only.
+* Screens: Dashboard, Submissions, News, Documents, Members, Leadership, Executive Committee, Committees, Meetings & Elections, Gallery, Page text, Settings, Activity, System.
+* Database: SQLite (`pcpa.db`) in `data/` or in `DATA_DIR`. Page editors use the files in `src/content` until their first save; after that the database wins.
+* Backup: Admin > System > Download backup. Health check for monitors: `/api/health`.
+* Hosting: see [docs/DEPLOY-CPANEL.md](docs/DEPLOY-CPANEL.md). On Vercel the local database is temporary, for demonstration only.
 
 ## Structure
 
-* `src/content/*` – all content (edit here).
+* `src/content/*` – the starting content (the admin panel overrides it once saved).
 * `src/features/*` – interactive features (download centre, directory, forms, tracker, meetings, portal).
 * `src/components/*` – layout and shared blocks. `src/app/globals.css` – this design's styles.

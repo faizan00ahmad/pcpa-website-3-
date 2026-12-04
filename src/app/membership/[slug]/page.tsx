@@ -9,7 +9,7 @@ import { Directory } from "@/features/Directory";
 import { RequestForm } from "@/features/RequestForm";
 import { applyForm, renewForm } from "@/features/forms";
 import { getDocuments, getMembers } from "@/lib/server/content";
-import { fees, procedureSteps } from "@/content/membership";
+import { getPages } from "@/lib/server/pages";
 import { membershipFormNotes, membershipForms } from "@/content/documents";
 import { withSizes } from "@/lib/docs";
 import { RelatedDocs } from "@/components/RelatedDocs";
@@ -23,9 +23,6 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   renew: { title: "Renew / Update Membership", subtitle: "Renew for the current cycle" },
 };
 
-export function generateStaticParams() {
-  return Object.keys(pages).map((slug) => ({ slug }));
-}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   return { title: pages[slug]?.title ?? "Membership" };
@@ -35,7 +32,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
-  const [documents, directory] = await Promise.all([getDocuments(), getMembers()]);
+  const [documents, directory, { fees, feeNotes, procedure }] = await Promise.all([getDocuments(), getMembers(), getPages()]);
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="membership" current={`/membership/${slug}`}>
@@ -59,7 +56,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
       {slug === "procedure" && (
         <>
           <section className="pc-card">
-            <Steps steps={procedureSteps} />
+            <Steps steps={procedure} />
           </section>
           <Notice>The Coordinators recommend; the HR Committee makes the final decision. Payment alone does not grant membership.</Notice>
           <RelatedDocs
@@ -84,7 +81,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
                 </tr>
               </thead>
               <tbody>
-                {fees.rows.map((r) => (
+                {fees.map((r) => (
                   <tr key={r.category}>
                     <td className="pc-strong">{r.category}</td>
                     <td>{r.fresh}</td>
@@ -95,7 +92,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
             </table>
           </div>
           <ul className="pc-checks">
-            {fees.notes.map((n) => (
+            {feeNotes.map((n) => (
               <li key={n}>
                 <Icon name="check" size={18} /> {n}
               </li>

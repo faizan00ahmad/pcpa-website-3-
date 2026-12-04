@@ -32,8 +32,18 @@ function passwordMatches(password: string, stored: string) {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-/** The signature also covers the password hash, so changing the password ends every open session. */
-const sign = (payload: string, secret: string, hash: string) => createHmac("sha256", secret).update(`${payload}|${hash}`).digest("base64url");
+/** The signature also covers the password hash and a counter, so changing the password or "sign out everywhere" ends every open session. */
+const sign = (payload: string, secret: string, hash: string, epoch: string) => createHmac("sha256", secret).update(`${payload}|${hash}|${epoch}`).digest("base64url");
+
+async function sessionEpoch(): Promise<string> {
+  const row = (await (await db()).execute("SELECT value FROM meta WHERE key = 'session_epoch'")).rows[0];
+  return row ? String(row.value) : "0";
+}
+
+export async function signOutEverywhere() {
+  await (await db()).execute("INSERT INTO meta (key, value) VALUES ('session_epoch', '1') ON CONFLICT(key) DO UPDATE SET value = CAST(value AS INTEGER) + 1");
+  await signOut();
+}
 
 export async function signIn(email: string, password: string): Promise<{ error: string } | null> {
   const c = config();
@@ -62,7 +72,7 @@ export async function signIn(email: string, password: string): Promise<{ error: 
 
   const expires = Date.now() + HOURS * 3600 * 1000;
   const payload = String(expires);
-  (await cookies()).set(COOKIE, `${payload}.${sign(payload, c.secret, c.hash)}`, {
+  (await cookies()).set(COOKIE, `${payload}.${sign(payload, c.secret, c.hash, await sessionEpoch())}`, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -81,7 +91,7 @@ export async function isAdmin(): Promise<boolean> {
   const c = config();
   if (!token || !c) return false;
   const [payload, signature = ""] = token.split(".");
-  const expected = Buffer.from(sign(payload, c.secret, c.hash));
+  const expected = Buffer.from(sign(payload, c.secret, c.hash, await sessionEpoch()));
   const actual = Buffer.from(signature);
   return expected.length === actual.length && timingSafeEqual(expected, actual) && Number(payload) > Date.now();
 }

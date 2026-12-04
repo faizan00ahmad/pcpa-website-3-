@@ -9,10 +9,11 @@ import { Icon, type IconName } from "@/components/Icon";
 import { RequestForm } from "@/features/RequestForm";
 import { requestForm } from "@/features/forms";
 import { ECTable } from "@/features/ECTable";
-import { ecAssociate, ecCorporate, ecDeclared } from "@/content/ec-2026-28";
+import { portraitOf } from "@/lib/committees";
+import { termLabel } from "@/lib/dates";
+import { getCommittees, getExecutive } from "@/lib/server/committees";
 import { getLeadership } from "@/lib/server/leadership";
 import { ChairmenCatalog } from "@/components/ChairmenCatalog";
-import { publicVsConfidential } from "@/content/committees";
 import { CommitteeList } from "@/components/CommitteeList";
 import { getSettings } from "@/lib/server/settings";
 import { officeKeys, tel } from "@/lib/settings";
@@ -25,15 +26,12 @@ const svcIcon: Record<string, IconName> = { membership: "users", meeting: "calen
 
 const pages: Record<string, { title: string; subtitle: string }> = {
   cabinet: { title: "Cabinet", subtitle: "Office bearers of the current term" },
-  "executive-committee": { title: "Executive Committee", subtitle: "Members of the 2026-2028 term" },
-  committees: { title: "Committees", subtitle: "Committees of the Association, 2026-28" },
-  "former-chairmen": { title: "Former Chairmen", subtitle: "Chairmen of the Association, 2008 to today" },
+  "executive-committee": { title: "Executive Committee", subtitle: "Members elected for the current term" },
+  committees: { title: "Committees", subtitle: "Committees of the Association" },
+  "former-chairmen": { title: "Former Chairmen", subtitle: "From the first elected Chairman to today" },
   secretariat: { title: "Secretariat", subtitle: "Offices, services and requests" },
 };
 
-export function generateStaticParams() {
-  return Object.keys(pages).map((slug) => ({ slug }));
-}
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   return { title: pages[slug]?.title ?? "Leadership" };
@@ -43,7 +41,8 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
-  const { cabinet } = slug === "cabinet" ? await getLeadership() : { cabinet: [] };
+  const [{ cabinet, term }, committees, executive] = await Promise.all([getLeadership(), getCommittees(), getExecutive()]);
+  const withPhotos = (list: typeof executive.corporate) => list.map((m) => ({ ...m, photo: portraitOf(committees.portraits, m.person, m.company) }));
   const { offices } = await getSettings();
 
   return (
@@ -55,7 +54,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
           <RelatedDocs
             place="cabinet"
             title="Latest office bearers list"
-            intro="The notification announcing the 2026-28 office bearers. Preview it here or download the PDF."
+            intro="The notification announcing the office bearers. Preview it here or download the PDF."
             ids={["DL-041"]}
             notes={{ "DL-041": "Election result for 2026-28 and the complete list of office bearers · 30 Sep 2026" }}
           />
@@ -64,14 +63,14 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
 
       {slug === "executive-committee" && (
         <>
-          <h2 className="pc-h2">Current term (2026-2028)</h2>
+          <h2 className="pc-h2">{executive.title}</h2>
           <Notice>
-            The 15 Corporate and 15 Associate class members below were declared elected unopposed on {ecDeclared}, as per the Trade Organizations Rules, 2013.
+            The {executive.corporate.length} Corporate and {executive.associate.length} Associate class members below were declared elected{executive.declared ? ` on ${executive.declared}` : ""}, as per the Trade Organizations Rules, 2013.
           </Notice>
           <ECTable
             groups={[
-              { cls: "Corporate", rows: ecCorporate },
-              { cls: "Associate", rows: ecAssociate },
+              { cls: "Corporate", rows: withPhotos(executive.corporate) },
+              { cls: "Associate", rows: withPhotos(executive.associate) },
             ]}
           />
         </>
@@ -79,9 +78,9 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
 
       {slug === "committees" && (
         <>
-          <p className="pc-lead">Choose a committee to see its convener and members for the 2026-28 term.</p>
+          <p className="pc-lead">Choose a committee to see its convener and members for the {termLabel(term)} term.</p>
           <CommitteeList />
-          <Notice>{publicVsConfidential}</Notice>
+          {committees.notice && <Notice>{committees.notice}</Notice>}
         </>
       )}
 

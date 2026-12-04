@@ -359,3 +359,14 @@ Verified: `tsc` clean, `npm test` 9 of 9, production build succeeds. On a runnin
 - Not editable here: form recipients (environment variables), About page texts, membership fee texts, the website menu.
 - Admin editors: grouped fields are now stacked one under the other (this also affects Leadership, Meetings and Gallery).
 - Verified: type check, 12 tests, a production build, and a live run of that build on a temporary copy with an empty database (invalid phone refused; save visible on the public pages; Restore put the earlier value back).
+
+---
+
+## 19. Sync audit and completion (done 2026-12-04)
+
+- New screens: Executive Committee, Committees (with coordinators and portraits), Page text, System (health checks, backup download, resend emails, sign out everywhere).
+- `/api/health`, `robots.txt`, error pages, `server.js` for cPanel.
+- Fixed: uploaded member pictures now show in the directory; past online-meeting links are hidden; chairmen periods follow the data; the first save of every editor can be undone; deleting an entry no longer removes a file still used elsewhere; uploaded pictures are limited to 2000 px and stripped of camera data; complaint attachments are really uploaded.
+- Dependencies: `postcss` override and `sharp` added (run `npm install`).
+- Full report: `docs/System_Sync_QA_Report.pdf`. Deployment: `docs/DEPLOY-CPANEL.md`.
+

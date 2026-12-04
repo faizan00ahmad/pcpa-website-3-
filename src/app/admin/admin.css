@@ -34,7 +34,7 @@
 .adm-bars b { text-align: right; }
 
 @media (max-width: 760px) {
-  .adm-shell { grid-template-columns: 1fr; align-content: start; }
+  .adm-shell { grid-template-columns: minmax(0, 1fr); align-content: start; }
   .adm-side { border-right: 0; border-bottom: 1px solid var(--line); }
   .adm-side nav { flex-direction: row; flex-wrap: wrap; }
 }
@@ -90,3 +90,9 @@ fieldset.adm-card { display: flex; flex-direction: column; gap: 6px; margin: 12p
 fieldset.adm-card legend { font-weight: 700; padding: 0 6px; }
 .adm-form label:has(> input[type="checkbox"]) { display: flex; gap: 8px; align-items: center; font-weight: 400; }
 fieldset.adm-card .adm-preview { align-self: flex-start; }
+
+/* wide tables scroll inside their own box instead of widening the page */
+.adm-main { min-width: 0; }
+.adm-card { min-width: 0; overflow-wrap: anywhere; }
+.adm-card:has(> .adm-table) { overflow-x: auto; }
+.adm-table td { overflow-wrap: normal; }

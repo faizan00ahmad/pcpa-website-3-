@@ -8,10 +8,14 @@ const links = [
   { href: "/admin/documents", label: "Documents" },
   { href: "/admin/members", label: "Members" },
   { href: "/admin/leadership", label: "Leadership" },
+  { href: "/admin/executive-committee", label: "Executive Committee" },
+  { href: "/admin/committees", label: "Committees" },
   { href: "/admin/meetings", label: "Meetings & Elections" },
   { href: "/admin/gallery", label: "Gallery" },
+  { href: "/admin/pages", label: "Page text" },
   { href: "/admin/settings", label: "Settings" },
   { href: "/admin/activity", label: "Activity" },
+  { href: "/admin/system", label: "System" },
 ];
 
 /** Sidebar and page area shared by the signed-in admin screens. */

@@ -14,3 +14,12 @@ export function isoOf(shown: string): string {
   if (!m || month < 0) return "";
   return `${m[3]}-${String(month + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`;
 }
+
+/** "2026-28" from {from: 2026, to: 2028}. */
+export const termLabel = (t: { from: number; to: number }) => `${t.from}-${String(t.to).slice(-2)}`;
+
+/** The "Join online" link is shown up to and including the day of the meeting (Pakistan time). */
+export function withoutPastLinks<T extends { date: string; online?: string }>(meetings: T[], now = new Date()): T[] {
+  const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" });
+  return meetings.map((m) => (m.online && isoOf(m.date) && isoOf(m.date) < today ? { ...m, online: undefined } : m));
+}
