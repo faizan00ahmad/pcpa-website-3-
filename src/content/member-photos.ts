@@ -52,7 +52,7 @@ const rows: [string, string, string][] = [
   ["drmiankhalidhameed miankhalidhameed", "taracrop", "/images/members/khalid-hameed.jpg"],
   ["saadakbarkhan", "aliakbar", "/images/members/saad-akbar.jpg"],
   ["raufakif abdulraufakif", "eon", "/images/members/rauf-akif.jpg"],
-  ["drmuhammadbilal muhammadbilal", "paragon", "/images/members/dr-muhammad-bilal.jpg"],
+  ["drmuhammadbilal muhammadbilal drbilalahmad", "paragon", "/images/members/dr-muhammad-bilal.jpg"],
   ["sherazahmed sharazahmad sherazahmad", "innovative", "/images/members/sheraz-ahmed.jpg"],
   ["ahmedyarbhatti ahmadyarbhatti", "eon", "/images/members/ahmad-yar-bhatti.jpg"],
   ["mmushtaqarshad muhammadmushtaqarshad", "superpesticide", "/images/members/mushtaq-arshad.jpg"],
