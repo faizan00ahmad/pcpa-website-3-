@@ -403,6 +403,14 @@
 .pc-prof-mobile:hover { text-decoration: underline; }
 .pc-prof-mobile:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
 .pc-prof-nomobile { font-style: italic; }
+/* Coordinator cards carry long titles in the pill ("Bahawalpur Region Coordinator"): wider cards keep it on one line */
+.pc-profs.pc-profs-contact { grid-template-columns: repeat(auto-fill, minmax(min(420px, 100%), 1fr)); }
+.pc-profs-contact .pc-prof-role { border-radius: 14px; line-height: 1.4; padding: 4px 12px; text-wrap: balance; }
+@media (max-width: 520px) {
+  .pc-profs-contact .pc-prof { gap: 12px; padding: 12px; }
+  .pc-profs-contact .pc-prof-photo { width: 72px !important; height: 96px !important; }
+  .pc-profs-contact .pc-prof-role { font-size: 0.7rem; padding: 4px 9px; }
+}
 .pc-prof-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; }
 .pc-prof-no { font-size: 0.8rem; font-variant-numeric: tabular-nums; color: var(--fg-dim); }
 .pc-prof-group { margin: 22px 0 0; }

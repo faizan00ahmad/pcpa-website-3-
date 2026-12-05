@@ -54,7 +54,7 @@ export function Avatar({ name, photo, icon, size = 96 }: { name: string; photo?:
 /** Horizontal catalogue of profile cards: photo on the left, name and details on the right. One layout for every leadership page. */
 export function ProfileCards({ items, large = false, label, showMobile = false }: { items: Profile[]; large?: boolean; label?: string; showMobile?: boolean }) {
   return (
-    <ul className={`pc-profs${large ? " pc-profs-lg" : ""}`} aria-label={label}>
+    <ul className={`pc-profs${large ? " pc-profs-lg" : ""}${showMobile ? " pc-profs-contact" : ""}`} aria-label={label}>
       {items.map((p) => (
         <li key={p.name} className="pc-prof">
           <Avatar name={p.name} photo={p.photo} icon={p.icon} size={large ? 112 : 88} />
