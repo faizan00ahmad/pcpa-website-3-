@@ -200,16 +200,27 @@ export const committees: Committee[] = [
 ];
 
 export const chiefCoordinator = {
-  person: one("Muhammad Arif Sheikh|Croplands Chemicals & Seed Services|Bahawalpur"),
+  person: { ...one("Muhammad Arif Sheikh|Croplands Chemicals & Seed Services|Bahawalpur"), mobile: "0300-8687237" },
   text: "Coordinates PCPA matters with officials and government departments on behalf of the Association.",
   doc: "DL-049",
 };
 
 /** Pictures are matched in member-photos.ts (3:4 portraits), so they stay when the list is saved in the admin panel; without one the card shows initials. */
 export const regionalCoordinators: CommitteeMember[] = [
+  { name: "Muhammad Umar Waheed", company: "Agrofena (Pvt) Ltd", area: "Lahore", mobile: "0300-8489387", title: "Lahore Region Coordinator" },
+  { name: "Muhammad Mansoor Shahid", company: "Agro One Enterprises", area: "Lahore", mobile: "0300-5888833", title: "Lahore Region Coordinator", post: "CEO" },
+  { name: "Zahoor Ahmad", company: "Cynor Enterprises", area: "Vehari", mobile: "0300-7728864", title: "Vehari Region Coordinator" },
+  { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", mobile: "0304-9777902", title: "Bahawalpur Region Coordinator", post: "Chief Executive" },
+  { name: "Ghulam Mustafa", company: "", area: "Rahim Yar Khan", mobile: "0300-8674479", title: "Rahim Yar Khan Region Coordinator" },
+  { name: "Ahmad Yar Bhatti", company: "EON Bio Sciences", area: "Multan", mobile: "0300-8733889", title: "Multan Region Coordinator" },
+  { name: "Muzamil Abbas Pitafi", company: "", area: "D.G. Khan", mobile: "0332-7761528", title: "D.G. Khan Region Coordinator" },
+  { name: "Muhammad Afzal", company: "", area: "Faisalabad", mobile: "0345-9990356", title: "Faisalabad Region Coordinator" },
+  { name: "Qaiser Hassan", company: "Arab Fertilizers & Agro Chemicals", area: "Sahiwal", mobile: "0300-9696747", title: "Sahiwal Region Coordinator" },
   { name: "Naik Muhammad Tabassum", company: "Agro Well Chemicals", area: "Pakpattan", mobile: "0300-6947349", title: "Pakpattan Region Coordinator", post: "CEO" },
-  { name: "Haji Najeebullah", company: "Rizwan Agro Product Company", area: "Balochistan", title: "Coordinator from Balochistan", post: "CEO" },
-  { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", title: "Bahawalpur Region Coordinator", post: "Chief Executive" },
+  { name: "Akhlaq Ahmad Mirza", company: "", area: "Sindh", mobile: "0345-8287080", title: "Sindh Region Coordinator" },
+  { name: "Hamid Marwat", company: "", area: "Khyber Pakhtunkhwa", mobile: "0305-9507777", title: "KPK Region Coordinator" },
+  { name: "Haji Najeebullah", company: "Rizwan Agro Product Company", area: "Balochistan", mobile: "0333-7814130", title: "Coordinator from Balochistan", post: "CEO" },
+  { name: "Muhammad Ashraf", company: "", area: "Gujranwala", mobile: "0300-8645080", title: "Gujranwala Region Coordinator" },
 ];
 
 export const committeeDocs = ["DL-042", "DL-043", "DL-044", "DL-045", "DL-046", "DL-047", "DL-048", "DL-049"];

@@ -32,7 +32,7 @@ export default async function RegionalCoordinatorsPage() {
       </p>
       <p className="pc-lead">{text}</p>
       <h2 className="pc-h2">Chief Coordinator</h2>
-      <ProfileCards large label="Chief Coordinator" items={[profile(person, "Chief Coordinator")]} />
+      <ProfileCards large showMobile label="Chief Coordinator" items={[profile(person, "Chief Coordinator")]} />
       <h2 className="pc-h2">Regional Coordinators</h2>
       {regional.length ? <ProfileCards label="Regional Coordinators" showMobile items={regional.map((m) => profile(m))} /> : <Notice>The names of the Regional Coordinators will be published here.</Notice>}
     </PageFrame>
