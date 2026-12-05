@@ -208,7 +208,7 @@ export const chiefCoordinator = {
 /** Pictures are matched in member-photos.ts (3:4 portraits), so they stay when the list is saved in the admin panel; without one the card shows initials. */
 export const regionalCoordinators: CommitteeMember[] = [
   { name: "Naik Muhammad Tabassum", company: "Agro Well Chemicals", area: "Pakpattan", mobile: "0300-6947349", title: "Pakpattan Region Coordinator", post: "CEO" },
-  { name: "Haji Najeebullah", company: "", area: "Balochistan", title: "Coordinator from Balochistan" },
+  { name: "Haji Najeebullah", company: "Rizwan Agro Product Company", area: "Balochistan", title: "Coordinator from Balochistan", post: "CEO" },
   { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", title: "Bahawalpur Region Coordinator", post: "Chief Executive" },
 ];
 
