@@ -218,8 +218,8 @@ export const regionalCoordinators: CommitteeMember[] = [
   { name: "Qaiser Hassan", company: "Arab Fertilizers & Agro Chemicals", area: "Sahiwal", mobile: "0300-9696747", title: "Sahiwal Region Coordinator" },
   { name: "Naik Muhammad Tabassum", company: "Agro Well Chemicals", area: "Pakpattan", mobile: "0300-6947349", title: "Pakpattan Region Coordinator", post: "CEO" },
   { name: "Akhlaq Ahmad Mirza", company: "", area: "Sindh", mobile: "0345-8287080", title: "Sindh Region Coordinator" },
-  { name: "Hamid Marwat", company: "", area: "Khyber Pakhtunkhwa", mobile: "0305-9507777", title: "KPK Region Coordinator" },
-  { name: "Haji Najeebullah", company: "Rizwan Agro Product Company", area: "Balochistan", mobile: "0333-7814130", title: "Coordinator from Balochistan", post: "CEO" },
+  { name: "Hamid Marwat", company: "", area: "Khyber Pakhtunkhwa", mobile: "0305-9507777", title: "Peshawar Region Coordinator (KPK)" },
+  { name: "Haji Najeebullah", company: "Rizwan Agro Product Company", area: "Balochistan", mobile: "0333-7814130", title: "Quetta Region Coordinator (Balochistan)", post: "CEO" },
   { name: "Muhammad Ashraf", company: "", area: "Gujranwala", mobile: "0300-8645080", title: "Gujranwala Region Coordinator" },
 ];
 

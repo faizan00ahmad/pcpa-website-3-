@@ -18,7 +18,7 @@ export default async function RegionalCoordinatorsPage() {
   const profile = (m: CommitteeMember, role = m.title) => ({
     name: m.name,
     role,
-    // a title such as "Coordinator from Balochistan" already says the region, so the city line is left out
+    // a title such as "Quetta Region Coordinator (Balochistan)" already says the region, so the city line is left out
     lines: [[m.post, m.company].filter(Boolean).join(", "), m.title ? "" : (m.area ?? "")].filter(Boolean),
     photo: m.photo ?? portraitOf(portraits, m.name, m.company),
     mobile: m.mobile,
