@@ -72,7 +72,7 @@ export function Header() {
 
         <div className="pc-brand-actions">
           <ThemeToggle />
-          <Link href="/portal" className="pc-iconbtn pc-portal-icon" aria-label="Member Portal (preview)" title="Member Portal (preview)">
+          <Link href="/portal" className="pc-iconbtn pc-portal-icon" aria-label="Member Portal" title="Member Portal">
             <Icon name="user" size={18} />
           </Link>
           <button type="button" className="pc-iconbtn pc-menu-btn" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((o) => !o)}>

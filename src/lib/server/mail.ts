@@ -3,6 +3,7 @@ import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { attachmentsOf } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
+import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
 import { db } from "./db";
 import { readPrivate } from "./files";
@@ -122,7 +123,11 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
 }
 
 async function record(ref: string, status: "sent" | "failed" | "off", error = "") {
-  await (await db()).execute({ sql: "UPDATE submissions SET mail_status = ?, mail_error = ? WHERE ref = ?", args: [status, error.slice(0, 300), ref] });
+  const tried = status === "off" ? 0 : 1;
+  await (await db()).execute({
+    sql: "UPDATE submissions SET mail_status = ?, mail_error = ?, mail_attempts = mail_attempts + ?, mail_tried_at = ? WHERE ref = ?",
+    args: [status, error.slice(0, 300), tried, new Date().toISOString(), ref],
+  });
 }
 
 /** Sends one saved submission and notes the outcome on it. Never throws: the submission is already safe in the database. */
@@ -175,4 +180,56 @@ export async function mailSubmission(ref: string): Promise<boolean> {
     await record(ref, "failed", error instanceof Error ? error.message : "unknown error").catch(() => {});
     return false;
   }
+}
+
+/** Emails the reply written on a submission to the person who sent it. */
+export async function mailReply(ref: string): Promise<{ sent: true; to: string } | { sent: false; error: string }> {
+  const fail = async (error: string) => {
+    await (await db()).execute({ sql: "UPDATE submissions SET reply_error = ? WHERE ref = ?", args: [error.slice(0, 300), ref] });
+    return { sent: false as const, error };
+  };
+  try {
+    const s = await getSubmission(ref);
+    if (!s) return { sent: false, error: "This submission no longer exists." };
+    if (!s.reply) return { sent: false, error: "Write the message first." };
+    const address = senderEmail(s.data);
+    if (!address) return fail("The sender gave no email address.");
+    const config = settings();
+    if (!config) return fail("Email is not set up on this server yet.");
+    const to = process.env.MAIL_TEST_TO || address;
+    await nodemailer.createTransport(config.transport).sendMail({
+      from: { name: "Pakistan Crop Protection Association", address: config.from },
+      to,
+      replyTo: config.from,
+      subject: `Your ${s.kind.toLowerCase()} ${s.ref}`,
+      text: [`Reference: ${s.ref}`, `Status: ${s.status}`, "", s.reply, "", "Pakistan Crop Protection Association"].join("\n"),
+    });
+    await (await db()).execute({ sql: "UPDATE submissions SET replied_at = ?, reply_error = '' WHERE ref = ?", args: [new Date().toISOString(), ref] });
+    return { sent: true, to };
+  } catch (error) {
+    console.error("reply not sent for", ref, error);
+    return fail(error instanceof Error ? error.message : "unknown error");
+  }
+}
+
+const MAX_ATTEMPTS = 5;
+const WAIT_MS = 15 * 60 * 1000;
+
+/**
+ * Sends again the emails that failed: at most 5 tries each, at least 15 minutes apart, 5 submissions per run.
+ * Runs when the admin dashboard or /api/health is opened, so an uptime monitor also keeps the queue moving.
+ * Submissions received before email was set up ("off") are left for the "Send waiting emails" button.
+ */
+export async function retryDueEmails(): Promise<number> {
+  if (!settings()) return 0;
+  const client = await db();
+  const due = new Date(Date.now() - WAIT_MS).toISOString();
+  const rows = (await client.execute({ sql: "SELECT ref FROM submissions WHERE mail_status = 'failed' AND mail_attempts < ? AND mail_tried_at < ? ORDER BY id LIMIT 5", args: [MAX_ATTEMPTS, due] })).rows;
+  let sent = 0;
+  for (const r of rows) {
+    // claim it first, so two requests arriving together do not both send
+    const claimed = await client.execute({ sql: "UPDATE submissions SET mail_tried_at = ? WHERE ref = ? AND mail_tried_at < ?", args: [new Date().toISOString(), String(r.ref), due] });
+    if (claimed.rowsAffected && (await mailSubmission(String(r.ref)))) sent++;
+  }
+  return sent;
 }

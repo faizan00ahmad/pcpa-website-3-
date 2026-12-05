@@ -20,7 +20,7 @@ function Field({ name, label, value, type = "text", max = 200 }: { name: string;
 }
 
 export default async function SettingsAdmin() {
-  await requireAdmin();
+  await requireAdmin("owner");
   const s = await getSettings();
   const versions = await blockVersions(SETTINGS_KEY);
   const mailRows = s.mailboxes.length + 2;

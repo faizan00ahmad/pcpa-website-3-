@@ -11,7 +11,7 @@ import { restoreExecutive, saveExecutive } from "./actions";
 export const metadata: Metadata = { title: "Executive Committee" };
 
 export default async function ExecutiveAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const d = await getExecutive();
   return (
     <AdminShell current="/admin/executive-committee">

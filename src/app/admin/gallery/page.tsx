@@ -10,7 +10,7 @@ import { restoreGallery, saveGallery } from "./actions";
 export const metadata: Metadata = { title: "Gallery" };
 
 export default async function GalleryAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const { albums, photos } = await getGallery();
   const versions = await blockVersions(GALLERY_KEY);
   const rows = albums.length + 1;
@@ -48,6 +48,8 @@ export default async function GalleryAdmin() {
                   <input type="hidden" name={`p_w_${i}_${j}`} value={p.w} />
                   <input type="hidden" name={`p_h_${i}_${j}`} value={p.h} />
                   <img className="adm-preview" src={p.src} alt={p.alt} />
+                  <label htmlFor={`p_ord_${i}_${j}`}>Position in the album (1 is first)</label>
+                  <input id={`p_ord_${i}_${j}`} name={`p_ord_${i}_${j}`} type="number" min={1} max={999} defaultValue={j + 1} />
                   <label htmlFor={`p_cap_${i}_${j}`}>Caption</label>
                   <input id={`p_cap_${i}_${j}`} name={`p_cap_${i}_${j}`} defaultValue={p.caption} maxLength={200} />
                   <label htmlFor={`p_alt_${i}_${j}`}>Description for screen readers</label>

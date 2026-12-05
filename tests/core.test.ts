@@ -1,9 +1,20 @@
 import assert from "node:assert/strict";
+import { mkdtemp, open, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
 import { attachmentError, attachmentsOf, maxFiles, maxTotal } from "../src/features/attachments";
+import { senderEmail } from "../src/lib/contact";
 import { contactMatches } from "../src/lib/contact";
-import { parseCsv } from "../src/lib/server/csv";
 import { detect } from "../src/lib/filetype";
+import { memberFrom } from "../src/lib/memberfrom";
+import { dateOk, feeYearOk } from "../src/lib/members";
+import { byOrder } from "../src/lib/order";
+import { hashPassword, passwordMatches, passwordProblem, temporaryPassword } from "../src/lib/password";
+import { can } from "../src/lib/roles";
+import { parseCsv } from "../src/lib/server/csv";
+import { unzip } from "../src/lib/unzip";
+import { zip } from "../src/lib/zip";
 
 test("contactMatches: email, 0300 and +92 forms of the same mobile", () => {
   const data = { email: "Ali@Example.com", mobile: "0300-1234567" };
@@ -92,6 +103,12 @@ test("committee and executive lines: format and parse give the same list back", 
   assert.equal(c.checkCommittees(c.defaultCommittees), null);
   assert.equal(c.checkExecutive(c.defaultExecutive), null);
   for (const com of c.defaultCommittees.committees) assert.deepEqual(c.parsePeople(c.formatPeople(com.members)), JSON.parse(JSON.stringify(com.members)));
+  // a Regional Coordinator's mobile number survives the editor, with or without a city, and may be left out
+  const regional = [{ name: "A", company: "B", mobile: "0300-0000000" }, { name: "C", company: "D", area: "Multan" }];
+  assert.deepEqual(c.parsePeople(c.formatPeople(regional)), regional);
+  // a coordinator may have a region and a title but no company
+  assert.deepEqual(c.parsePeople(c.formatPeople(c.defaultCommittees.regional)).map((m) => ({ ...m })), c.defaultCommittees.regional.map((m) => ({ ...m })));
+  assert.match(c.checkCommittees({ ...c.defaultCommittees, regional: [{ name: "Only a name", company: "" }] }) ?? "", /company or a region/);
   assert.deepEqual(c.parseExecutive(c.formatExecutive(c.defaultExecutive.corporate), "Corporate"), c.defaultExecutive.corporate);
   assert.match(c.checkExecutive({ ...c.defaultExecutive, corporate: c.parseExecutive("778 | Only a name", "Corporate") }) ?? "", /membership number/);
 });
@@ -120,4 +137,65 @@ test("zip: standard checksum and end record", async () => {
   assert.equal(all.readUInt32LE(0), 0x04034b50);
   assert.equal(all.readUInt32LE(all.length - 22), 0x06054b50);
   assert.equal(all.readUInt32LE(all.readUInt32LE(all.length - 6)), 0x02014b50);
+});
+
+test("roles open only their own part of the panel", () => {
+  assert.ok(can("owner", "owner") && can("owner", "content") && can("owner", "office"));
+  assert.ok(can("editor", "content") && !can("editor", "office") && !can("editor", "owner"));
+  assert.ok(can("office", "office") && !can("office", "content") && !can("office", "owner"));
+});
+
+test("passwords are stored as hashes and weak ones refused", () => {
+  const hash = hashPassword("a long enough one");
+  assert.ok(!hash.includes("long"));
+  assert.ok(passwordMatches("a long enough one", hash));
+  assert.ok(!passwordMatches("another one here", hash));
+  assert.ok(passwordProblem("short") && passwordProblem("aaaaaaaaaaaa") && passwordProblem("me@example.com", "me@example.com"));
+  assert.equal(passwordProblem(temporaryPassword()), null);
+});
+
+test("an application fills in the member form, new details first", () => {
+  assert.deepEqual(memberFrom({ membership_class: "Associate", company: "Old Co", email: "a@old.pk", new_company: "New Co", membership: "pcpa-a-7" }), { no: "PCPA-A-7", cls: "Associate", company: "New Co", email: "a@old.pk" });
+});
+
+test("only one safe address is taken for a reply", () => {
+  assert.equal(senderEmail({ email: "a@b.pk" }), "a@b.pk");
+  assert.equal(senderEmail({ contact: "0300-1234567 / c@d.com" }), "c@d.com");
+  assert.equal(senderEmail({ email: "a@b.pk,x@y.pk" }), "");
+  assert.equal(senderEmail({ email: "none" }), "");
+});
+
+test("a changed position moves a photo", () => {
+  const list = (orders: number[]) => byOrder(orders.map((order, at) => ({ item: "abc"[at], order, at }))).join("");
+  assert.equal(list([1, 2, 3]), "abc");
+  assert.equal(list([1, 2, 1]), "cab");
+  assert.equal(list([3, 2, 3]), "bca");
+});
+
+test("member dates and fee years are checked", () => {
+  assert.ok(dateOk("") && dateOk("2026-02-28") && !dateOk("2026-02-30") && !dateOk("28/02/2026"));
+  assert.ok(feeYearOk("2026") && feeYearOk("2026-27") && !feeYearOk("26"));
+});
+
+test("a backup can be read back, and a damaged one is refused", async () => {
+  const dir = await mkdtemp(path.join(tmpdir(), "pcpa-test-"));
+  const file = path.join(dir, "a.zip");
+  const parts: Uint8Array[] = [];
+  for await (const p of zip([{ name: "pcpa.db", read: async () => Buffer.from("database") }, { name: "uploads/docs/x.pdf", read: async () => Buffer.from("file") }])) parts.push(p);
+  const whole = Buffer.concat(parts);
+  const read = async (bytes: Buffer) => {
+    await writeFile(file, bytes);
+    const handle = await open(file, "r");
+    try {
+      return await Promise.all((await unzip(handle)).map(async (e) => [e.name, String(await e.read())]));
+    } finally {
+      await handle.close();
+    }
+  };
+  assert.deepEqual(await read(whole), [["pcpa.db", "database"], ["uploads/docs/x.pdf", "file"]]);
+  const damaged = Buffer.from(whole);
+  damaged[damaged.indexOf("database")] = 0x44;
+  await assert.rejects(read(damaged));
+  await assert.rejects(read(whole.subarray(0, whole.length - 5)));
+  await rm(dir, { recursive: true, force: true });
 });

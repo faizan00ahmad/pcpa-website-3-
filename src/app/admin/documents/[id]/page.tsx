@@ -13,7 +13,7 @@ import { deleteDocument, saveDocument } from "../actions";
 export const metadata: Metadata = { title: "Edit document" };
 
 export default async function EditDocument({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  await requireAdmin("content");
   const { id } = await params;
   const doc = (await getDocuments()).find((d) => d.id === id);
   if (!doc && id !== "new") notFound();

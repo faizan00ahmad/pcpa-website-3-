@@ -19,7 +19,7 @@ async function photo(form: FormData, field: string, keep: string): Promise<strin
 }
 
 export async function saveLeadership(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("content");
   try {
     const cabinet: Person[] = [];
     for (let i = 0; i < Math.min(Number(form.get("cab_n")) || 0, 40); i++) {
@@ -54,7 +54,7 @@ export async function saveLeadership(form: FormData): Promise<ActionResult> {
 }
 
 export async function restoreLeadership(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await restoreBlock(LEADERSHIP_KEY, Number(form.get("id")));
   revalidatePath("/admin/leadership");
 }

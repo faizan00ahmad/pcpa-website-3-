@@ -35,14 +35,14 @@ Requires Node 20.9 or newer. Fonts are bundled, so no network access is needed t
 * Documents can be attached to membership applications, complaints, suggestions and career applications; only the signed-in administrator can download them.
 * Every submission is emailed to HR with a copy to the Secretary General once SMTP is set up. Unsent emails can be sent again from Admin > System.
 * Track works from any device for complaints and suggestions: reference number plus the email or mobile given on the form.
-* Member Portal is a clearly labelled preview: it asks for no password and shows no real member data.
+* Member Portal (`/portal`): the office gives a member access on the member's admin screen; the member signs in with the membership number and sees the record, fee status and own requests.
 
 ## Admin panel
 
-* Address: `/admin`. One administrator; set the login with `npm run set-admin` (stored as a hash in `.env.local`, never in Git). Use a long password on the live website.
-* Screens: Dashboard, Submissions, News, Documents, Members, Leadership, Executive Committee, Committees, Meetings & Elections, Gallery, Page text, Settings, Activity, System.
+* Address: `/admin`. The owner login is set with `npm run set-admin` (stored as a hash in `.env.local`, never in Git). The owner adds editor and office accounts under Accounts; everyone changes their own password under My account.
+* Screens: Dashboard, Submissions, News, Documents, Members, Leadership, Executive Committee, Committees, Meetings & Elections, Gallery, Page text, Deleted items, Settings, Accounts, Activity, System, My account.
 * Database: SQLite (`pcpa.db`) in `data/` or in `DATA_DIR`. Page editors use the files in `src/content` until their first save; after that the database wins.
-* Backup: Admin > System > Download backup. Health check for monitors: `/api/health`.
+* Backup and restore: Admin > System. Health check for monitors: `/api/health`.
 * Hosting: see [docs/DEPLOY-CPANEL.md](docs/DEPLOY-CPANEL.md). On Vercel the local database is temporary, for demonstration only.
 
 ## Structure

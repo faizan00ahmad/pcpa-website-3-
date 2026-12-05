@@ -4,7 +4,7 @@ import { backupStream } from "@/lib/server/backup";
 
 /** Download of the database and all uploaded files. Administrator only. */
 export async function GET() {
-  if (!(await isAdmin())) return new Response("Not signed in", { status: 401 });
+  if (!(await isAdmin("owner"))) return new Response("Not signed in", { status: 401 });
   try {
     const body = await backupStream();
     await logAudit("Downloaded backup");

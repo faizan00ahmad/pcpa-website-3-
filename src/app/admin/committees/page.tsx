@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Committees" };
 const icons = ["users", "rs", "scale", "stack", "shield", "building"];
 
 export default async function CommitteesAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const d = await getCommittees();
   const rows = d.committees.length + 1;
   const portraitRows = d.portraits.length + 3;
@@ -70,7 +70,7 @@ export default async function CommitteesAdmin() {
           <input id="chief" name="chief" defaultValue={formatPeople([d.chief.person])} maxLength={400} />
           <label htmlFor="chief_text">What the Chief Coordinator does</label>
           <textarea id="chief_text" name="chief_text" rows={2} defaultValue={d.chief.text} maxLength={600} />
-          <label htmlFor="regional">Regional Coordinators</label>
+          <label htmlFor="regional">Regional Coordinators, one per line: Name | Company | City or region | Mobile | Title on the card | Designation</label>
           <textarea id="regional" name="regional" rows={6} defaultValue={formatPeople(d.regional)} />
           <label htmlFor="notice">Notice under the committee list</label>
           <textarea id="notice" name="notice" rows={2} defaultValue={d.notice} maxLength={600} />

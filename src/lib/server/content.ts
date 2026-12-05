@@ -46,5 +46,26 @@ export function toMember(r: Record<string, unknown>): MemberRow {
   };
 }
 
-/** Corporate members first, each class in the order added. */
-export const getMembers = cache(cached("members", tags.members, async () => (await (await db()).execute("SELECT * FROM members ORDER BY cls DESC, id")).rows.map(toMember)));
+/** The public directory: active members, Corporate first, each class in the order added. */
+export const getMembers = cache(cached("members", tags.members, async () => (await (await db()).execute("SELECT * FROM members WHERE status = 'Active' ORDER BY cls DESC, id")).rows.map(toMember)));
+
+/* Everything the office keeps about a member: for the admin panel and the member's own portal, never for public pages. */
+export type MemberRecord = MemberRow & { status: string; joined: string; feeYear: string; paidOn: string; portal: boolean };
+
+const toRecord = (r: Record<string, unknown>): MemberRecord => ({
+  ...toMember(r),
+  status: String(r.status ?? "Active"),
+  joined: String(r.joined ?? ""),
+  feeYear: String(r.fee_year ?? ""),
+  paidOn: String(r.paid_on ?? ""),
+  portal: Boolean(r.portal_hash),
+});
+
+export async function getAllMembers(): Promise<MemberRecord[]> {
+  return (await (await db()).execute("SELECT * FROM members ORDER BY cls DESC, id")).rows.map(toRecord);
+}
+
+export async function getMemberRecord(id: number): Promise<MemberRecord | null> {
+  const r = (await (await db()).execute({ sql: "SELECT * FROM members WHERE id = ?", args: [id] })).rows[0];
+  return r ? toRecord(r) : null;
+}

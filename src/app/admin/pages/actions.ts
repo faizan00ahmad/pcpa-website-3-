@@ -8,7 +8,7 @@ import { getPages, PAGES_KEY } from "@/lib/server/pages";
 import type { ActionResult } from "../ActionForm";
 
 export async function savePages(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("content");
   const current = await getPages();
   const data = Object.fromEntries(fields.map((f) => [f.key, parse(f.kind, String(form.get(f.key) ?? "").slice(0, 20000), current[f.key])])) as PageContent;
   try {
@@ -22,7 +22,7 @@ export async function savePages(form: FormData): Promise<ActionResult> {
 }
 
 export async function restorePages(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await restoreBlock(PAGES_KEY, Number(form.get("id")));
   revalidatePath("/admin/pages");
 }

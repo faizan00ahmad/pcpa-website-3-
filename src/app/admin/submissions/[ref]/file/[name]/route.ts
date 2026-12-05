@@ -5,7 +5,7 @@ import { getSubmission } from "@/lib/server/submissions";
 
 /** A document attached to one submission. Administrator only; always downloaded, never shown inside the site. */
 export async function GET(_: Request, { params }: { params: Promise<{ ref: string; name: string }> }) {
-  await requireAdmin();
+  await requireAdmin("office");
   const { ref, name } = await params;
   const found = await getSubmission(ref);
   const item = found && attachmentsOf(found.data).find((a) => a.file === name);

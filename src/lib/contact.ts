@@ -14,3 +14,12 @@ export function contactMatches(data: Record<string, string>, typed: string) {
   // At most two (an email and a mobile), so one request cannot try a whole list of guesses.
   return contactsIn(typed.slice(0, 200)).slice(0, 2).some((c) => given.has(c));
 }
+
+const oneAddress = /^[^\s@<>()?&,;:"/|]+@[^\s@<>()?&,;:"/|]+\.[a-z]{2,}$/i;
+
+/** The single email address a visitor gave, or "" when there is none that is safe to write to. */
+export function senderEmail(data: Record<string, string>): string {
+  const typed = (data.email ?? "").trim();
+  if (oneAddress.test(typed)) return typed;
+  return (data.contact ?? "").split(/[\s,;/|]+/).find((w) => oneAddress.test(w)) ?? "";
+}

@@ -20,5 +20,6 @@ export async function dashboardStats() {
   ]);
   const members = classes.reduce((n, c) => n + c.count, 0);
   const kind = (label: string) => kinds.find((k) => k.label === label)?.count ?? 0;
-  return { members, classes, cities, complaintStatus, news, documents, mailProblems, kind };
+  const inactive = Number((await (await db()).execute("SELECT COUNT(*) AS n FROM members WHERE status != 'Active'")).rows[0].n);
+  return { inactive, members, classes, cities, complaintStatus, news, documents, mailProblems, kind };
 }

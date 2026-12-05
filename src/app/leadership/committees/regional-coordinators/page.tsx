@@ -15,7 +15,14 @@ export const metadata: Metadata = { title: "Regional Coordinators" };
 export default async function RegionalCoordinatorsPage() {
   const [{ chief, regional, portraits }, { term }] = await Promise.all([getCommittees(), getLeadership()]);
   const { person, text } = chief;
-  const profile = (m: CommitteeMember, role?: string) => ({ name: m.name, role, lines: [m.company, m.area ?? ""].filter(Boolean), photo: portraitOf(portraits, m.name, m.company) });
+  const profile = (m: CommitteeMember, role = m.title) => ({
+    name: m.name,
+    role,
+    // a title such as "Coordinator from Balochistan" already says the region, so the city line is left out
+    lines: [[m.post, m.company].filter(Boolean).join(", "), m.title ? "" : (m.area ?? "")].filter(Boolean),
+    photo: m.photo ?? portraitOf(portraits, m.name, m.company),
+    mobile: m.mobile,
+  });
   return (
     <PageFrame title="Regional Coordinators" subtitle={`Term ${termLabel(term)}`} section="leadership" current="/leadership/committees">
       <p>
@@ -27,7 +34,7 @@ export default async function RegionalCoordinatorsPage() {
       <h2 className="pc-h2">Chief Coordinator</h2>
       <ProfileCards large label="Chief Coordinator" items={[profile(person, "Chief Coordinator")]} />
       <h2 className="pc-h2">Regional Coordinators</h2>
-      {regional.length ? <ProfileCards label="Regional Coordinators" items={regional.map((m) => profile(m))} /> : <Notice>The names of the Regional Coordinators will be published here.</Notice>}
+      {regional.length ? <ProfileCards label="Regional Coordinators" showMobile items={regional.map((m) => profile(m))} /> : <Notice>The names of the Regional Coordinators will be published here.</Notice>}
     </PageFrame>
   );
 }

@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/server/auth";
 import { getAllNews } from "@/lib/server/content";
 import { db } from "@/lib/server/db";
 import { chosen, removeUpload, saveUpload, UploadError } from "@/lib/server/files";
+import { bin, binnedRefs } from "@/lib/server/trash";
 
 const DEFAULT_IMAGE = "/images/farm/farmers-inspecting-crops.jpg";
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
@@ -15,7 +16,7 @@ const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
 const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 70) || "news";
 
 export async function saveNews(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const current = (await getAllNews()).find((n) => n.slug === text(form, "slug"));
   const title = text(form, "title");
   const date = text(form, "date", 10);
@@ -39,7 +40,7 @@ export async function saveNews(form: FormData) {
   const client = await db();
   let slug = current?.slug;
   if (!slug) {
-    const taken = new Set((await getAllNews()).map((n) => n.slug));
+    const taken = new Set([...(await getAllNews()).map((n) => n.slug), ...(await binnedRefs("news"))]);
     const base = slugify(title);
     slug = base;
     for (let i = 2; taken.has(slug); i++) slug = `${base}-${i}`;
@@ -73,11 +74,10 @@ export async function saveNews(form: FormData) {
 }
 
 export async function deleteNews(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const post = (await getAllNews()).find((n) => n.slug === String(form.get("id")));
   if (post) {
-    await (await db()).execute({ sql: "DELETE FROM news WHERE slug = ?", args: [post.slug] });
-    await removeUpload(post.image);
+    await bin("news", post.slug, post.title);
     await logAudit("Deleted news", post.slug, post.title);
   }
   invalidate(tags.news);

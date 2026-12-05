@@ -10,7 +10,21 @@ export type Profile = {
   /** Portrait. Without one, the card shows initials (or `icon`) until a photo is supplied. */
   photo?: string;
   icon?: IconName;
+  /** Mobile number, shown when the list is rendered with `showMobile` */
+  mobile?: string | null;
 };
+
+/** A number needs at least 7 digits; anything else (empty, "-", "N/A") counts as missing. */
+function Mobile({ number, name }: { number?: string | null; name: string }) {
+  const shown = (number ?? "").trim();
+  const dial = shown.replace(/[^\d+]/g, "");
+  if (dial.replace(/\D/g, "").length < 7) return <p className="pc-prof-line pc-prof-nomobile">Mobile number missing</p>;
+  return (
+    <a className="pc-prof-mobile" href={`tel:${dial}`} aria-label={`Call ${name} on ${shown}`}>
+      <Icon name="phone" size={14} /> {shown}
+    </a>
+  );
+}
 
 export const initialsOf = (name: string) =>
   name
@@ -38,7 +52,7 @@ export function Avatar({ name, photo, icon, size = 96 }: { name: string; photo?:
 }
 
 /** Horizontal catalogue of profile cards: photo on the left, name and details on the right. One layout for every leadership page. */
-export function ProfileCards({ items, large = false, label }: { items: Profile[]; large?: boolean; label?: string }) {
+export function ProfileCards({ items, large = false, label, showMobile = false }: { items: Profile[]; large?: boolean; label?: string; showMobile?: boolean }) {
   return (
     <ul className={`pc-profs${large ? " pc-profs-lg" : ""}`} aria-label={label}>
       {items.map((p) => (
@@ -52,6 +66,7 @@ export function ProfileCards({ items, large = false, label }: { items: Profile[]
                 {l}
               </p>
             ))}
+            {showMobile && <Mobile number={p.mobile} name={p.name} />}
           </div>
         </li>
       ))}

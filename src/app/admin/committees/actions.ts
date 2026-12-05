@@ -14,7 +14,7 @@ const count = (form: FormData, name: string, max: number) => Math.min(Number(for
 const slugify = (s: string) => s.toLowerCase().replace(/\bcommittee\b/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "committee";
 
 export async function saveCommittees(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("content");
   try {
     const list: Committee[] = [];
     for (let i = 0; i < count(form, "c_n", 40); i++) {
@@ -66,7 +66,7 @@ export async function saveCommittees(form: FormData): Promise<ActionResult> {
 }
 
 export async function restoreCommittees(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await restoreBlock(COMMITTEES_KEY, Number(form.get("id")));
   revalidatePath("/admin/committees");
 }

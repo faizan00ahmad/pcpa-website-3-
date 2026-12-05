@@ -96,7 +96,7 @@ export async function Footer() {
                   <Link href="/complaints">Complaints &amp; Suggestions</Link>
                 </li>
                 <li>
-                  <Link href="/portal">Member Portal (preview)</Link>
+                  <Link href="/portal">Member Portal</Link>
                 </li>
               </ul>
             </div>

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { attachmentsOf } from "@/features/attachments";
 import { statusesFor } from "@/features/statuses";
+import { senderEmail } from "@/lib/contact";
 import { extraDetails, matchedMember } from "@/lib/extras";
+import { getAllMembers } from "@/lib/server/content";
 import { requireAdmin } from "@/lib/server/auth";
 import { formFor, getSubmission } from "@/lib/server/submissions";
 import { AdminShell, when } from "../../AdminShell";
@@ -11,11 +13,15 @@ import { removeSubmission, resendEmail, saveSubmission } from "../actions";
 
 export const metadata: Metadata = { title: "Submission" };
 
-export default async function SubmissionPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ saved?: string }> }) {
-  await requireAdmin();
+export default async function SubmissionPage({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<{ saved?: string; mail?: string }> }) {
+  await requireAdmin("office");
   const s = await getSubmission((await params).ref);
   if (!s) notFound();
-  const { saved } = await searchParams;
+  const { saved, mail } = await searchParams;
+  const address = senderEmail(s.data);
+  const membership = s.kind === "Membership application" || s.kind === "Membership renewal";
+  const number = (s.data.membership ?? "").toUpperCase();
+  const member = membership && number ? (await getAllMembers()).find((m) => m.no.toUpperCase() === number) : undefined;
   const fields = formFor(s.ref.split("-")[1])?.fields ?? [];
 
   return (
@@ -43,6 +49,16 @@ export default async function SubmissionPage({ params, searchParams }: { params:
           {s.mailStatus === "sent" ? "Send again" : "Send now"}
         </button>
       </form>
+
+      {membership && s.status === "Approved" && (
+        <p className="adm-card">
+          <strong>Approved. </strong>
+          <Link className="adm-link" href={`/admin/members/${member?.id ?? "new"}?from=${s.ref}`}>
+            {member ? `Update ${member.company} in the member list` : "Add to the member list"}
+          </Link>{" "}
+          <span className="adm-muted">The member form opens filled in from this request.</span>
+        </p>
+      )}
 
       <div className="adm-two">
         <section className="adm-card">
@@ -102,8 +118,21 @@ export default async function SubmissionPage({ params, searchParams }: { params:
                 <option key={x}>{x}</option>
               ))}
             </select>
-            <label htmlFor="reply">Message to the sender (complaints: shown on Track Complaint)</label>
+            <label htmlFor="reply">Message to the sender (also shown on Track Complaint and in the Member Portal)</label>
             <textarea id="reply" name="reply" rows={3} maxLength={1000} defaultValue={s.reply} />
+            {address ? (
+              <label className="adm-check">
+                <input type="checkbox" name="send" /> Also email this message to {address}
+              </label>
+            ) : (
+              <p className="adm-muted">The sender gave no email address, so the message cannot be emailed.</p>
+            )}
+            {s.repliedAt && <p className="adm-muted">Last emailed {when(s.repliedAt)}.</p>}
+            {s.replyError && (
+              <p className="adm-error" role="alert">
+                The message was not emailed: {s.replyError}
+              </p>
+            )}
             <label htmlFor="notes">Private notes (only visible here)</label>
             <textarea id="notes" name="notes" rows={3} maxLength={3000} defaultValue={s.notes} />
             <button type="submit" className="adm-btn">
@@ -111,7 +140,7 @@ export default async function SubmissionPage({ params, searchParams }: { params:
             </button>
             {saved && (
               <p className="adm-muted" role="status">
-                Saved.
+                Saved.{mail === "sent" && " The message was emailed."}
               </p>
             )}
           </form>

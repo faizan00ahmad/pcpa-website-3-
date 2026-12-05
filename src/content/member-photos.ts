@@ -53,6 +53,13 @@ const rows: [string, string, string][] = [
   ["saadakbarkhan", "aliakbar", "/images/members/saad-akbar.jpg"],
   ["raufakif abdulraufakif", "eon", "/images/members/rauf-akif.jpg"],
   ["wajidalikhan wajidkhan", "agrigate", "/images/members/wajid-ali-khan.jpg"],
+  ["muhammadshafiqsahir shafiqsahir", "gulfagro", "/images/members/muhammad-shafiq-sahir.jpg"],
+  ["drahmadyar ahmadyar", "solex", "/images/members/dr-ahmad-yar.jpg"],
+  ["naikmuhammadtabassum naikmuhammadtabassam", "agrowell", "/images/members/naik-muhammad-tabassum.jpg"],
+  // no company is on record for this coordinator, so the name alone decides
+  ["hajinajeebullah", "", "/images/members/haji-najeebullah.jpg"],
+  ["muhammadmushtaqarshad muhammadmushtaqarshadghumman", "supergroup", "/images/members/mushtaq-arshad-supergroup.jpg"],
+  ["qaiserhassan", "arabfertilizer", "/images/members/qaiser-hassan.jpg"],
   ["malikimran", "talentagro", "/images/members/malik-imran.jpg"],
   ["farrukshahzadahmad farrukhshehzadahmed", "perfectcrop", "/images/members/farrukh-shahzad-ahmad.jpg"],
   ["drmuhammadbilal muhammadbilal drbilalahmad", "paragon", "/images/members/dr-muhammad-bilal.jpg"],

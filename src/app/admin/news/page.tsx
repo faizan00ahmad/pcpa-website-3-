@@ -8,7 +8,7 @@ import { AdminShell } from "../AdminShell";
 export const metadata: Metadata = { title: "News admin" };
 
 export default async function NewsAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const news = await getAllNews();
   return (
     <AdminShell current="/admin/news">

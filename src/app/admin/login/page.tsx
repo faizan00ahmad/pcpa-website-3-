@@ -6,7 +6,7 @@ import { LoginForm } from "./LoginForm";
 export const metadata: Metadata = { title: "Admin sign in" };
 
 export default async function AdminLoginPage() {
-  if (await isAdmin()) redirect("/admin");
+  if (await isAdmin("any")) redirect("/admin");
   return (
     <div className="adm adm-center">
       {adminConfigured() ? (

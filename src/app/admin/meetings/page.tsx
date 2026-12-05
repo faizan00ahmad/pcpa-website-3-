@@ -13,7 +13,7 @@ const groups = ["Executive Committee", "Cabinet Meetings", "HR & IT Committee", 
 const docAccept = "application/pdf,.docx";
 
 export default async function MeetingsAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const e = await getEvents();
   const versions = await blockVersions(EVENTS_KEY);
   const rows = (n: number, extra: number) => Array.from({ length: n + extra }, (_, i) => i);

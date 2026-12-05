@@ -1,31 +1,37 @@
 import Link from "next/link";
+import { can, type Area } from "@/lib/roles";
+import { currentUser } from "@/lib/server/auth";
 import { logoutAction } from "./actions";
 
-const links = [
-  { href: "/admin", label: "Dashboard" },
-  { href: "/admin/submissions", label: "Submissions" },
-  { href: "/admin/news", label: "News" },
-  { href: "/admin/documents", label: "Documents" },
-  { href: "/admin/members", label: "Members" },
-  { href: "/admin/leadership", label: "Leadership" },
-  { href: "/admin/executive-committee", label: "Executive Committee" },
-  { href: "/admin/committees", label: "Committees" },
-  { href: "/admin/meetings", label: "Meetings & Elections" },
-  { href: "/admin/gallery", label: "Gallery" },
-  { href: "/admin/pages", label: "Page text" },
-  { href: "/admin/settings", label: "Settings" },
-  { href: "/admin/activity", label: "Activity" },
-  { href: "/admin/system", label: "System" },
+const links: { href: string; label: string; area: Area }[] = [
+  { href: "/admin", label: "Dashboard", area: "any" },
+  { href: "/admin/submissions", label: "Submissions", area: "office" },
+  { href: "/admin/members", label: "Members", area: "office" },
+  { href: "/admin/news", label: "News", area: "content" },
+  { href: "/admin/documents", label: "Documents", area: "content" },
+  { href: "/admin/leadership", label: "Leadership", area: "content" },
+  { href: "/admin/executive-committee", label: "Executive Committee", area: "content" },
+  { href: "/admin/committees", label: "Committees", area: "content" },
+  { href: "/admin/meetings", label: "Meetings & Elections", area: "content" },
+  { href: "/admin/gallery", label: "Gallery", area: "content" },
+  { href: "/admin/pages", label: "Page text", area: "content" },
+  { href: "/admin/trash", label: "Deleted items", area: "any" },
+  { href: "/admin/settings", label: "Settings", area: "owner" },
+  { href: "/admin/users", label: "Accounts", area: "owner" },
+  { href: "/admin/activity", label: "Activity", area: "owner" },
+  { href: "/admin/system", label: "System", area: "owner" },
+  { href: "/admin/account", label: "My account", area: "any" },
 ];
 
 /** Sidebar and page area shared by the signed-in admin screens. */
-export function AdminShell({ current, children }: { current: string; children: React.ReactNode }) {
+export async function AdminShell({ current, children }: { current: string; children: React.ReactNode }) {
+  const role = (await currentUser())?.role;
   return (
     <div className="adm adm-shell">
       <aside className="adm-side">
         <strong className="adm-brand">PCPA Admin</strong>
         <nav aria-label="Admin">
-          {links.map((l) => (
+          {links.filter((l) => role && can(role, l.area)).map((l) => (
             <Link key={l.href} href={l.href} className={current === l.href ? "active" : ""} aria-current={current === l.href ? "page" : undefined}>
               {l.label}
             </Link>

@@ -17,6 +17,9 @@ export type Submission = {
   /** "sent", "failed", "off" (email not set up) or "" */
   mailStatus: string;
   mailError: string;
+  /** when the reply was last emailed to the sender, and why the last try failed */
+  repliedAt: string;
+  replyError: string;
 };
 
 export const kinds = ["Membership application", "Membership renewal", "Complaint", "Suggestion", "Secretariat request", "Message", "Career application"];
@@ -53,6 +56,8 @@ function read(r: Record<string, unknown>): Submission {
     notes: String(r.notes ?? ""),
     mailStatus: String(r.mail_status ?? ""),
     mailError: String(r.mail_error ?? ""),
+    repliedAt: String(r.replied_at ?? ""),
+    replyError: String(r.reply_error ?? ""),
     data: JSON.parse(String(r.data)) as Record<string, string>,
   };
 }

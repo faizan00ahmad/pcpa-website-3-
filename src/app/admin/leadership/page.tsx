@@ -13,7 +13,7 @@ const EXTRA_ROWS = 2;
 const accept = "image/jpeg,image/png,image/webp";
 
 export default async function LeadershipAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const { cabinet, formerChairmen, term } = await getLeadership();
   const versions = await blockVersions(LEADERSHIP_KEY);
   const cabRows = cabinet.length + EXTRA_ROWS;

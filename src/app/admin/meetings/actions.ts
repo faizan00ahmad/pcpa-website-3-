@@ -20,7 +20,7 @@ async function linkOrUpload(form: FormData, field: string): Promise<string> {
 }
 
 export async function saveEvents(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("content");
   try {
     const meetings: MeetingRow[] = [];
     for (let i = 0; i < count(form, "m_n", 200); i++) {
@@ -92,7 +92,7 @@ export async function saveEvents(form: FormData): Promise<ActionResult> {
 }
 
 export async function restoreEvents(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await restoreBlock(EVENTS_KEY, Number(form.get("id")));
   revalidatePath("/admin/meetings");
 }

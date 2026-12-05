@@ -10,7 +10,7 @@ import type { ActionResult } from "../ActionForm";
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
 
 export async function saveExecutive(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("content");
   const data: ExecutiveData = {
     title: text(form, "title"),
     declared: text(form, "declared", 40),
@@ -28,7 +28,7 @@ export async function saveExecutive(form: FormData): Promise<ActionResult> {
 }
 
 export async function restoreExecutive(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await restoreBlock(EXECUTIVE_KEY, Number(form.get("id")));
   revalidatePath("/admin/executive-committee");
 }

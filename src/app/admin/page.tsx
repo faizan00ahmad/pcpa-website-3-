@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { can } from "@/lib/roles";
 import { requireAdmin } from "@/lib/server/auth";
+import { retryDueEmails } from "@/lib/server/mail";
 import { cleanOrphans } from "@/lib/server/maintenance";
 import { dashboardStats, type Count } from "@/lib/server/stats";
 import { listSubmissions, summaryOf } from "@/lib/server/submissions";
@@ -40,9 +42,12 @@ function Bars({ rows, empty }: { rows: Count[]; empty: string }) {
   );
 }
 
-export default async function AdminDashboard() {
-  await requireAdmin();
+export default async function AdminDashboard({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
+  const me = await requireAdmin("any");
+  const office = can(me.role, "office");
+  const { denied } = await searchParams;
   void cleanOrphans().catch(() => {});
+  void retryDueEmails().catch(() => {});
   const [s, latest, fresh] = await Promise.all([dashboardStats(), listSubmissions({}, 5), listSubmissions({ status: "Received" }, 0)]);
   const top = s.cities.slice(0, 10);
   const rest = s.cities.slice(10).reduce((n, c) => n + c.count, 0);
@@ -50,10 +55,18 @@ export default async function AdminDashboard() {
   return (
     <AdminShell current="/admin">
         <h1>Dashboard</h1>
+        {denied && (
+          <p className="adm-error" role="alert">
+            Your account does not have access to that screen.
+          </p>
+        )}
 
+        {office && (
+        <>
         <h2>Members</h2>
         <div className="adm-stats">
           <Stat label="All members" value={s.members} />
+          <Stat label="Not active" value={s.inactive} href="/admin/members?status=inactive" />
           {s.classes.map((c) => (
             <Stat key={c.label} label={`${c.label} class`} value={c.count} />
           ))}
@@ -90,6 +103,8 @@ export default async function AdminDashboard() {
             ))}
           </ul>
         </section>
+        </>
+        )}
 
         <h2>Content</h2>
         <div className="adm-stats">

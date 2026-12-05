@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/server/auth";
 import { BlockError, restoreBlock, saveBlock } from "@/lib/server/blocks";
 import { chosen, storeUpload, UploadError } from "@/lib/server/files";
 import { checkGallery, GALLERY_KEY, getGallery, type GalleryData } from "@/lib/server/gallery";
+import { byOrder } from "@/lib/order";
 import type { ActionResult } from "../ActionForm";
 
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
@@ -15,7 +16,7 @@ const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").repla
 const MAX_NEW = 20;
 
 export async function saveGallery(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("content");
   try {
     const albums: GalleryEvent[] = [];
     const photos: GalleryItem[] = [];
@@ -42,12 +43,15 @@ export async function saveGallery(form: FormData): Promise<ActionResult> {
       }
       albums.push(album);
 
+      const own: { item: GalleryItem; order: number; at: number }[] = [];
       for (let j = 0; j < count(form, `a_pn_${i}`, 300); j++) {
         if (form.get(`p_del_${i}_${j}`)) continue;
         const src = text(form, `p_src_${i}_${j}`, 300);
         if (!src) continue;
-        photos.push({ src, w: Number(form.get(`p_w_${i}_${j}`)) || 1600, h: Number(form.get(`p_h_${i}_${j}`)) || 1200, event: id, caption: text(form, `p_cap_${i}_${j}`), alt: text(form, `p_alt_${i}_${j}`, 300) });
+        const item: GalleryItem = { src, w: Number(form.get(`p_w_${i}_${j}`)) || 1600, h: Number(form.get(`p_h_${i}_${j}`)) || 1200, event: id, caption: text(form, `p_cap_${i}_${j}`), alt: text(form, `p_alt_${i}_${j}`, 300) };
+        own.push({ item, order: Number(text(form, `p_ord_${i}_${j}`, 6)) || j + 1, at: j });
       }
+      photos.push(...byOrder(own));
       for (const file of form.getAll(`a_files_${i}`)) {
         const f = chosen(file);
         if (!f) continue;
@@ -74,7 +78,7 @@ export async function saveGallery(form: FormData): Promise<ActionResult> {
 }
 
 export async function restoreGallery(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   await restoreBlock(GALLERY_KEY, Number(form.get("id")));
   revalidatePath("/admin/gallery");
 }

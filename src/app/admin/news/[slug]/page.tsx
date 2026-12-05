@@ -18,7 +18,7 @@ function isoDate(text: string) {
 }
 
 export default async function EditNews({ params }: { params: Promise<{ slug: string }> }) {
-  await requireAdmin();
+  await requireAdmin("content");
   const { slug } = await params;
   // "new" is the empty form
   const post = (await getAllNews()).find((n) => n.slug === slug);

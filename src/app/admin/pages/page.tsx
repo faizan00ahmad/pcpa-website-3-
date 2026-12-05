@@ -10,13 +10,13 @@ import { restorePages, savePages } from "./actions";
 export const metadata: Metadata = { title: "Page text" };
 
 export default async function PagesAdmin() {
-  await requireAdmin();
+  await requireAdmin("content");
   const content = await getPages();
   const groups = [...new Set(fields.map((f) => f.group))];
   return (
     <AdminShell current="/admin/pages">
       <h1>Page text</h1>
-      <p className="adm-muted">The wording of the About, Membership, Complaint guideline and Careers pages.</p>
+      <p className="adm-muted">The wording of the home page headings and service tiles, and of the About, Membership, Complaint guideline and Careers pages.</p>
       <ActionForm action={savePages} submit="Save page text">
         {groups.map((g) => (
           <fieldset key={g} className="adm-card">

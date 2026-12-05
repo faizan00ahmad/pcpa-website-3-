@@ -1,4 +1,4 @@
-import { chiefCoordinator, committees, publicVsConfidential, type Committee, type CommitteeMember } from "@/content/committees";
+import { chiefCoordinator, committees, publicVsConfidential, regionalCoordinators, type Committee, type CommitteeMember } from "@/content/committees";
 import { ecAssociate, ecCorporate, ecDeclared, ecTitle, type EcClass, type Member } from "@/content/ec-2026-28";
 import { photoOf } from "@/content/member-photos";
 import { join, rows } from "./lines";
@@ -15,7 +15,7 @@ export type CommitteesData = {
 
 export type ExecutiveData = { title: string; declared: string; corporate: Member[]; associate: Member[] };
 
-export const defaultCommittees: CommitteesData = { committees, chief: chiefCoordinator, regional: [], notice: publicVsConfidential, portraits: [] };
+export const defaultCommittees: CommitteesData = { committees, chief: chiefCoordinator, regional: regionalCoordinators, notice: publicVsConfidential, portraits: [] };
 export const defaultExecutive: ExecutiveData = { title: ecTitle, declared: ecDeclared, corporate: ecCorporate, associate: ecAssociate };
 
 const plain = (s: string) => s.toLowerCase().replace(/[^a-z]/g, "");
@@ -29,8 +29,15 @@ export function portraitOf(portraits: Portrait[], name: string, company: string)
 }
 
 export const parsePeople = (text: string): CommitteeMember[] =>
-  rows(text).map(([name, company = "", area = ""]) => ({ name, company, ...(area ? { area } : {}) }));
-export const formatPeople = (list: CommitteeMember[]) => list.map((m) => join([m.name, m.company, m.area])).join("\n");
+  rows(text).map(([name, company = "", area = "", mobile = "", title = "", post = ""]) => ({
+    name,
+    company,
+    ...(area ? { area } : {}),
+    ...(mobile ? { mobile } : {}),
+    ...(title ? { title } : {}),
+    ...(post ? { post } : {}),
+  }));
+export const formatPeople = (list: CommitteeMember[]) => list.map((m) => join([m.name, m.company, m.area, m.mobile, m.title, m.post])).join("\n");
 
 /** Lines of "membership no | name | company". */
 export const parseExecutive = (text: string, cls: EcClass): Member[] => rows(text).map(([ms, person = "", company = ""], i) => ({ sr: i + 1, ms, person, company, cls }));
@@ -46,7 +53,7 @@ export function checkCommittees(d: CommitteesData): string | null {
       if (!m.name || !m.company) return `${c.name}: every person needs a name and a company, written as Name | Company | City.`;
   }
   if (!d.chief.person.name || !d.chief.person.company) return "The Chief Coordinator needs a name and a company.";
-  if (d.regional.some((m) => !m.name || !m.company)) return "Every Regional Coordinator needs a name and a company.";
+  if (d.regional.some((m) => !m.name || !(m.company || m.area))) return "Every Regional Coordinator needs a name, and a company or a region.";
   if (d.portraits.some((p) => !p.name || !p.company || !p.photo)) return "Every portrait needs a name, a company and a picture.";
   return null;
 }

@@ -6,7 +6,7 @@ import { AdminShell, when } from "../AdminShell";
 export const metadata: Metadata = { title: "Activity" };
 
 export default async function ActivityPage() {
-  await requireAdmin();
+  await requireAdmin("owner");
   const lines = await recentAudit(200);
   return (
     <AdminShell current="/admin/activity">
@@ -17,6 +17,7 @@ export default async function ActivityPage() {
           <thead>
             <tr>
               <th>When</th>
+              <th>Who</th>
               <th>What</th>
               <th>Item</th>
               <th>Details</th>
@@ -26,6 +27,7 @@ export default async function ActivityPage() {
             {lines.map((l) => (
               <tr key={l.id}>
                 <td>{when(l.at)}</td>
+                <td>{l.who || "—"}</td>
                 <td>{l.action}</td>
                 <td>{l.target || "—"}</td>
                 <td>{l.summary || "—"}</td>
@@ -33,7 +35,7 @@ export default async function ActivityPage() {
             ))}
             {!lines.length && (
               <tr>
-                <td colSpan={4} className="adm-muted">
+                <td colSpan={5} className="adm-muted">
                   Nothing recorded yet.
                 </td>
               </tr>

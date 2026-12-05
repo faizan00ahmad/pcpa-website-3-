@@ -12,7 +12,7 @@ const BATCH = 20;
 
 /** Sends submissions whose email failed or was never sent, oldest of the batch first. */
 export async function retryEmails(): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("owner");
   if (!mailConfigured()) return { error: "Email is not set up on this server yet." };
   const { rows, total } = await listSubmissions({ mail: "problem" }, BATCH);
   let sent = 0;
@@ -24,7 +24,7 @@ export async function retryEmails(): Promise<ActionResult> {
 }
 
 export async function endAllSessions() {
-  await requireAdmin();
+  await requireAdmin("owner");
   await signOutEverywhere();
   await logAudit("Signed out everywhere");
   redirect("/admin/login");

@@ -6,22 +6,26 @@ import { PersonCard } from "@/components/blocks";
 import { NewsCard } from "@/components/NewsCard";
 import { PreviewButton } from "@/features/PreviewButton";
 import { HeroVideo } from "@/components/HeroVideo";
+import { heroVideo } from "@/content/hero-video";
 import { getDocuments, getNews } from "@/lib/server/content";
 import { getLeadership } from "@/lib/server/leadership";
+import { getPages } from "@/lib/server/pages";
 import { getSettings } from "@/lib/server/settings";
 import { officeKeys } from "@/lib/settings";
 
-const services: { title: string; text: string; href: string; cta: string; icon: IconName; tone?: "dark" | "accent"; wide?: boolean }[] = [
-  { title: "Become a member", text: "A clear procedure, a published fee schedule and a certificate on approval.", href: "/membership/apply", cta: "Apply now", icon: "form", tone: "dark", wide: true },
-  { title: "Download centre", text: "Search forms, lists, circulars and records.", href: "/downloads", cta: "Browse", icon: "download" },
-  { title: "Meetings & elections", text: "Key dates, meetings and voter lists.", href: "/meetings", cta: "View", icon: "calendar" },
-  { title: "Member directory", text: "Find Corporate and Associate members by name and city.", href: "/membership/directory", cta: "Search", icon: "users" },
-  { title: "Renew / update membership", text: "Update your records and renew for the year.", href: "/membership/renew", cta: "Renew", icon: "renew" },
-  { title: "Complaints & suggestions", text: "Every submission gets a reference number so you can follow its progress.", href: "/complaints", cta: "Submit", icon: "chat", tone: "accent", wide: true },
+/* The links and looks of the service tiles; their wording is edited under Page text. */
+const tiles: { href: string; icon: IconName; tone?: "dark" | "accent"; wide?: boolean }[] = [
+  { href: "/membership/apply", icon: "form", tone: "dark", wide: true },
+  { href: "/downloads", icon: "download" },
+  { href: "/meetings", icon: "calendar" },
+  { href: "/membership/directory", icon: "users" },
+  { href: "/membership/renew", icon: "renew" },
+  { href: "/complaints", icon: "chat", tone: "accent", wide: true },
 ];
 
 export default async function Home() {
-  const [documents, news, { cabinet }, settings] = await Promise.all([getDocuments(), getNews(), getLeadership(), getSettings()]);
+  const [documents, news, { cabinet }, settings, words] = await Promise.all([getDocuments(), getNews(), getLeadership(), getSettings(), getPages()]);
+  const services = tiles.map((t, i) => ({ ...t, ...words.homeTiles[i] }));
   // Office administration: the Secretariat contacts that have a photo. A plain placeholder stands in until a Legal Advisor is added in Settings.
   const officeAdmin: { title: string; name?: string; image?: string }[] = officeKeys.flatMap((k) => settings.offices[k].contacts.filter((c) => c.photo).map((c) => ({ title: c.role, name: c.name, image: c.photo })));
   if (!officeAdmin.some((p) => p.title === "Legal Advisor")) officeAdmin.push({ title: "Legal Advisor" });
@@ -30,7 +34,7 @@ export default async function Home() {
     <>
       {/* 1 · Hero */}
       <section className="pc-hero pc-hero-full" aria-label="Welcome">
-        <HeroVideo src="/video/hero.mp4" poster="/video/hero-poster.jpg" label="A tour of the PCPA Secretariat office in Multan" />
+        <HeroVideo {...heroVideo} label="A tour of the PCPA Secretariat office in Multan" />
         <div className="pc-hero-shade" aria-hidden />
         <div className="pc-wrap pc-hero-content">
           <h1 className="pc-sr">Protecting Pakistan&apos;s Crops</h1>
@@ -50,7 +54,7 @@ export default async function Home() {
         <div className="pc-wrap">
           <header className="pc-sec-head">
             <p className="pc-eyebrow">Services</p>
-            <h2 className="pc-h2">Everything you need from PCPA.</h2>
+            <h2 className="pc-h2">{words.homeServicesTitle}</h2>
           </header>
           <div className="pc-bento">
             {services.map((s) => (
@@ -75,7 +79,7 @@ export default async function Home() {
           <header className="pc-sec-head pc-sec-head-row">
             <div>
               <p className="pc-eyebrow">Leadership</p>
-              <h2 className="pc-h2">Meet the Cabinet.</h2>
+              <h2 className="pc-h2">{words.homeCabinetTitle}</h2>
             </div>
             <Link href="/leadership/cabinet" className="pc-textlink">
               All leadership <Icon name="chevronRight" size={16} />
@@ -96,7 +100,7 @@ export default async function Home() {
             <div>
               <p className="pc-eyebrow">Secretariat</p>
               <h2 id="office-admin" className="pc-h2">
-                Meet Office Administration.
+                {words.homeOfficeTitle}
               </h2>
             </div>
             <Link href="/leadership/secretariat" className="pc-textlink">
@@ -126,7 +130,7 @@ export default async function Home() {
           <header className="pc-sec-head pc-sec-head-row">
             <div>
               <p className="pc-eyebrow">Gallery</p>
-              <h2 className="pc-h2">Meetings and events.</h2>
+              <h2 className="pc-h2">{words.homeGalleryTitle}</h2>
             </div>
             <Link href="/gallery" className="pc-textlink">
               View all photos <Icon name="chevronRight" size={16} />
@@ -141,7 +145,7 @@ export default async function Home() {
         <div className="pc-wrap">
           <div className="pc-panel">
             <header className="pc-sec-head-row">
-              <h2 className="pc-h3">Latest documents</h2>
+              <h2 className="pc-h3">{words.homeDocsTitle}</h2>
             </header>
             <ul className="pc-doclist">
               {latest.map((d) => (
@@ -169,7 +173,7 @@ export default async function Home() {
           <header className="pc-sec-head pc-sec-head-row">
             <div>
               <p className="pc-eyebrow">News</p>
-              <h2 className="pc-h2">Latest from PCPA.</h2>
+              <h2 className="pc-h2">{words.homeNewsTitle}</h2>
             </div>
             <Link href="/news" className="pc-textlink">
               All news <Icon name="chevronRight" size={16} />
@@ -188,7 +192,7 @@ export default async function Home() {
         <div className="pc-wrap">
           <div className="pc-cta-panel">
             <div>
-              <h2>Need help from the Secretariat?</h2>
+              <h2>{words.homeContactTitle}</h2>
               <p>
                 {settings.offices.multan.name} · {settings.phone} · {settings.email}
               </p>

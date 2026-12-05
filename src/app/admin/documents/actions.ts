@@ -9,11 +9,12 @@ import { requireAdmin } from "@/lib/server/auth";
 import { getDocuments } from "@/lib/server/content";
 import { db } from "@/lib/server/db";
 import { chosen, removeUpload, saveUpload, UploadError } from "@/lib/server/files";
+import { bin, binnedRefs } from "@/lib/server/trash";
 
 const text = (form: FormData, name: string, max = 200) => String(form.get(name) ?? "").trim().slice(0, max);
 
 export async function saveDocument(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const documents = await getDocuments();
   const current = documents.find((d) => d.id === text(form, "id", 20));
   const title = text(form, "title");
@@ -33,7 +34,7 @@ export async function saveDocument(form: FormData) {
 
   const status = text(form, "status", 20);
   // reference numbers are never reused: DL-050, DL-051, …
-  const id = current?.id ?? `DL-${String(Math.max(0, ...documents.map((d) => Number(d.id.slice(3)) || 0)) + 1).padStart(3, "0")}`;
+  const id = current?.id ?? `DL-${String(Math.max(0, ...[...documents.map((d) => d.id), ...(await binnedRefs("document"))].map((x) => Number(x.slice(3)) || 0)) + 1).padStart(3, "0")}`;
   const doc: DocItem = {
     id,
     title,
@@ -61,11 +62,10 @@ export async function saveDocument(form: FormData) {
 }
 
 export async function deleteDocument(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("content");
   const doc = (await getDocuments()).find((d) => d.id === String(form.get("id")));
   if (doc) {
-    await (await db()).execute({ sql: "DELETE FROM documents WHERE id = ?", args: [doc.id] });
-    await removeUpload(doc.file);
+    await bin("document", doc.id, doc.title);
     await logAudit("Deleted document", doc.id, doc.title);
   }
   invalidate(tags.documents);

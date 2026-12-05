@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Submissions" };
 const PAGE = 50;
 
 export default async function SubmissionsPage({ searchParams }: { searchParams: Promise<{ kind?: string; status?: string; q?: string; mail?: string; page?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("office");
   const { kind = "", status = "", q = "", mail = "", page: p = "1" } = await searchParams;
   const page = Math.max(1, Number(p) || 1);
   const { rows, total } = await listSubmissions({ kind, status, q, mail }, PAGE, (page - 1) * PAGE);

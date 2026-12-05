@@ -52,7 +52,7 @@ export async function storeUpload(file: File, folder: Folder): Promise<{ url: st
 
 /** Whether any saved content, including earlier versions that can be restored, still points to a file. */
 async function inUse(url: string): Promise<boolean> {
-  const sql = ["SELECT 1 FROM blocks WHERE instr(data, ?1)", "SELECT 1 FROM block_versions WHERE instr(data, ?1)", "SELECT 1 FROM documents WHERE instr(data, ?1)", "SELECT 1 FROM news WHERE instr(data, ?1)", "SELECT 1 FROM members WHERE photo = ?1"].join(" UNION ALL ");
+  const sql = ["SELECT 1 FROM blocks WHERE instr(data, ?1)", "SELECT 1 FROM block_versions WHERE instr(data, ?1)", "SELECT 1 FROM documents WHERE instr(data, ?1)", "SELECT 1 FROM news WHERE instr(data, ?1)", "SELECT 1 FROM members WHERE photo = ?1", "SELECT 1 FROM trash WHERE instr(data, ?1)"].join(" UNION ALL ");
   return (await (await db()).execute({ sql: `${sql} LIMIT 1`, args: [url] })).rows.length > 0;
 }
 

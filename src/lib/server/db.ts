@@ -71,12 +71,7 @@ const migrations: { id: number; name: string; run: (client: Client) => Promise<v
   {
     id: 2,
     name: "submission columns",
-    run: async (c) => {
-      for (const [table, column, definition] of columns) {
-        const existing = await c.execute(`PRAGMA table_info(${table})`);
-        if (!existing.rows.some((r) => r.name === column)) await c.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
-      }
-    },
+    run: (c) => addColumns(c, columns),
   },
   { id: 3, name: "content from the website files", run: seed },
   { id: 4, name: "document places", run: addPlaces },
@@ -101,9 +96,47 @@ const migrations: { id: number; name: string; run: (client: Client) => Promise<v
     name: "drop unedited seeded blocks",
     run: async (c) => void (await c.execute("DELETE FROM blocks WHERE key NOT IN (SELECT DISTINCT key FROM block_versions)")),
   },
+  {
+    id: 7,
+    name: "accounts, member status and portal, replies, deleted items",
+    run: async (c) => {
+      await c.batch(
+        [
+          `CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT NOT NULL UNIQUE, name TEXT NOT NULL, role TEXT NOT NULL, hash TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 1)`,
+          /* what was deleted from News, Documents and Members, so it can be brought back */
+          `CREATE TABLE IF NOT EXISTS trash (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref TEXT NOT NULL, title TEXT NOT NULL, data TEXT NOT NULL, at TEXT NOT NULL)`,
+        ],
+        "write",
+      );
+      const added: [string, string, string][] = [
+        ["audit", "who", "TEXT NOT NULL DEFAULT ''"],
+        ["members", "status", "TEXT NOT NULL DEFAULT 'Active'"],
+        ["members", "joined", "TEXT NOT NULL DEFAULT ''"],
+        ["members", "fee_year", "TEXT NOT NULL DEFAULT ''"],
+        ["members", "paid_on", "TEXT NOT NULL DEFAULT ''"],
+        ["members", "portal_hash", "TEXT NOT NULL DEFAULT ''"],
+        ["submissions", "mail_attempts", "INTEGER NOT NULL DEFAULT 0"],
+        ["submissions", "mail_tried_at", "TEXT NOT NULL DEFAULT ''"],
+        ["submissions", "replied_at", "TEXT NOT NULL DEFAULT ''"],
+        ["submissions", "reply_error", "TEXT NOT NULL DEFAULT ''"],
+      ];
+      await addColumns(c, added);
+    },
+  },
 ];
 
-async function runMigrations(client: Client) {
+/** Adds the columns a table does not have yet. */
+async function addColumns(c: Client, list: [string, string, string][]) {
+  for (const [table, column, definition] of list) {
+    const existing = await c.execute(`PRAGMA table_info(${table})`);
+    if (!existing.rows.some((r) => r.name === column)) await c.execute(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+}
+
+/** The newest step this version of the website knows. */
+export const latestMigration = () => migrations[migrations.length - 1].id;
+
+export async function runMigrations(client: Client) {
   await client.execute("CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, at TEXT NOT NULL)");
   const done = new Set((await client.execute("SELECT id FROM schema_migrations")).rows.map((r) => Number(r.id)));
   for (const m of migrations) {

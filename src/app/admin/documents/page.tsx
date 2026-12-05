@@ -9,7 +9,7 @@ import { AdminShell } from "../AdminShell";
 export const metadata: Metadata = { title: "Documents admin" };
 
 export default async function DocumentsAdmin({ searchParams }: { searchParams: Promise<{ q?: string; category?: string }> }) {
-  await requireAdmin();
+  await requireAdmin("content");
   const { q = "", category = "" } = await searchParams;
   const all = await getDocuments();
   const rows = all.filter((d) => (!category || d.category === category) && (!q || `${d.id} ${d.title}`.toLowerCase().includes(q.toLowerCase())));

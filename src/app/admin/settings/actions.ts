@@ -40,7 +40,7 @@ async function office(form: FormData, key: string): Promise<Office> {
 }
 
 export async function saveSettings(form: FormData): Promise<ActionResult> {
-  await requireAdmin();
+  await requireAdmin("owner");
   try {
     const mailboxes: Mailbox[] = [];
     for (let i = 0; i < count(form, "m_n"); i++) {
@@ -68,7 +68,7 @@ export async function saveSettings(form: FormData): Promise<ActionResult> {
 }
 
 export async function restoreSettings(form: FormData) {
-  await requireAdmin();
+  await requireAdmin("owner");
   await restoreBlock(SETTINGS_KEY, Number(form.get("id")));
   revalidatePath("/admin/settings");
 }

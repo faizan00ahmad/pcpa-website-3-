@@ -1,8 +1,9 @@
 /**
  * PCPA committees for the 2026-28 term, as announced in the Secretary General's letters of 12 October 2026.
- * Phone numbers and personal emails from the letters are deliberately not published.
+ * Phone numbers and personal emails from the letters are deliberately not published; a Regional Coordinator's
+ * mobile number is shown only when it is entered for that purpose.
  */
-export type CommitteeMember = { name: string; company: string; area?: string; photo?: string };
+export type CommitteeMember = { name: string; company: string; area?: string; photo?: string; /** The next three are published for Regional Coordinators only */ mobile?: string; /** Replaces the city line, e.g. "Pakpattan Region Coordinator"; the region stays in `area` */ title?: string; /** Designation shown before the company, e.g. "CEO" */ post?: string };
 
 export type Committee = {
   slug: string;
@@ -203,6 +204,13 @@ export const chiefCoordinator = {
   text: "Coordinates PCPA matters with officials and government departments on behalf of the Association.",
   doc: "DL-049",
 };
+
+/** Pictures are matched in member-photos.ts (3:4 portraits), so they stay when the list is saved in the admin panel; without one the card shows initials. */
+export const regionalCoordinators: CommitteeMember[] = [
+  { name: "Naik Muhammad Tabassum", company: "Agro Well Chemicals", area: "Pakpattan", mobile: "0300-6947349", title: "Pakpattan Region Coordinator", post: "CEO" },
+  { name: "Haji Najeebullah", company: "", area: "Balochistan", title: "Coordinator from Balochistan" },
+  { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", title: "Bahawalpur Region Coordinator", post: "Chief Executive" },
+];
 
 export const committeeDocs = ["DL-042", "DL-043", "DL-044", "DL-045", "DL-046", "DL-047", "DL-048", "DL-049"];
 
