@@ -34,10 +34,10 @@ export default async function CommitteePage({ params }: Props) {
   const leads = [...(c.convener ? [profile(portraits, c.convener, "Convener")] : []), ...(c.coConvener ? [profile(portraits, c.coConvener, "Co-Convener")] : [])];
 
   return (
-    <PageFrame title={c.name} subtitle={`Term ${termLabel(term)}`} section="leadership" current="/leadership/committees">
+    <PageFrame title={c.name} subtitle={`Term ${termLabel(term)}`} section="leadership" current={c.group === "main" ? "/leadership/core-committees" : "/leadership/other-committees"}>
       <p>
-        <Link href="/leadership/committees" className="pc-link pc-com-back">
-          <Icon name="arrow" size={14} /> All committees
+        <Link href={c.group === "main" ? "/leadership/core-committees" : "/leadership/other-committees"} className="pc-link pc-com-back">
+          <Icon name="arrow" size={14} /> {c.group === "main" ? "Core Committees" : "Other Committees"}
         </Link>
       </p>
       {c.purpose && <p className="pc-lead">{c.purpose}</p>}

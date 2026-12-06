@@ -207,20 +207,19 @@ export const chiefCoordinator = {
 
 /** Pictures are matched in member-photos.ts (3:4 portraits), so they stay when the list is saved in the admin panel; without one the card shows initials. */
 export const regionalCoordinators: CommitteeMember[] = [
-  { name: "Muhammad Umar Waheed", company: "Agrofena (Pvt) Ltd", area: "Lahore", mobile: "0300-8489387", title: "Lahore Region Coordinator" },
-  { name: "Muhammad Mansoor Shahid", company: "Agro One Enterprises", area: "Lahore", mobile: "0300-5888833", title: "Lahore Region Coordinator", post: "CEO" },
-  { name: "Zahoor Ahmad", company: "Cynor Enterprises", area: "Vehari", mobile: "0300-7728864", title: "Vehari Region Coordinator" },
-  { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", mobile: "0304-9777902", title: "Bahawalpur Region Coordinator", post: "Chief Executive" },
-  { name: "Ghulam Mustafa", company: "", area: "Rahim Yar Khan", mobile: "0300-8674479", title: "Rahim Yar Khan Region Coordinator" },
-  { name: "Ahmad Yar Bhatti", company: "EON Bio Sciences", area: "Multan", mobile: "0300-8733889", title: "Multan Region Coordinator" },
-  { name: "Muzamil Abbas Pitafi", company: "", area: "D.G. Khan", mobile: "0332-7761528", title: "D.G. Khan Region Coordinator" },
-  { name: "Muhammad Afzal", company: "", area: "Faisalabad", mobile: "0345-9990356", title: "Faisalabad Region Coordinator" },
-  { name: "Qaiser Hassan", company: "Arab Fertilizers & Agro Chemicals", area: "Sahiwal", mobile: "0300-9696747", title: "Sahiwal Region Coordinator" },
-  { name: "Naik Muhammad Tabassum", company: "Agro Well Chemicals", area: "Pakpattan", mobile: "0300-6947349", title: "Pakpattan Region Coordinator", post: "CEO" },
-  { name: "Akhlaq Ahmad Mirza", company: "", area: "Sindh", mobile: "0345-8287080", title: "Sindh Region Coordinator" },
-  { name: "Hamid Marwat", company: "", area: "Khyber Pakhtunkhwa", mobile: "0305-9507777", title: "Peshawar Region Coordinator (KPK)" },
-  { name: "Haji Najeebullah", company: "Rizwan Agro Product Company", area: "Balochistan", mobile: "0333-7814130", title: "Quetta Region Coordinator (Balochistan)", post: "CEO" },
-  { name: "Muhammad Ashraf", company: "", area: "Gujranwala", mobile: "0300-8645080", title: "Gujranwala Region Coordinator" },
+  { name: "Muhammad Umar Waheed", company: "Agrofena (Pvt) Ltd", area: "Lahore", mobile: "0300-8489387", title: "Regional Coordinator - Lahore" },
+  { name: "Zahoor Ahmed", company: "Cynor Enterprises", area: "Vehari", mobile: "0300-7728864", title: "Regional Coordinator - Vehari" },
+  { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", mobile: "0304-9777902", title: "Regional Coordinator - Bahawalpur" },
+  { name: "Ghulam Mustafa", company: "", area: "Rahim Yar Khan", mobile: "0300-8674479", title: "Regional Coordinator - Rahim Yar Khan" },
+  { name: "Ahmad Yar Bhatti", company: "EON Bio Sciences", area: "Multan", mobile: "0300-8733889", title: "Regional Coordinator - Multan" },
+  { name: "Muzammil Abbas Pitafi", company: "Sun Agro Chemicals", area: "D.G. Khan", mobile: "0332-7761528", title: "Regional Coordinator - D.G. Khan" },
+  { name: "Muhammad Afzal", company: "Care Chemicals Corp.", area: "Faisalabad", mobile: "0345-9990356", title: "Regional Coordinator - Faisalabad" },
+  { name: "Qaiser Hassan", company: "Arab Fertilizers & Agro Chemicals", area: "Sahiwal", mobile: "0300-9696747", title: "Regional Coordinator - Sahiwal" },
+  { name: "Naik Muhammad Tabassum", company: "Agro Well Chemicals", area: "Pakpattan", mobile: "0300-6947349", title: "Regional Coordinator - Pakpattan" },
+  { name: "Akhlaq Ahmed Mirza", company: "Panstar Crop Sciences", area: "Sindh", mobile: "0345-8287080", title: "Regional Coordinator - Sindh" },
+  { name: "Hameed Ullah", company: "Farmisto Chemicals (Pvt.) Ltd.", area: "Peshawar", mobile: "0305-9507777", title: "Regional Coordinator - Peshawar (KPK)" },
+  { name: "Haji Najeeb Ullah", company: "Rizwan Agro Product Company", area: "Balochistan", mobile: "0333-7814130", title: "Regional Coordinator - Quetta (Balochistan)" },
+  { name: "Muhammad Ashraf", company: "", area: "Gujranwala", mobile: "0300-8645080", title: "Regional Coordinator - Gujranwala" },
 ];
 
 export const committeeDocs = ["DL-042", "DL-043", "DL-044", "DL-045", "DL-046", "DL-047", "DL-048", "DL-049"];

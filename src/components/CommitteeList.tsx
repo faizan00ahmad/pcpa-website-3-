@@ -5,8 +5,6 @@ import { initialsOf } from "@/components/ProfileCards";
 import type { Committee } from "@/content/committees";
 import { portraitOf, type Portrait } from "@/lib/committees";
 import { getCommittees } from "@/lib/server/committees";
-import { getLeadership } from "@/lib/server/leadership";
-import { termLabel } from "@/lib/dates";
 
 type FeatureProps = {
   id: string;
@@ -78,42 +76,16 @@ function CommitteeCard({ c, portraits }: { c: Committee; portraits: Portrait[] }
   );
 }
 
-/** Main committees first, then the other committees, and the Chief Coordinator (with the Regional Coordinators) last. */
-export async function CommitteeList() {
-  const [{ committees, chief, portraits }, { term }] = await Promise.all([getCommittees(), getLeadership()]);
-  const { person, text } = chief;
+/** The committees of one group: "main" are the core committees, "other" the other approved committees. */
+export async function CommitteeList({ group }: { group: "main" | "other" }) {
+  const { committees, portraits } = await getCommittees();
   return (
     <>
-      <h2 className="pc-h2">Main committees</h2>
       {committees
-        .filter((c) => c.group === "main")
+        .filter((c) => c.group === group)
         .map((c) => (
           <CommitteeCard key={c.slug} c={c} portraits={portraits} />
         ))}
-
-      <h2 className="pc-h2">Other approved committees</h2>
-      {committees
-        .filter((c) => c.group === "other")
-        .map((c) => (
-          <CommitteeCard key={c.slug} c={c} portraits={portraits} />
-        ))}
-
-      <h2 className="pc-h2">Coordinators</h2>
-      <Feature
-        id="chief-coordinator"
-        tag={`Chief Coordinator · ${termLabel(term)}`}
-        tagIcon="shield"
-        name={person.name}
-        mark={initialsOf(person.name)}
-        photo={portraitOf(portraits, person.name, person.company)}
-        meta={[
-          { icon: "building", text: person.company },
-          { icon: "pin", text: person.area },
-        ]}
-        text={text}
-        href="/leadership/committees/regional-coordinators"
-        view="View Regional Coordinators"
-      />
     </>
   );
 }

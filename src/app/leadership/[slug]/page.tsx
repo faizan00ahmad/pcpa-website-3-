@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { PageFrame } from "@/components/PageFrame";
 import { Notice } from "@/components/blocks";
@@ -27,7 +27,8 @@ const svcIcon: Record<string, IconName> = { membership: "users", meeting: "calen
 const pages: Record<string, { title: string; subtitle: string }> = {
   cabinet: { title: "Cabinet", subtitle: "Office bearers of the current term" },
   "executive-committee": { title: "Executive Committee", subtitle: "Members elected for the current term" },
-  committees: { title: "Committees", subtitle: "Committees of the Association" },
+  "core-committees": { title: "Core Committees", subtitle: "The main committees of the Association" },
+  "other-committees": { title: "Other Committees", subtitle: "Other approved committees of the Association" },
   "former-chairmen": { title: "Former Chairmen", subtitle: "From the first elected Chairman to today" },
   secretariat: { title: "Secretariat", subtitle: "Offices, services and requests" },
 };
@@ -39,6 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function LeadershipPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug === "committees") redirect("/leadership/core-committees");
   const meta = pages[slug];
   if (!meta) notFound();
   const [{ cabinet, term }, committees, executive] = await Promise.all([getLeadership(), getCommittees(), getExecutive()]);
@@ -76,10 +78,10 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
         </>
       )}
 
-      {slug === "committees" && (
+      {(slug === "core-committees" || slug === "other-committees") && (
         <>
           <p className="pc-lead">Choose a committee to see its convener and members for the {termLabel(term)} term.</p>
-          <CommitteeList />
+          <CommitteeList group={slug === "core-committees" ? "main" : "other"} />
           {committees.notice && <Notice>{committees.notice}</Notice>}
         </>
       )}

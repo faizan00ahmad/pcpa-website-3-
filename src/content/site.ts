@@ -86,7 +86,9 @@ export const nav: NavItem[] = [
     children: [
       { label: "Cabinet", href: "/leadership/cabinet" },
       { label: "Executive Committee", href: "/leadership/executive-committee" },
-      { label: "Committees", href: "/leadership/committees" },
+      { label: "Core Committees", href: "/leadership/core-committees" },
+      { label: "Other Committees", href: "/leadership/other-committees" },
+      { label: "PCPA Coordinators", href: "/leadership/coordinators" },
       { label: "Former Chairmen", href: "/leadership/former-chairmen" },
       { label: "Secretariat", href: "/leadership/secretariat" },
     ],
