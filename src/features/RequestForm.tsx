@@ -24,6 +24,8 @@ export type FieldDef = {
   wide?: boolean;
   /** Writes "(Mandatory)" beside the label. */
   mark?: boolean;
+  /** Shown only while the choice field `field` has the answer `value` (for example the membership number after "Yes"). */
+  showIf?: { field: string; value: string };
   /** Regular expression the typed value must match. */
   pattern?: string;
   /** A file field whose files are sent with the form (otherwise the sender is asked to email them). */
@@ -105,6 +107,8 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
   /** Renew form: what the visitor chose to do, and which details they ticked to change. */
   const [choice, setChoice] = useState("");
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
+  /** Answers to "choice" fields, which decide whether a dependent field (showIf) is shown. */
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const updating = choice === updateChoice;
   const latest = useRef("");
 
@@ -187,6 +191,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       setTicked({});
       return;
     }
+    if (t.type === "radio") setAnswers((a) => ({ ...a, [t.name]: t.value }));
     if (!lookup) return;
     if (classFirst && t.name === "membership_class") {
       onClassChosen(e.currentTarget, t.value);
@@ -395,6 +400,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       )}
       <div className="pc-form-grid">
         {config.fields.map((fd) => {
+          if (fd.showIf && answers[fd.showIf.field] !== fd.showIf.value) return null;
           const id = `f-${config.prefix}-${fd.name}`;
           const type = fd.type ?? "text";
           const common = { id, name: fd.name, required: fd.required, defaultValue: defaults[fd.name] };

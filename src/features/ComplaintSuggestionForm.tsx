@@ -16,5 +16,5 @@ export function ComplaintSuggestionForm({ initial = "complaint" }: { initial?: "
       ))}
     </div>
   );
-  return <RequestForm config={type === "complaint" ? complaintForm : suggestionForm} top={toggle} />;
+  return <RequestForm key={type} config={type === "complaint" ? complaintForm : suggestionForm} top={toggle} />;
 }

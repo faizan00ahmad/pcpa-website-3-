@@ -7,4 +7,6 @@ export const december2026Video = { src: "/video/hero-2026-12.mp4", poster: "/vid
 
 const december7Video = { src: "/video/hero-2026-12-07.mp4", poster: "/video/hero-2026-12-07-poster.jpg" }; // 848x478, 46 s
 
-export const heroVideo = december7Video;
+const december7bVideo = { src: "/video/hero-2026-12-07b.mp4", poster: "/video/hero-2026-12-07b-poster.jpg" }; // 848x478, 46 s
+
+export const heroVideo = december7bVideo;

@@ -24,12 +24,19 @@ export const getAllNews = cache(
 /** Published posts only. */
 export const getNews = async () => (await getAllNews()).filter((n) => !n.draft);
 
-/** Featured documents first, then the rest in their saved order. */
+/** When a document is dated: its date ("12 Oct 2026"), else the start of its year, else the oldest. */
+const docTime = (d: DocItem) => {
+  const t = d.date ? Date.parse(`${d.date} UTC`) : NaN;
+  return Number.isFinite(t) ? t : d.year ? Date.UTC(Number(d.year), 0, 1) : 0;
+};
+
+/** The membership forms stay on top in their saved order; every other document follows, newest first (same date: saved order). */
 export const getDocuments = cache(
   cached("documents", tags.documents, async (): Promise<DocItem[]> => {
     const rows = (await (await db()).execute("SELECT data FROM documents ORDER BY position, id")).rows;
     const all = rows.map((r) => JSON.parse(String(r.data)) as DocItem);
-    return all.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
+    const forms = (d: DocItem) => d.category === "Membership Forms";
+    return all.sort((a, b) => Number(forms(b)) - Number(forms(a)) || (forms(a) ? 0 : docTime(b) - docTime(a)));
   }),
 );
 

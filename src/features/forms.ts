@@ -13,6 +13,12 @@ const ceoWhatsapp: FieldDef = { ...mobile, name: "ceo_whatsapp", label: "CEO Wha
 /* The PTCL number is optional on every form. */
 const contact: FieldDef[] = [email, mobile, ptcl, address];
 
+/** Complaints and suggestions: only the name and the WhatsApp number are required. */
+const whatsapp: FieldDef = { ...mobile, label: "WhatsApp Number" };
+const optionalEmail: FieldDef = { ...email, label: "Email (Optional)", required: false };
+const membership: FieldDef = { name: "membership", label: "PCPA Membership Number", placeholder: "e.g. PCPA-C-001", help: "Members: type your number to fill in your details." };
+const attachments: FieldDef = { name: "attachment", label: "Attachments (optional)", type: "file", upload: true, wide: true, help: "Up to 5 files: PDF, Word or pictures (JPG, PNG), 20 MB in total. Only the PCPA Secretariat can open them." };
+
 export const complaintForm: FormConfig = {
   heading: "Submit a Complaint",
   intro: "Describe the issue clearly. You get a reference number to track it.",
@@ -24,18 +30,20 @@ export const complaintForm: FormConfig = {
   // a member may type their number to have the directory fill in their details; anyone else leaves it empty
   lookup: "directory",
   lookupField: "membership",
-  // only the name, mobile, email and subject are required (checked in the browser and again on the server)
+  // only the name and the WhatsApp number are required (checked in the browser and again on the server)
   fields: [
+    // the membership number is asked only of members: it appears when the answer is "Yes"
+    { name: "is_member", label: "Are you a PCPA member?", type: "choice", options: ["Yes", "No"] },
+    { ...membership, showIf: { field: "is_member", value: "Yes" } },
     { name: "company", label: "Company Name (Optional)" },
     { ...person, label: "Name of Person" },
-    mobile,
-    { name: "membership", label: "PCPA Membership Number (Optional)", placeholder: "e.g. PCPA-C-001", help: "Members: type your number to fill in your details." },
-    email,
+    whatsapp,
+    optionalEmail,
     { name: "category", label: "Category (Optional)", type: "select", options: complaintCategories },
     { ...address, label: "Address (Optional)", required: false }, // no PTCL number here
-    { name: "subject", label: "Subject", required: true, wide: true },
+    { name: "subject", label: "Subject (Optional)", wide: true },
     { name: "description", label: "Description (Optional)", type: "textarea" },
-    { name: "attachment", label: "Attachments (optional)", type: "file", upload: true, wide: true, help: "Up to 5 files: PDF, Word or pictures (JPG, PNG), 20 MB in total. Only the PCPA Secretariat can open them." },
+    attachments,
   ],
 };
 
@@ -48,7 +56,10 @@ export const suggestionForm: FormConfig = {
   submitLabel: "Submit Suggestion",
   mailSubject: "Suggestion",
   confidentialNote: undefined,
-  fields: complaintForm.fields.map((f) => (f.name === "category" ? { ...f, options: ["Membership", "Services", "Meetings & Elections", "Website", "Other"] } : f)),
+  // no "Are you a member?" question here: the membership number is simply optional
+  fields: complaintForm.fields
+    .filter((f) => f.name !== "is_member")
+    .map((f) => (f.name === "category" ? { ...f, options: ["Membership", "Services", "Meetings & Elections", "Website", "Other"] } : f.name === "membership" ? { ...f, label: "PCPA Membership Number (Optional)", showIf: undefined } : f)),
 };
 
 export const applyForm: FormConfig = {
