@@ -25,7 +25,7 @@ export default async function AboutPage() {
   return (
     <PageFrame title="About PCPA" subtitle="Who we are and what we do" section="about" current="/about">
       <p className="pc-lead">{intro}</p>
-      <Band src="/images/about/secretariat-front.jpg" alt="Front view of the PCPA Secretariat building at the Industrial Estate, Multan" caption="The PCPA Secretariat, Industrial Estate, Multan" pos="50% 60%" priority tall />
+      <Band src="/images/about/secretariat-front-2026.jpg" alt="Front view of the PCPA Secretariat building at the Industrial Estate, Multan" caption="The PCPA Secretariat, Industrial Estate, Multan" pos="50% 50%" priority tall />
       <div className="pc-grid pc-grid-2">
         <div className="pc-card">
           <h2 className="pc-h3">Vision</h2>
