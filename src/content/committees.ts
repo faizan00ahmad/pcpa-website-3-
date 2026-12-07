@@ -109,7 +109,7 @@ export const committees: Committee[] = [
       "Rana Zafar Iqbal|Ajwa Agro|Lahore",
       "Saleem Nasir|Plus International|Multan",
       "Qamar Khan|Sky Agro Chemical|Lahore",
-      "Muhammad Ashraf|Royal Agro Chemicals|Lahore",
+      "Muhammad Ashraf|Royal Agro Chemicals|Gujranwala",
       "Kashif Arif|Agro Guard Chemicals|Lahore",
       "Muhammad Mansoor Shahid|Agro One Enterprises|Lahore",
       "Asif Iqbal Dahar|Greenly Pesticide Co|Lahore",
@@ -211,7 +211,7 @@ export const regionalCoordinators: CommitteeMember[] = [
   { name: "Muhammad Umar Waheed", company: "Agrofena (Pvt) Ltd", area: "Lahore", mobile: "0300-8489387", title: "Regional Coordinator - Lahore" },
   { name: "Zahoor Ahmed", company: "Cynor Enterprises", area: "Vehari", mobile: "0300-7728864", title: "Regional Coordinator - Vehari" },
   { name: "Muhammad Mushtaq Arshad", company: "Super Group", area: "Bahawalpur", mobile: "0304-9777902", title: "Regional Coordinator - Bahawalpur" },
-  { name: "Ghulam Mustafa", company: "", area: "Rahim Yar Khan", mobile: "0300-8674479", title: "Regional Coordinator - Rahim Yar Khan" },
+  { name: "Ghulam Mustafa", post: "CEO", company: "Four Seasons Chemicals", area: "Rahim Yar Khan", mobile: "0300-8674479", photo: "/images/members/ghulam-mustafa.jpg", title: "Regional Coordinator - Rahim Yar Khan" },
   { name: "Ahmad Yar Bhatti", company: "EON Bio Sciences", area: "Multan", mobile: "0300-8733889", title: "Regional Coordinator - Multan" },
   { name: "Muzammil Abbas Pitafi", company: "Sun Agro Chemicals", area: "D.G. Khan", mobile: "0332-7761528", title: "Regional Coordinator - D.G. Khan" },
   { name: "Muhammad Afzal", company: "Care Chemicals Corp.", area: "Faisalabad", mobile: "0345-9990356", title: "Regional Coordinator - Faisalabad" },
@@ -220,7 +220,7 @@ export const regionalCoordinators: CommitteeMember[] = [
   { name: "Akhlaq Ahmed Mirza", company: "Panstar Crop Sciences", area: "Sindh", mobile: "0345-8287080", title: "Regional Coordinator - Sindh" },
   { name: "Hameed Ullah", company: "Farmisto Chemicals (Pvt.) Ltd.", area: "Peshawar", mobile: "0305-9507777", title: "Regional Coordinator - Peshawar (KPK)" },
   { name: "Haji Najeeb Ullah", company: "Rizwan Agro Product Company", area: "Balochistan", mobile: "0333-7814130", title: "Regional Coordinator - Quetta (Balochistan)" },
-  { name: "Muhammad Ashraf", company: "", area: "Gujranwala", mobile: "0300-8645080", title: "Regional Coordinator - Gujranwala" },
+  { name: "Muhammad Ashraf", company: "Royal Agro Chemicals", area: "Gujranwala", mobile: "0300-8645080", title: "Regional Coordinator - Gujranwala" },
 ];
 
 export const committeeDocs = ["DL-042", "DL-043", "DL-044", "DL-045", "DL-046", "DL-047", "DL-048", "DL-049"];
