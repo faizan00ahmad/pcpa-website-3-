@@ -99,7 +99,7 @@ function RefPopup({ reference, kind }: { reference: string; kind: string }) {
 }
 
 export function RequestForm({ config, defaults = {}, top }: { config: FormConfig; defaults?: Record<string, string>; top?: ReactNode }) {
-  const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean } | null>(null);
+  const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean; pre?: string; pdf?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -263,6 +263,8 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     let ref = "";
     let sent = false;
     let failed = false;
+    let pre: string | undefined;
+    let pdf: string | undefined;
     setError("");
     if (updating && !config.fields.some((fd) => fd.type === "change" && ticked[fd.name])) {
       setError("Choose at least one detail to change.");
@@ -290,17 +292,19 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       }
       ref = res.ref;
       sent = res.durable;
+      pre = res.pre;
+      pdf = res.pdf;
     } catch {
       failed = true;
       ref = makeRef(config.prefix);
     }
     setBusy(false);
-    const lines = [`Reference: ${ref}`, `Type: ${config.kind}`, "", ...details];
+    const lines = [...(pre ? [`Pre-membership reference: ${pre}`] : []), `Reference: ${ref}`, `Type: ${config.kind}`, "", ...details];
     const records = readStore<StoredRecord[]>(RECORDS_KEY, []);
     writeStore(RECORDS_KEY, [{ ref, kind: config.kind, createdAt: new Date().toISOString(), status: "Received", summary, sent, contact: values.email || values.contact || values.mobile }, ...records].slice(0, 50));
     // the subject says what it is: application, renewal or update
     const subject = values.request_type === updateChoice ? "Membership update" : config.mailSubject;
-    setResult({ ref, href: mailto(`${subject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed });
+    setResult({ ref, href: mailto(`${subject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed, pre, pdf });
     clearFilled(form);
     form.reset();
     setChoice("");
@@ -314,6 +318,16 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
     } catch {}
+  }
+
+  function downloadPdf(base64: string, name: string) {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${name}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   function download(text: string, ref: string) {
@@ -352,8 +366,21 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
           <Icon name={result.sent ? "check" : "mail"} size={26} />
         </span>
         <h2 className="pc-h3">{result.sent ? `${config.kind} sent to the Secretariat` : `One more step: send your ${config.kind.toLowerCase()}`}</h2>
+        {result.pre && (
+          <>
+            <p>Your pre-membership reference number is</p>
+            <p className="pc-ref">{result.pre}</p>
+          </>
+        )}
         <p>Your reference number is</p>
         <p className="pc-ref">{result.ref}</p>
+        {result.pdf && (
+          <div className="pc-actions">
+            <button type="button" className="pc-btn pc-btn-primary" onClick={() => downloadPdf(result.pdf!, result.pre ?? result.ref)}>
+              <Icon name="download" size={18} /> Download your application (PDF)
+            </button>
+          </div>
+        )}
         <button type="button" className="pc-textlink pc-copy" onClick={() => copy(result.ref)}>
           {copied ? "Copied" : "Copy reference"}
         </button>

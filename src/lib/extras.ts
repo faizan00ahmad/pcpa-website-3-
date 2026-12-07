@@ -13,6 +13,6 @@ export const matchedMember = (data: Record<string, string>): [string, string][] 
 export function extraDetails(data: Record<string, string>, fields: { name: string }[]): [string, string][] {
   const known = new Set([...fields.map((f) => f.name), ...matched.map(([key]) => key)]);
   return Object.entries(data)
-    .filter(([key, value]) => value && !known.has(key) && key !== "attachments" && key !== "contact")
+    .filter(([key, value]) => value && !known.has(key) && key !== "attachments" && key !== "contact" && key !== "pre_ref")
     .map(([key, value]) => [key.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), value]);
 }

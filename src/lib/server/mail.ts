@@ -45,13 +45,14 @@ function subjectOf(s: Submission): string {
       : s.kind.replace(/\b\w/g, (c) => c.toUpperCase());
   const who = s.data.company || s.data.person || "";
   const position = s.kind === "Career application" && s.data.subject ? `${s.data.subject} - ` : "";
-  return [type, `${position}${who}`.trim(), s.ref].filter(Boolean).join(" - ").replace(/[\r\n]+/g, " ");
+  return [type, `${position}${who}`.trim(), s.data.pre_ref, s.ref].filter(Boolean).join(" - ").replace(/[\r\n]+/g, " ");
 }
 
 /** The filled-in fields, with the labels the visitor saw. */
 function linesOf(s: Submission): [string, string][] {
   const fields = formFor(s.ref.split("-")[1])?.fields ?? [];
   const rows: [string, string][] = [];
+  if (s.data.pre_ref) rows.push(["Pre-membership reference", s.data.pre_ref]);
   for (const f of fields) {
     if (f.type === "file") continue;
     const value = s.data[f.name];
@@ -102,9 +103,13 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   y -= 22;
   page.drawText(printable(title), { x: 50, y, size: 12, font: bold });
   y -= 16;
+  if (s.data.pre_ref) {
+    page.drawText(`Pre-membership reference: ${s.data.pre_ref}`, { x: 50, y: y - 6, size: 15, font: bold, color: green });
+    y -= 30;
+  }
   page.drawText(`Reference ${s.ref} · received ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
   y -= 26;
-  for (const [label, value] of linesOf(s)) {
+  for (const [label, value] of linesOf(s).filter(([label]) => label !== "Pre-membership reference")) {
     const left = wrap(label, 150, 9.5);
     const right = wrap(value, 325, 10);
     const rows = Math.max(left.length, right.length);
@@ -128,6 +133,12 @@ async function record(ref: string, status: "sent" | "failed" | "off", error = ""
     sql: "UPDATE submissions SET mail_status = ?, mail_error = ?, mail_attempts = mail_attempts + ?, mail_tried_at = ? WHERE ref = ?",
     args: [status, error.slice(0, 300), tried, new Date().toISOString(), ref],
   });
+}
+
+/** The PDF a visitor can download after sending a membership application, as base64. */
+export async function applicationPdf(ref: string): Promise<string | undefined> {
+  const s = await getSubmission(ref);
+  return s ? (await pdfOf(s, subjectOf(s).split(" - ")[0])).toString("base64") : undefined;
 }
 
 /** Sends one saved submission and notes the outcome on it. Never throws: the submission is already safe in the database. */

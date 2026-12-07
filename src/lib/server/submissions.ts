@@ -31,9 +31,16 @@ export function summaryOf(data: Record<string, string>, kind: string) {
   return (data.subject || data.company || data.person || kind).slice(0, 80);
 }
 
+/** The next pre-membership reference: PCPA-PRE-001, PCPA-PRE-002 and so on. */
+async function nextPreRef(client: Awaited<ReturnType<typeof db>>): Promise<string> {
+  const r = (await client.execute("SELECT MAX(CAST(SUBSTR(json_extract(data, '$.pre_ref'), 10) AS INTEGER)) AS n FROM submissions WHERE json_extract(data, '$.pre_ref') IS NOT NULL")).rows[0];
+  return `PCPA-PRE-${String(Number(r?.n ?? 0) + 1).padStart(3, "0")}`;
+}
+
 export async function createSubmission(config: FormConfig, data: Record<string, string>): Promise<string> {
   const client = await db();
   for (let attempt = 0; ; attempt++) {
+    if (config.prefix === "MEM") data.pre_ref = await nextPreRef(client);
     const ref = `PCPA-${config.prefix}-${new Date().getFullYear()}-${randomInt(100000, 1000000)}`;
     try {
       await client.execute({ sql: "INSERT INTO submissions (ref, kind, status, created_at, data) VALUES (?, ?, 'Received', ?, ?)", args: [ref, config.kind, new Date().toISOString(), JSON.stringify(data)] });
