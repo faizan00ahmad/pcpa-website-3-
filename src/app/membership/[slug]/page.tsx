@@ -6,6 +6,8 @@ import { Notice, Steps } from "@/components/blocks";
 import { Icon } from "@/components/Icon";
 import { DownloadCentre } from "@/features/DownloadCentre";
 import { Directory } from "@/features/Directory";
+import { DirectoryLogin } from "@/features/DirectoryLogin";
+import { hasDirectoryAccess } from "@/lib/server/directory-access";
 import { RequestForm } from "@/features/RequestForm";
 import { applyForm, renewForm } from "@/features/forms";
 import { getDocuments, getMembers } from "@/lib/server/content";
@@ -32,7 +34,8 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
-  const [documents, directory, { fees, feeNotes, procedure }] = await Promise.all([getDocuments(), getMembers(), getPages()]);
+  const unlocked = slug !== "directory" || (await hasDirectoryAccess());
+  const [documents, directory, { fees, feeNotes, procedure }] = await Promise.all([getDocuments(), unlocked ? getMembers() : Promise.resolve([]), getPages()]);
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="membership" current={`/membership/${slug}`}>
@@ -104,7 +107,9 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
 
       {slug === "forms" && <DownloadCentre docs={withSizes(documents)} initialCategory="Membership Forms" />}
 
-      {slug === "directory" && (
+      {slug === "directory" && !unlocked && <DirectoryLogin />}
+
+      {slug === "directory" && unlocked && (
         <>
           {directory.length === 0 ? (
             <Notice tone="alert">The searchable directory is being compiled from the official Corporate and Associate member lists. Meanwhile, open the PDFs below.</Notice>

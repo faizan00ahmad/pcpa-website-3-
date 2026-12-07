@@ -99,9 +99,9 @@ export const nav: NavItem[] = [
     href: "/membership",
     children: [
       { label: "Overview", href: "/membership" },
+      { label: "Membership Procedure", href: "/membership/procedure" },
       { label: "Apply for Membership", href: "/membership/apply" },
       { label: "Renew / Update Membership", href: "/membership/renew" },
-      { label: "Membership Procedure", href: "/membership/procedure" },
       { label: "Membership Fees", href: "/membership/fees" },
       { label: "Forms & Documents", href: "/membership/forms" },
       { label: "Member Directory", href: "/membership/directory" },

@@ -18,4 +18,4 @@ const december7dVideo = { src: "/video/hero-2026-12-07d.mp4", poster: "/video/he
 // the video exactly as supplied (no re-encoding), only moved so it can start playing before it has fully downloaded
 const december7fVideo = { src: "/video/hero-2026-12-07f.mp4", poster: "/video/hero-2026-12-07f-poster.jpg" }; // 848x478
 
-export const heroVideo = december7fVideo;
+export const heroVideo = previousHeroVideo;
