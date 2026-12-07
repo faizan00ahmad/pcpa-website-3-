@@ -68,6 +68,7 @@ const rows: [string, string, string][] = [
   ["drshahidiqbal shahidiqbal", "commander", "/images/members/shahid-iqbal.jpg"],
   ["ranazafariqbal ranazafar zafariqbal", "ajwa", "/images/members/rana-zafar-iqbal-v3.jpg"],
   ["saleemnasir nasirsaleem", "plusinternational", "/images/members/saleem-nasir.jpg"],
+  ["syedtasawarhussain tasawarhussain", "suncrop", "/images/members/tasawar-hussain.jpg"],
   ["zeeshanzulfiqar", "nfbiotech", "/images/members/zeeshan-zulfiqar.jpg"],
   ["muzammilabbaspitafi muzamilabbaspitafi", "sunagro", "/images/members/muzammil-abbas-pitafi.jpg"],
   ["muhammadafzal", "carechemicals", "/images/members/muhammad-afzal.jpg"],

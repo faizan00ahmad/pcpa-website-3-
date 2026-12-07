@@ -70,8 +70,8 @@ function CommitteeCard({ c, portraits }: { c: Committee; portraits: Portrait[] }
         { icon: "users", text: c.convener ? "Convener" : undefined },
         { icon: "building", text: c.convener?.company },
       ]}
-      // no button when the committee's page would show nothing beyond this card (convener only, no description)
-      href={c.members.length || c.coConvener || c.purpose ? `/leadership/committees/${c.slug}` : undefined}
+      // no button when the committee's page would show nothing beyond this card (convener only, no description); the Finance Committee never has one
+      href={c.slug !== "finance" && (c.members.length || c.coConvener || c.purpose) ? `/leadership/committees/${c.slug}` : undefined}
     />
   );
 }
