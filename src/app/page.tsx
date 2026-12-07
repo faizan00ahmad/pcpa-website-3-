@@ -28,7 +28,7 @@ export default async function Home() {
   const services = tiles.map((t, i) => ({ ...t, ...words.homeTiles[i] }));
   // Office administration: the Secretariat contacts that have a photo. A plain placeholder stands in until a Legal Advisor is added in Settings.
   const officeAdmin: { title: string; name?: string; image?: string }[] = officeKeys.flatMap((k) => settings.offices[k].contacts.filter((c) => c.photo).map((c) => ({ title: c.role, name: c.name, image: c.photo })));
-  if (!officeAdmin.some((p) => p.title === "Legal Advisor")) officeAdmin.push({ title: "Legal Advisor", image: "/images/members/legal-advisor.jpg" });
+  if (!officeAdmin.some((p) => p.title === "Legal Advisor")) officeAdmin.push({ title: "Legal Advisor", name: "Zulqarnain Pervaiz", image: "/images/members/zulqarnain-pervaiz.jpg" });
   const latest = documents.filter((d) => d.status === "Latest").slice(0, 3);
   return (
     <>
@@ -110,7 +110,7 @@ export default async function Home() {
           <div className="pc-grid pc-people pc-home-admin">
             {officeAdmin.map((p) =>
               p.name && p.image ? (
-                <PersonCard key={p.name} p={{ name: p.name, title: p.title, image: p.image }} href="/leadership/secretariat" />
+                <PersonCard key={p.name} p={{ name: p.name, title: p.title, image: p.image }} href={p.title === "Legal Advisor" ? undefined : "/leadership/secretariat"} />
               ) : (
                 <article key={p.title} className="pc-card pc-person">
                   {p.image ? (
