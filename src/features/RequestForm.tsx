@@ -100,6 +100,14 @@ function RefPopup({ reference, kind }: { reference: string; kind: string }) {
 
 export function RequestForm({ config, defaults = {}, top }: { config: FormConfig; defaults?: Record<string, string>; top?: ReactNode }) {
   const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean; pre?: string; pdf?: string } | null>(null);
+  // the confirmation (reference number, PDF) must be what the visitor sees, so it is scrolled to the top of the screen and kept there while the page settles
+  useEffect(() => {
+    if (!result) return;
+    const show = () => done.current?.scrollIntoView({ block: "start" });
+    show();
+    const timers = [80, 400, 1000].map((ms) => setTimeout(show, ms));
+    return () => timers.forEach(clearTimeout);
+  }, [result]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
@@ -111,6 +119,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const updating = choice === updateChoice;
   const latest = useRef("");
+  const done = useRef<HTMLDivElement>(null);
 
   const lookup = config.lookup === "directory";
   const lookupName = config.lookupField ?? "membership";
@@ -345,7 +354,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     const complaint = config.prefix === "CMP" || config.prefix === "SUG"; // both get a reference number and a pop-up
     if (config.prefix === "CAR" && result.sent) {
       return (
-        <div className="pc-card pc-success" role="status">
+        <div className="pc-card pc-success" role="status" ref={done} style={{ scrollMarginTop: 110 }}>
           <span className="pc-icon pc-icon-lg">
             <Icon name="check" size={26} />
           </span>
@@ -362,7 +371,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     // a membership application is always taken by the server and emailed from there: the visitor gets the PDF, never a text file
     const handled = result.sent || Boolean(result.pdf);
     return (
-      <div className="pc-card pc-success" role="status">
+      <div className="pc-card pc-success" role="status" ref={done} style={{ scrollMarginTop: 110 }}>
         {complaint && result.sent && <RefPopup reference={result.ref} kind={config.kind} />}
         <span className="pc-icon pc-icon-lg">
           <Icon name={handled ? "check" : "mail"} size={26} />
