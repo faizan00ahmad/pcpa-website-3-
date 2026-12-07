@@ -9,4 +9,7 @@ const december7Video = { src: "/video/hero-2026-12-07.mp4", poster: "/video/hero
 
 const december7bVideo = { src: "/video/hero-2026-12-07b.mp4", poster: "/video/hero-2026-12-07b-poster.jpg" }; // 848x478, 46 s
 
-export const heroVideo = december7bVideo;
+// the same video, cleaned and sharpened, upscaled to 1280x720
+const december7cVideo = { src: "/video/hero-2026-12-07c.mp4", poster: "/video/hero-2026-12-07c-poster.jpg" }; // 1280x720, 46 s
+
+export const heroVideo = december7cVideo;
