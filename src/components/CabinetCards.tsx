@@ -2,7 +2,7 @@ import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import type { Person } from "@/content/people";
 
-/** Horizontal cabinet cards: portrait photo, name and position, then the member's company, address and website. */
+/** Horizontal cabinet cards: portrait photo, name and position, then the member's company and address (the website is not shown). */
 export function CabinetCards({ people }: { people: Person[] }) {
   return (
     <ul className="pc-cab" aria-label="Cabinet">
@@ -23,14 +23,6 @@ export function CabinetCards({ people }: { people: Person[] }) {
               {p.address && (
                 <li>
                   <Icon name="pin" size={16} /> <span>{p.address}</span>
-                </li>
-              )}
-              {p.web && (
-                <li>
-                  <Icon name="external" size={16} />
-                  <a href={`https://${p.web}`} target="_blank" rel="noopener noreferrer">
-                    {p.web}
-                  </a>
                 </li>
               )}
             </ul>

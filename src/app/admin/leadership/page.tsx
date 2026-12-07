@@ -50,7 +50,7 @@ export default async function LeadershipAdmin() {
               <input id={`cab_org_${i}`} name={`cab_org_${i}`} defaultValue={p?.org} maxLength={200} />
               <label htmlFor={`cab_address_${i}`}>Address (optional)</label>
               <input id={`cab_address_${i}`} name={`cab_address_${i}`} defaultValue={p?.address} maxLength={300} />
-              <label htmlFor={`cab_web_${i}`}>Website (optional, without https://)</label>
+              <label htmlFor={`cab_web_${i}`}>Website (optional, not shown on the website)</label>
               <input id={`cab_web_${i}`} name={`cab_web_${i}`} defaultValue={p?.web} maxLength={200} />
               <label htmlFor={`cab_image_${i}_file`}>Photo (JPG, PNG or WebP, up to 5 MB){p ? " – leave empty to keep the current one" : ""}</label>
               {p && <img className="adm-preview" src={p.image} alt={`Photo of ${p.name}`} />}
