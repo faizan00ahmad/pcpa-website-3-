@@ -29,6 +29,9 @@ export default async function Home() {
   // Office administration: the Secretariat contacts that have a photo. A plain placeholder stands in until a Legal Advisor is added in Settings.
   const officeAdmin: { title: string; name?: string; image?: string }[] = officeKeys.flatMap((k) => settings.offices[k].contacts.filter((c) => c.photo).map((c) => ({ title: c.role, name: c.name, image: c.photo })));
   if (!officeAdmin.some((p) => p.title === "Legal Advisor")) officeAdmin.push({ title: "Legal Advisor", name: "Zulqarnain Pervaiz", image: "/images/members/zulqarnain-pervaiz.jpg" });
+  // the Executive Director sits in the middle
+  const ed = officeAdmin.findIndex((p) => p.title === "Executive Director");
+  if (ed >= 0 && officeAdmin.length > 2) officeAdmin.splice(Math.floor(officeAdmin.length / 2), 0, ...officeAdmin.splice(ed, 1));
   const latest = documents.filter((d) => d.status === "Latest").slice(0, 3);
   return (
     <>
