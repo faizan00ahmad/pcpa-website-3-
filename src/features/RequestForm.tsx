@@ -359,13 +359,15 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
         </div>
       );
     }
+    // a membership application is always taken by the server and emailed from there: the visitor gets the PDF, never a text file
+    const handled = result.sent || Boolean(result.pdf);
     return (
       <div className="pc-card pc-success" role="status">
         {complaint && result.sent && <RefPopup reference={result.ref} kind={config.kind} />}
         <span className="pc-icon pc-icon-lg">
-          <Icon name={result.sent ? "check" : "mail"} size={26} />
+          <Icon name={handled ? "check" : "mail"} size={26} />
         </span>
-        <h2 className="pc-h3">{result.sent ? `${config.kind} sent to the Secretariat` : `One more step: send your ${config.kind.toLowerCase()}`}</h2>
+        <h2 className="pc-h3">{handled ? `${config.kind} sent to the Secretariat` : `One more step: send your ${config.kind.toLowerCase()}`}</h2>
         {result.pre && (
           <>
             <p>Your pre-membership reference number is</p>
@@ -384,7 +386,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
         <button type="button" className="pc-textlink pc-copy" onClick={() => copy(result.ref)}>
           {copied ? "Copied" : "Copy reference"}
         </button>
-        {result.sent ? (
+        {handled ? (
           <p className="pc-muted">Keep this number. Quote it when you contact the Secretariat about this {config.kind.toLowerCase()}.{mustEmail && " Email any supporting files to the Secretariat, quoting this number."}</p>
         ) : (
           <>
