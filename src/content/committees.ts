@@ -107,6 +107,7 @@ export const committees: Committee[] = [
       "Haji Saeed|Ali Akbar Enterprises (Pvt.) Ltd|Lahore",
       "Zeeshan Zulfiqar|N.F Biotech|Multan",
       "Rana Zafar Iqbal|Ajwa Agro|Lahore",
+      "Saleem Nasir|Plus International|Multan",
       "Qamar Khan|Sky Agro Chemical|Lahore",
       "Muhammad Ashraf|Royal Agro Chemicals|Lahore",
       "Kashif Arif|Agro Guard Chemicals|Lahore",

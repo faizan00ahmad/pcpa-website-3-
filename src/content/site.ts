@@ -41,7 +41,6 @@ export const offices = {
     contacts: [
       { name: "Muhammad Ali Raza", role: "Secretary General", phone: "0347-1415161", photo: "/images/members/white-ali-raza.jpg" },
       { name: "Mubashir Ali", role: "Office Secretary, Multan", phone: "0310-8571208" },
-      { name: "Zulqarnain Pervaiz", role: "Legal Advisor", phone: "0344-7062952", photo: "/images/members/zulqarnain-pervaiz.jpg" },
     ],
   },
   lahore: {
