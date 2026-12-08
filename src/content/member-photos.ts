@@ -81,6 +81,7 @@ const rows: [string, string, string][] = [
   ["aftabahmedsheikh aftabahmadsheikh aftabahmadsh aftabahmedsh", "uaq", "/images/members/aftab-ahmad-sheikh.jpg"],
   ["aftabahmedsheikh aftabahmadsheikh aftabahmadsh aftabahmedsh", "solex", "/images/members/aftab-ahmad-sheikh.jpg"],
   ["drwasimakhtar wasimakhtar", "ayancrop", "/images/members/wasim-akhtar.jpg"],
+  ["tahirmahmood tahirmehmood", "agras", "/images/members/tahir-mahmood.jpg"],
   ["asifiqbaldahar asifiqbaldar", "greenly", "/images/members/asif-iqbal-dahar.jpg"],
   ["drshakilahmad drmshakilahmad drmuhammadshakilahmad mshakilahmad muhammadshakilahmad drmshakeelahmad mshakeelahmad", "solaragro", "/images/members/shakil-ahmad.jpg"],
   ["drabdulsattarshahid abdulsattarshahid", "welcare", "/images/members/abdul-sattar-shahid.jpg"],
