@@ -309,7 +309,7 @@
 .pc-hero h1 { max-width: 9ch; font-size: clamp(2.8rem, 6vw, 5rem); }
 .pc-hero-photo { aspect-ratio: 16 / 9; position: relative; }
 .pc-herovideo { position: absolute; inset: 0; }
-.pc-herovideo-el { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; background: var(--bg-alt); }
+.pc-herovideo-el { width: 100%; height: 100%; object-fit: cover; object-position: 100% 100%; display: block; background: var(--bg-alt); }
 .pc-herovideo-btn { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(0, 0, 0, 0.42); color: #fff; font-size: 0.8rem; cursor: pointer; }
 .pc-herovideo-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .pc-social { display: flex; gap: 10px; margin-top: 16px; }
@@ -339,8 +339,14 @@
 .pc-hero-full .pc-btn-glass { color: #fff; background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.5); }
 .pc-hero-full .pc-btn-glass:hover { background: rgba(255, 255, 255, 0.3); }
 .pc-hero-full .pc-herovideo-btn { right: 20px; bottom: auto; top: 96px; }
+/* Phones and tablets: the whole 16:9 video (the map is in its bottom-right corner) with the buttons in a dark panel under it */
+@media (max-width: 1040px) {
+  .pc-hero-full { display: block; height: auto; margin-top: -76px; padding-top: 84px; }
+  .pc-hero-full .pc-herovideo { position: relative; inset: auto; z-index: 0; aspect-ratio: 16 / 9; }
+  .pc-hero-shade { display: none; }
+  .pc-hero-content { padding-block: 22px 28px; }
+}
 @media (max-width: 760px) {
-  .pc-hero-full { height: clamp(420px, 66svh, 640px); margin-top: -76px; }
   .pc-hero-full .pc-hero-cta { flex-direction: column; align-items: center; width: 100%; max-width: 340px; }
   .pc-hero-full .pc-hero-cta .pc-btn { width: 100%; justify-content: center; }
   .pc-hero-full .pc-herovideo-btn { top: 84px; }
@@ -929,3 +935,16 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-prof-photo:has(img), .pc-person-photo:has(img), .pc-cab-photo, .pc-chair-photo, .pc-chair-hero-photo, .pc-chief-mark { background: #fff; }
 /* hover zoom grows from the top, so the face never moves out of the frame */
 .pc-prof-photo img, .pc-person-photo img, .pc-cab-photo img, .pc-chair-photo img { transform-origin: 50% 30%; }
+
+/* Drop-down menus: sit right under the (shorter) bar and keep a hover bridge, so moving from "Leadership" down to "Core Committees" never closes them */
+@media (min-width: 1041px) {
+  .pc-dropdown { top: 92px; }
+  .pc-dropdown::before { top: -14px; height: 14px; }
+}
+
+/* Purpose panel (Core Committees, Specialized Committees, Secretariat): set apart from the cards below it */
+.pc-purpose { position: relative; margin: 6px 0 clamp(36px, 6vw, 56px); padding: clamp(20px, 3vw, 30px) clamp(20px, 3.5vw, 36px) clamp(20px, 3vw, 28px) clamp(24px, 4vw, 40px); border-radius: 24px; background: var(--glass-in); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shadow), var(--glass-spec); overflow: hidden; }
+.pc-purpose::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 5px; border-radius: 0 6px 6px 0; background: linear-gradient(to bottom, var(--accent), color-mix(in srgb, var(--accent) 35%, transparent)); }
+.pc-purpose-label { margin: 0 0 10px; display: inline-flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.pc-purpose-label::after { content: ""; width: 44px; height: 2px; border-radius: 2px; background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.pc-purpose-text { margin: 0; max-width: 78ch; font-size: clamp(1.02rem, 1.6vw, 1.18rem); line-height: 1.75; color: var(--fg); }

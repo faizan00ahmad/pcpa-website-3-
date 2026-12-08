@@ -2,7 +2,7 @@
  * The video behind the home page hero. Both sets of files are in public/video.
  * To switch back, change the last line to `// The 20 November film, re-encoded from the 1080p original (the earlier 720p file had been squeezed to 0.8 Mbps and looked soft).
 // hd: 1920x1080 for large screens; sd: 1280x720 for phones, tablets and slow connections; poster: shown at once while the video loads.
-export const heroVideo = { hd: "/video/hero-hd.mp4", sd: "/video/hero-sd.mp4", poster: "/video/hero-poster-hd.jpg" };` (or december2026Video).
+const heroVideo20Nov = { hd: "/video/hero-hd.mp4", sd: "/video/hero-sd.mp4", poster: "/video/hero-poster-hd.jpg" };` (or december2026Video).
  */
 export const previousHeroVideo = { src: "/video/hero.mp4", poster: "/video/hero-poster.jpg" }; // 1280x720, 65 s
 export const december2026Video = { src: "/video/hero-2026-12.mp4", poster: "/video/hero-2026-12-poster.jpg" }; // 848x478, 46 s
@@ -22,4 +22,8 @@ const december7fVideo = { src: "/video/hero-2026-12-07f.mp4", poster: "/video/he
 
 // The 20 November film, re-encoded from the 1080p original (the earlier 720p file had been squeezed to 0.8 Mbps and looked soft).
 // hd: 1920x1080 for large screens; sd: 1280x720 for phones, tablets and slow connections; poster: shown at once while the video loads.
-export const heroVideo = { hd: "/video/hero-hd.mp4", sd: "/video/hero-sd.mp4", poster: "/video/hero-poster-hd.jpg" };
+const heroVideo20Nov = { hd: "/video/hero-hd.mp4", sd: "/video/hero-sd.mp4", poster: "/video/hero-poster-hd.jpg" };
+
+// The 8 December Secretariat tour (848x478 source, upscaled to 720p). It carries a Pakistan map in its bottom-right corner, so the page keeps that corner in view.
+export const heroVideo = { hd: "/video/hero-map.mp4", sd: "/video/hero-map.mp4", poster: "/video/hero-map-poster.jpg" };
+export { heroVideo20Nov };

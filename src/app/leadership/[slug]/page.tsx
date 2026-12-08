@@ -32,6 +32,18 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   secretariat: { title: "Secretariat", subtitle: "Offices, services and requests" },
 };
 
+/** The Purpose panel shown above the cards on the Core Committees, Specialized Committees and Secretariat pages. */
+function Purpose({ text }: { text: string }) {
+  return (
+    <section className="pc-purpose" aria-labelledby="pc-purpose-title">
+      <p id="pc-purpose-title" className="pc-purpose-label">
+        Purpose
+      </p>
+      <p className="pc-purpose-text">{text}</p>
+    </section>
+  );
+}
+
 /** The Purpose text of the three pages, as supplied by PCPA. */
 const purposes: Record<string, string> = {
   "core-committees":
@@ -90,8 +102,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
 
       {(slug === "core-committees" || slug === "specialized-committees") && (
         <>
-          <h2 className="pc-h2">Purpose</h2>
-          <p className="pc-lead">{purposes[slug]}</p>
+          <Purpose text={purposes[slug]} />
           <CommitteeList group={slug === "core-committees" ? "main" : "other"} />
           {committees.notice && <Notice>{committees.notice}</Notice>}
         </>
@@ -105,8 +116,7 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
 
       {slug === "secretariat" && (
         <>
-          <h2 className="pc-h2">Purpose</h2>
-          <p className="pc-lead">{purposes.secretariat}</p>
+          <Purpose text={purposes.secretariat} />
           <div className="pc-offices">
             {officeKeys.map((k) => offices[k]).map((o) => (
               <section key={o.name} className="pc-office">
