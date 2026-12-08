@@ -10,7 +10,6 @@ import { RequestForm } from "@/features/RequestForm";
 import { requestForm } from "@/features/forms";
 import { ECTable } from "@/features/ECTable";
 import { portraitOf } from "@/lib/committees";
-import { termLabel } from "@/lib/dates";
 import { getCommittees, getExecutive } from "@/lib/server/committees";
 import { getLeadership } from "@/lib/server/leadership";
 import { ChairmenCatalog } from "@/components/ChairmenCatalog";
@@ -28,9 +27,19 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   cabinet: { title: "Cabinet", subtitle: "Office bearers of the current term" },
   "executive-committee": { title: "Executive Committee", subtitle: "Members elected for the current term" },
   "core-committees": { title: "Core Committees", subtitle: "The main committees of the Association" },
-  "other-committees": { title: "Other Committees", subtitle: "Other approved committees of the Association" },
+  "specialized-committees": { title: "Specialized Committees", subtitle: "Specialized committees of the Association" },
   "former-chairmen": { title: "Former Chairmen", subtitle: "From the first elected Chairman to today" },
   secretariat: { title: "Secretariat", subtitle: "Offices, services and requests" },
+};
+
+/** The Purpose text of the three pages, as supplied by PCPA. */
+const purposes: Record<string, string> = {
+  "core-committees":
+    "PCPA's Core Committees strengthen the Association's governance through dedicated oversight of human resources, information technology, finance and legal affairs. They promote accountability, improve internal systems and support effective services for members.",
+  "specialized-committees":
+    "PCPA's Specialized Committees bring together industry expertise to address emerging challenges and advance agricultural development. Their work supports technical progress, strategic planning, resource mobilisation, digital innovation and value addition for the benefit of members and Pakistan's agricultural sector.",
+  secretariat:
+    "The PCPA Secretariat serves as the Association's administrative centre, connecting its leadership, committees and members. Through its Multan Head Office and Lahore Office, it manages daily operations, coordinates meetings and correspondence, maintains records and supports the implementation of the Association's decisions.",
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -41,9 +50,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function LeadershipPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   if (slug === "committees") redirect("/leadership/core-committees");
+  if (slug === "other-committees") redirect("/leadership/specialized-committees");
   const meta = pages[slug];
   if (!meta) notFound();
-  const [{ cabinet, term }, committees, executive] = await Promise.all([getLeadership(), getCommittees(), getExecutive()]);
+  const [{ cabinet }, committees, executive] = await Promise.all([getLeadership(), getCommittees(), getExecutive()]);
   const withPhotos = (list: typeof executive.corporate) => list.map((m) => ({ ...m, photo: portraitOf(committees.portraits, m.person, m.company) }));
   const { offices } = await getSettings();
 
@@ -78,9 +88,10 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
         </>
       )}
 
-      {(slug === "core-committees" || slug === "other-committees") && (
+      {(slug === "core-committees" || slug === "specialized-committees") && (
         <>
-          <p className="pc-lead">Choose a committee to see its convener and members for the {termLabel(term)} term.</p>
+          <h2 className="pc-h2">Purpose</h2>
+          <p className="pc-lead">{purposes[slug]}</p>
           <CommitteeList group={slug === "core-committees" ? "main" : "other"} />
           {committees.notice && <Notice>{committees.notice}</Notice>}
         </>
@@ -94,7 +105,8 @@ export default async function LeadershipPage({ params }: { params: Promise<{ slu
 
       {slug === "secretariat" && (
         <>
-          <p className="pc-lead">The PCPA Secretariat runs the Association&apos;s day-to-day work from two offices. Call the person below or send a request.</p>
+          <h2 className="pc-h2">Purpose</h2>
+          <p className="pc-lead">{purposes.secretariat}</p>
           <div className="pc-offices">
             {officeKeys.map((k) => offices[k]).map((o) => (
               <section key={o.name} className="pc-office">

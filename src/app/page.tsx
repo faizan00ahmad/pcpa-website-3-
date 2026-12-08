@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { preload } from "react-dom";
 import Link from "next/link";
 import { Icon, type IconName } from "@/components/Icon";
 import { GalleryStrip } from "@/components/GalleryStrip";
@@ -24,6 +25,7 @@ const tiles: { href: string; icon: IconName; tone?: "dark" | "accent"; wide?: bo
 ];
 
 export default async function Home() {
+  preload(heroVideo.poster, { as: "image", fetchPriority: "high" }); // the poster is the first thing painted, so it is fetched first
   const [documents, news, { cabinet }, settings, words] = await Promise.all([getDocuments(), getNews(), getLeadership(), getSettings(), getPages()]);
   const services = tiles.map((t, i) => ({ ...t, ...words.homeTiles[i] }));
   // Office administration: the Secretariat contacts that have a photo. A plain placeholder stands in until a Legal Advisor is added in Settings.

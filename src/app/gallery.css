@@ -290,12 +290,26 @@
 .pc-nav-link::before { inset: 25px 1px; }
 .pc-brand img { width: 80px; height: 80px; border-radius: 20px; background: #fff; padding: 3px; box-shadow: 0 4px 16px rgba(14, 70, 45, 0.22); }
 .pc-localnav { top: 100px; }
+/* The logo stands free on the left; only the menu and buttons sit in the (narrower) glass bar */
+.pc-header-in { max-width: 1020px; gap: 28px; padding: 0 12px 0 14px; }
+.pc-header-in::before { inset: 15px 0 15px 106px; }
+.pc-nav-link { height: 62px; padding: 0 11px; }
+.pc-nav-link::before { inset: 11px 1px; }
+@media (max-width: 1040px) {
+  .pc-header-in { gap: 12px; }
+  .pc-header-in::before { inset: 15px 0 15px auto; width: 148px; }
+  .pc-nav-link { height: auto; padding: 15px 4px; }
+  .pc-nav-link::before { display: none; }
+}
+@media (max-width: 760px) {
+  .pc-header-in::before { inset: 7px 0 7px auto; }
+}
 .pc-footer-brand .pc-brand img { width: 72px; height: 72px; }
 .pc-hero-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); }
 .pc-hero h1 { max-width: 9ch; font-size: clamp(2.8rem, 6vw, 5rem); }
 .pc-hero-photo { aspect-ratio: 16 / 9; position: relative; }
 .pc-herovideo { position: absolute; inset: 0; }
-.pc-herovideo-el { width: 100%; height: 100%; object-fit: cover; display: block; background: var(--bg-alt); }
+.pc-herovideo-el { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; display: block; background: var(--bg-alt); }
 .pc-herovideo-btn { position: absolute; right: 14px; bottom: 14px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.5); background: rgba(0, 0, 0, 0.42); color: #fff; font-size: 0.8rem; cursor: pointer; }
 .pc-herovideo-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .pc-social { display: flex; gap: 10px; margin-top: 16px; }
@@ -316,7 +330,7 @@
 }
 
 /* ---------- Full-width hero video (text and buttons at the bottom) ---------- */
-.pc-hero-full { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; min-height: min(100svh, 860px); margin-top: -92px; padding: 0; background: #0b1a12; color: #fff; }
+.pc-hero-full { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: flex-end; height: clamp(420px, 70svh, 780px); margin-top: -92px; padding: 0; background: #0b1a12; color: #fff; }
 .pc-hero-full .pc-herovideo { z-index: -2; }
 .pc-hero-shade { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top, rgba(4, 18, 11, 0.6) 0%, rgba(4, 18, 11, 0.18) 30%, rgba(4, 18, 11, 0) 50%); }
 .pc-hero-content { padding-block: 0 clamp(28px, 6vh, 56px); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
@@ -326,7 +340,7 @@
 .pc-hero-full .pc-btn-glass:hover { background: rgba(255, 255, 255, 0.3); }
 .pc-hero-full .pc-herovideo-btn { right: 20px; bottom: auto; top: 96px; }
 @media (max-width: 760px) {
-  .pc-hero-full { min-height: 82svh; margin-top: -76px; }
+  .pc-hero-full { height: clamp(420px, 66svh, 640px); margin-top: -76px; }
   .pc-hero-full .pc-hero-cta { flex-direction: column; align-items: center; width: 100%; max-width: 340px; }
   .pc-hero-full .pc-hero-cta .pc-btn { width: 100%; justify-content: center; }
   .pc-hero-full .pc-herovideo-btn { top: 84px; }
