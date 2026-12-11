@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { site } from "@/content/site";
 import { attachmentsOf } from "@/features/attachments";
 import { applyConfirmation, updateChoice } from "@/features/forms";
 import { senderEmail } from "../contact";
@@ -54,7 +55,7 @@ function subjectOf(s: Submission): string {
 function linesOf(s: Submission): [string, string][] {
   const fields = formFor(s.ref.split("-")[1])?.fields ?? [];
   const rows: [string, string][] = [];
-  if (s.data.pre_ref) rows.push(["Pre-membership reference", s.data.pre_ref]);
+  if (s.data.pre_ref) rows.push(["Application reference number", s.data.pre_ref]);
   for (const f of fields) {
     if (f.type === "file") continue;
     const value = s.data[f.name];
@@ -106,10 +107,10 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   page.drawText(printable(title), { x: 50, y, size: 12, font: bold });
   y -= 16;
   if (s.data.pre_ref) {
-    page.drawText(`Pre-membership reference: ${s.data.pre_ref}`, { x: 50, y: y - 6, size: 15, font: bold, color: green });
+    page.drawText(`Application reference number: ${s.data.pre_ref}`, { x: 50, y: y - 6, size: 15, font: bold, color: green });
     y -= 30;
   }
-  page.drawText(`Reference ${s.ref} · received ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
+  page.drawText(`${s.data.pre_ref ? "Received" : `Reference ${s.ref} · received`} ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
   y -= 20;
   if (s.ref.split("-")[1] === "MEM") {
     for (const line of wrap(applyConfirmation, 495, 10)) {
@@ -118,7 +119,7 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     }
   }
   y -= 10;
-  for (const [label, value] of linesOf(s).filter(([label]) => label !== "Pre-membership reference")) {
+  for (const [label, value] of linesOf(s).filter(([label]) => label !== "Application reference number")) {
     const left = wrap(label, 150, 9.5);
     const right = wrap(value, 325, 10);
     const rows = Math.max(left.length, right.length);
@@ -216,31 +217,49 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     if (!s || !/^[^\s@]+@[^\s@]+$/.test(address)) return false;
     const to = process.env.MAIL_TEST_TO || address;
     const title = subjectOf(s).split(" - ")[0];
+    const reference = s.data.pre_ref || s.ref;
+    const name = s.data.person || "Applicant";
+    const details = linesOf(s).filter(([label]) => label !== "Application reference number" && !label.startsWith("I confirm"));
+    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const text = [
+      `Dear ${name},`,
+      "",
+      "Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA).",
+      "",
+      `Application reference number: ${reference}`,
+      "",
+      applyConfirmation,
+      "",
+      "Application summary",
+      ...details.map(([label, value]) => `  ${label}: ${value}`),
+      "",
+      "A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.",
+      "",
+      "Kind regards,",
+      "PCPA Secretariat",
+      "Pakistan Crop Protection Association",
+      `${site.phone} | ${site.email}`,
+    ].join("\n");
+    const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1d2b24;max-width:600px;margin:0 auto;line-height:1.55">
+<div style="background:#0b4a2f;color:#fff;padding:18px 24px;border-radius:10px 10px 0 0"><div style="font-size:18px;font-weight:700">Pakistan Crop Protection Association</div><div style="font-size:13px;opacity:.85">Membership application</div></div>
+<div style="border:1px solid #d6e2dc;border-top:0;padding:24px;border-radius:0 0 10px 10px">
+<p style="margin-top:0">Dear ${esc(name)},</p>
+<p>Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA).</p>
+<div style="background:#eef6f1;border-left:4px solid #0b4a2f;padding:12px 16px;margin:18px 0"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#4b6358">Application reference number</div><div style="font-size:20px;font-weight:700;color:#0b4a2f">${esc(reference)}</div></div>
+<p>${esc(applyConfirmation)}</p>
+<h3 style="font-size:15px;margin:22px 0 8px;color:#0b4a2f">Application summary</h3>
+<table style="border-collapse:collapse;width:100%;font-size:14px">${details.map(([label, value]) => `<tr><td style="padding:6px 10px 6px 0;border-bottom:1px solid #e4ece7;color:#4b6358;vertical-align:top;width:38%">${esc(label)}</td><td style="padding:6px 0;border-bottom:1px solid #e4ece7">${esc(value)}</td></tr>`).join("")}</table>
+<p style="margin-top:20px">A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.</p>
+<p style="margin-bottom:0">Kind regards,<br><strong>PCPA Secretariat</strong><br>Pakistan Crop Protection Association<br><span style="color:#4b6358">${esc(site.phone)} &middot; ${esc(site.email)}</span></p>
+</div></div>`;
     await nodemailer.createTransport(config.transport).sendMail({
       from: { name: "Pakistan Crop Protection Association", address: config.from },
       to,
       replyTo: config.to,
-      subject: `Your ${title.toLowerCase()} - ${[s.data.pre_ref, s.ref].filter(Boolean).join(" - ")}`,
-      text: [
-        `Dear ${s.data.person || "Applicant"},`,
-        "",
-        "Thank you for applying for membership of the Pakistan Crop Protection Association.",
-        "",
-        applyConfirmation,
-        "",
-        ...(s.data.pre_ref ? [`Pre-membership reference: ${s.data.pre_ref}`] : []),
-        `Reference: ${s.ref}`,
-        "",
-        "Your details:",
-        ...linesOf(s)
-          .filter(([label]) => label !== "Pre-membership reference")
-          .map(([label, value]) => `${label}: ${value}`),
-        "",
-        "Your application is attached as a PDF. Keep the reference numbers and quote them when you contact the Secretariat.",
-        "",
-        "Pakistan Crop Protection Association",
-      ].join("\n"),
-      attachments: [{ filename: `${s.data.pre_ref || s.ref}.pdf`, content: await pdfOf(s, title) }],
+      subject: `Application received - PCPA Membership - ${reference}`,
+      text,
+      html,
+      attachments: [{ filename: `${reference}.pdf`, content: await pdfOf(s, title) }],
     });
     return true;
   } catch (error) {

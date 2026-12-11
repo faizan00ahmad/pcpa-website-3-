@@ -89,7 +89,7 @@ export const applyForm: FormConfig = {
 
 /** Shown after a membership application is sent: on the screen, in the PDF and in the applicant's email. */
 export const applyConfirmation =
-  "Your application has been sent to the PCPA Secretariat. Your relevant coordinator will contact you regarding the membership. The PCPA Secretariat and the relevant coordinator will contact you shortly.";
+  "Your application has been received by the PCPA Secretariat. Your relevant coordinator will contact you about your membership, and the Secretariat will also be in touch shortly.";
 
 export const renewChoice = "Renew membership";
 export const updateChoice = "Update company details";

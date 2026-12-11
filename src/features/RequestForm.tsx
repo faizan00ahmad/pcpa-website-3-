@@ -308,7 +308,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       ref = makeRef(config.prefix);
     }
     setBusy(false);
-    const lines = [...(pre ? [`Pre-membership reference: ${pre}`] : []), `Reference: ${ref}`, `Type: ${config.kind}`, "", ...details];
+    const lines = [...(pre ? [`Application reference number: ${pre}`] : []), `Reference: ${ref}`, `Type: ${config.kind}`, "", ...details];
     const records = readStore<StoredRecord[]>(RECORDS_KEY, []);
     writeStore(RECORDS_KEY, [{ ref, kind: config.kind, createdAt: new Date().toISOString(), status: "Received", summary, sent, contact: values.email || values.contact || values.mobile }, ...records].slice(0, 50));
     // the subject says what it is: application, renewal or update
@@ -354,7 +354,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     const complaint = config.prefix === "CMP" || config.prefix === "SUG"; // both get a reference number and a pop-up
     if (config.prefix === "CAR" && result.sent) {
       return (
-        <div className="pc-card pc-success" role="status" ref={done} style={{ scrollMarginTop: 110 }}>
+        <div className="pc-card pc-success" role="status" ref={done} style={{ scrollMarginTop: 170 }}>
           <span className="pc-icon pc-icon-lg">
             <Icon name="check" size={26} />
           </span>
@@ -370,22 +370,27 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     }
     // a membership application is always taken by the server and emailed from there: the visitor gets the PDF, never a text file
     const handled = result.sent || Boolean(result.pdf);
+    // a membership application shows one number only: the application reference
+    const single = config.prefix === "MEM" && handled && Boolean(result.pre);
     return (
-      <div className="pc-card pc-success" role="status" ref={done} style={{ scrollMarginTop: 110 }}>
+      <div className="pc-card pc-success" role="status" ref={done} style={{ scrollMarginTop: 170 }}>
         {complaint && result.sent && <RefPopup reference={result.ref} kind={config.kind} />}
         <span className="pc-icon pc-icon-lg">
           <Icon name={handled ? "check" : "mail"} size={26} />
         </span>
-        <h2 className="pc-h3">{handled ? `${config.kind} sent to the Secretariat` : `One more step: send your ${config.kind.toLowerCase()}`}</h2>
-        {result.pre && (
+        <h2 className="pc-h3">{single ? "Thank you for applying" : handled ? `${config.kind} sent to the Secretariat` : `One more step: send your ${config.kind.toLowerCase()}`}</h2>
+        {single ? (
           <>
-            <p>Your pre-membership reference number is</p>
+            <p>Your application reference number is</p>
             <p className="pc-ref">{result.pre}</p>
+            <p className="pc-muted">{applyConfirmation}</p>
+          </>
+        ) : (
+          <>
+            <p>Your reference number is</p>
+            <p className="pc-ref">{result.ref}</p>
           </>
         )}
-        <p>Your reference number is</p>
-        <p className="pc-ref">{result.ref}</p>
-        {config.prefix === "MEM" && handled && <p className="pc-muted">{applyConfirmation}</p>}
         {result.pdf && (
           <div className="pc-actions">
             <button type="button" className="pc-btn pc-btn-primary" onClick={() => downloadPdf(result.pdf!, result.pre ?? result.ref)}>
@@ -393,11 +398,11 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
             </button>
           </div>
         )}
-        <button type="button" className="pc-textlink pc-copy" onClick={() => copy(result.ref)}>
+        <button type="button" className="pc-textlink pc-copy" onClick={() => copy(single ? result.pre! : result.ref)}>
           {copied ? "Copied" : "Copy reference"}
         </button>
         {handled ? (
-          <p className="pc-muted">Keep this number. Quote it when you contact the Secretariat about this {config.kind.toLowerCase()}.{mustEmail && " Email any supporting files to the Secretariat, quoting this number."}</p>
+          <p className="pc-muted">{single ? "Keep this number and quote it whenever you contact the Secretariat." : `Keep this number. Quote it when you contact the Secretariat about this ${config.kind.toLowerCase()}.`}{mustEmail && " Email any supporting files to the Secretariat, quoting this number."}</p>
         ) : (
           <>
             <p className="pc-muted">
