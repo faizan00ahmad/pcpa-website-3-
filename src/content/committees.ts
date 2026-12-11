@@ -104,7 +104,7 @@ export const committees: Committee[] = [
       "Syed Tasawar Hussain|Suncrop Pesticides|Multan",
       "Malik Zia Ullah|Kanzo Ag|Multan",
       "Muhammad Musaddiq Ahmad Khan|Yaqoob Group|Multan",
-      "Haji Saeed|Ali Akbar Enterprises (Pvt.) Ltd|Lahore",
+      "Muhammad Saeed|Ali Akbar Enterprises (Pvt.) Ltd|Lahore",
       "Zeeshan Zulfiqar|N.F Biotech|Multan",
       "Rana Zafar Iqbal|Ajwa Agro|Lahore",
       "Saleem Nasir|Plus International|Multan",

@@ -24,6 +24,9 @@ const december7fVideo = { src: "/video/hero-2026-12-07f.mp4", poster: "/video/he
 // hd: 1920x1080 for large screens; sd: 1280x720 for phones, tablets and slow connections; poster: shown at once while the video loads.
 const heroVideo20Nov = { hd: "/video/hero-hd.mp4", sd: "/video/hero-sd.mp4", poster: "/video/hero-poster-hd.jpg" };
 
-// The 8 December Secretariat tour (848x478 source, upscaled to 720p). It carries a Pakistan map in its bottom-right corner, so the page keeps that corner in view.
-export const heroVideo = { hd: "/video/hero-map.mp4", sd: "/video/hero-map.mp4", poster: "/video/hero-map-poster.jpg" };
+// The complete Secretariat tour with the Pakistan map (1080p source, 37 s). The map sits at the bottom-left of the picture, so the page keeps that corner in view.
+// hd: 1920x1080 for large screens; sd: 1280x720 for phones, tablets and slow connections; poster: shown at once while the video loads.
+export const heroVideo = { hd: "/video/hero-kashmir-hd.mp4", sd: "/video/hero-kashmir-sd.mp4", poster: "/video/hero-kashmir-poster.jpg" };
+// the 8 December tour with the map at the bottom-right, kept in case it is needed again
+export const heroVideo8Dec = { hd: "/video/hero-map.mp4", sd: "/video/hero-map.mp4", poster: "/video/hero-map-poster.jpg" };
 export { heroVideo20Nov };

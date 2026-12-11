@@ -31,10 +31,17 @@ export function summaryOf(data: Record<string, string>, kind: string) {
   return (data.subject || data.company || data.person || kind).slice(0, 80);
 }
 
-/** The next pre-membership reference: PCPA-PRE-001, PCPA-PRE-002 and so on. */
+/**
+ * A pre-membership reference that is never repeated: PCPA-PRE-261211-4821 (date, then 4 random digits).
+ * It does not count saved rows, so it stays unique even if the database is ever emptied (a counter would start again at 001).
+ */
 async function nextPreRef(client: Awaited<ReturnType<typeof db>>): Promise<string> {
-  const r = (await client.execute("SELECT MAX(CAST(SUBSTR(json_extract(data, '$.pre_ref'), 10) AS INTEGER)) AS n FROM submissions WHERE json_extract(data, '$.pre_ref') IS NOT NULL")).rows[0];
-  return `PCPA-PRE-${String(Number(r?.n ?? 0) + 1).padStart(3, "0")}`;
+  const day = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", year: "2-digit", month: "2-digit", day: "2-digit" }).split("/").reverse().join("");
+  for (;;) {
+    const candidate = `PCPA-PRE-${day}-${randomInt(1000, 10000)}`;
+    const taken = (await client.execute({ sql: "SELECT 1 FROM submissions WHERE json_extract(data, '$.pre_ref') = ? LIMIT 1", args: [candidate] })).rows.length > 0;
+    if (!taken) return candidate;
+  }
 }
 
 export async function createSubmission(config: FormConfig, data: Record<string, string>): Promise<string> {

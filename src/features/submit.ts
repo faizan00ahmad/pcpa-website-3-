@@ -2,7 +2,7 @@
 
 /* Public server actions: receive a website form, and report the status of a reference number. */
 import { after } from "next/server";
-import { applicationPdf, mailSubmission } from "@/lib/server/mail";
+import { applicationPdf, mailApplicant, mailSubmission } from "@/lib/server/mail";
 import { attachmentError, type Attachment } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
 import { durableStorage } from "@/lib/server/db";
@@ -69,7 +69,11 @@ export async function submitForm(prefix: string, values: Record<string, string>,
     for (const a of saved) await removePrivate(a.file);
     throw error;
   }
-  after(() => mailSubmission(ref)); // emailed once the visitor has their answer
+  // emailed once the visitor has their answer; an applicant also gets their own copy
+  after(async () => {
+    await mailSubmission(ref);
+    if (config.prefix === "MEM") await mailApplicant(ref);
+  });
   if (config.prefix === "MEM") return { ref, durable: durableStorage(), pre: data.pre_ref, pdf: await applicationPdf(ref).catch(() => undefined) };
   return { ref, durable: durableStorage() };
 }

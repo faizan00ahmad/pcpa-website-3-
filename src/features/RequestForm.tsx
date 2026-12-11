@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { accept, attachmentError } from "@/features/attachments";
 import { lookupMember } from "@/features/member";
-import { renewChoice, updateChoice } from "@/features/forms";
+import { applyConfirmation, renewChoice, updateChoice } from "@/features/forms";
 import { submitForm } from "@/features/submit";
 import { formRecipients, mailto, makeRef, readStore, writeStore } from "@/lib/util";
 
@@ -385,6 +385,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
         )}
         <p>Your reference number is</p>
         <p className="pc-ref">{result.ref}</p>
+        {config.prefix === "MEM" && handled && <p className="pc-muted">{applyConfirmation}</p>}
         {result.pdf && (
           <div className="pc-actions">
             <button type="button" className="pc-btn pc-btn-primary" onClick={() => downloadPdf(result.pdf!, result.pre ?? result.ref)}>

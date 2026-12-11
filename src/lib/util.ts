@@ -23,7 +23,7 @@ export function writeStore<T>(key: string, value: T) {
 export const formRecipients = { to: "hr@pcpa.pk", cc: "secretarygeneral@pcpa.pk" };
 
 /** Build a mailto: link (to the Secretariat unless another address is given). */
-export function mailto(subject: string, lines: string[], to = "info@pcpa.pk", cc = "") {
+export function mailto(subject: string, lines: string[], to = "secretarygeneral@pcpa.pk", cc = "") {
   const body = lines.filter(Boolean).join("\n");
   return `mailto:${to}?${cc ? `cc=${cc}&` : ""}subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 }

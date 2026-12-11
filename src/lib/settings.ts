@@ -28,7 +28,7 @@ export const defaultSettings: Settings = {
   tagline: site.tagline,
   copyright: site.copyright,
   offices,
-  mailboxes: officialEmails.filter((m) => m.email !== site.email),
+  mailboxes: officialEmails,
   socials: {
     Facebook: socialLinks.find((s) => s.name === "Facebook")?.href ?? "",
     Instagram: socialLinks.find((s) => s.name === "Instagram")?.href ?? "",

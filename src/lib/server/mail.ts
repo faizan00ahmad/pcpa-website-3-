@@ -2,7 +2,7 @@ import "server-only";
 import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { attachmentsOf } from "@/features/attachments";
-import { updateChoice } from "@/features/forms";
+import { applyConfirmation, updateChoice } from "@/features/forms";
 import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
 import { db } from "./db";
@@ -12,14 +12,14 @@ import { formFor, getSubmission, type Submission } from "./submissions";
 /*
  * Emails every website form to HR with a copy to the Secretary General, through the PCPA mail server.
  * Settings come from .env.local (or the hosting control panel), never from the code:
- *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and optionally MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_TEST_TO.
+ *   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and optionally MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_CHIEF_COORDINATOR, MAIL_TEST_TO.
  * MAIL_TEST_TO sends everything to that one address only, for trying the setup safely.
  */
 
 const MAX_ATTACHED = 15 * 1024 * 1024; // many mail servers refuse more
 
 function settings() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_TEST_TO } = process.env;
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, MAIL_FROM, MAIL_TO, MAIL_CC, MAIL_TEST_TO, MAIL_CHIEF_COORDINATOR } = process.env;
   if (!SMTP_HOST || !SMTP_USER || !SMTP_PASS) return null;
   // No built-in recipients: a test copy of the site must never email the real people by accident.
   const to = MAIL_TEST_TO || MAIL_TO;
@@ -30,6 +30,8 @@ function settings() {
     from: MAIL_FROM || SMTP_USER,
     to,
     cc: MAIL_TEST_TO ? undefined : MAIL_CC || undefined,
+    /** the Chief Coordinator is told of every membership application, to coordinate it with the regional coordinator */
+    chief: MAIL_TEST_TO ? undefined : MAIL_CHIEF_COORDINATOR || undefined,
   };
 }
 
@@ -108,7 +110,14 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     y -= 30;
   }
   page.drawText(`Reference ${s.ref} · received ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
-  y -= 26;
+  y -= 20;
+  if (s.ref.split("-")[1] === "MEM") {
+    for (const line of wrap(applyConfirmation, 495, 10)) {
+      page.drawText(line, { x: 50, y, size: 10, font, color: green });
+      y -= 13;
+    }
+  }
+  y -= 10;
   for (const [label, value] of linesOf(s).filter(([label]) => label !== "Pre-membership reference")) {
     const left = wrap(label, 150, 9.5);
     const right = wrap(value, 325, 10);
@@ -178,7 +187,7 @@ export async function mailSubmission(ref: string): Promise<boolean> {
     await nodemailer.createTransport(config.transport).sendMail({
       from: { name: "PCPA Website", address: config.from },
       to: config.to,
-      cc: config.cc,
+      cc: [config.cc, s.ref.split("-")[1] === "MEM" ? config.chief : undefined].filter(Boolean).join(", ") || undefined,
       replyTo: /^[^\s@]+@[^\s@]+$/.test(s.data.email ?? "") ? s.data.email : undefined,
       subject,
       text,
@@ -189,6 +198,53 @@ export async function mailSubmission(ref: string): Promise<boolean> {
   } catch (error) {
     console.error("email not sent for", ref, error);
     await record(ref, "failed", error instanceof Error ? error.message : "unknown error").catch(() => {});
+    return false;
+  }
+}
+
+/**
+ * Sends the applicant their own copy of a membership application: the PDF and the confirmation text.
+ * Their uploaded files are not attached. Sent once, straight after the application; a failure is only logged,
+ * so it never marks the Secretariat's email as failed.
+ */
+export async function mailApplicant(ref: string): Promise<boolean> {
+  try {
+    const config = settings();
+    if (!config) return false;
+    const s = await getSubmission(ref);
+    const address = s?.data.email ?? "";
+    if (!s || !/^[^\s@]+@[^\s@]+$/.test(address)) return false;
+    const to = process.env.MAIL_TEST_TO || address;
+    const title = subjectOf(s).split(" - ")[0];
+    await nodemailer.createTransport(config.transport).sendMail({
+      from: { name: "Pakistan Crop Protection Association", address: config.from },
+      to,
+      replyTo: config.to,
+      subject: `Your ${title.toLowerCase()} - ${[s.data.pre_ref, s.ref].filter(Boolean).join(" - ")}`,
+      text: [
+        `Dear ${s.data.person || "Applicant"},`,
+        "",
+        "Thank you for applying for membership of the Pakistan Crop Protection Association.",
+        "",
+        applyConfirmation,
+        "",
+        ...(s.data.pre_ref ? [`Pre-membership reference: ${s.data.pre_ref}`] : []),
+        `Reference: ${s.ref}`,
+        "",
+        "Your details:",
+        ...linesOf(s)
+          .filter(([label]) => label !== "Pre-membership reference")
+          .map(([label, value]) => `${label}: ${value}`),
+        "",
+        "Your application is attached as a PDF. Keep the reference numbers and quote them when you contact the Secretariat.",
+        "",
+        "Pakistan Crop Protection Association",
+      ].join("\n"),
+      attachments: [{ filename: `${s.data.pre_ref || s.ref}.pdf`, content: await pdfOf(s, title) }],
+    });
+    return true;
+  } catch (error) {
+    console.error("applicant email not sent for", ref, error);
     return false;
   }
 }

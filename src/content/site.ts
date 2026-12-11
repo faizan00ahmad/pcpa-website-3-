@@ -4,7 +4,7 @@ export const site = {
   tagline: "Uniting the Industry. Empowering Agriculture. Shaping the Future.",
   description: "Pakistan Crop Protection Association",
   copyright: "© 2026 PCPA – Pakistan Crop Protection Association. All rights reserved.",
-  email: "info@pcpa.pk",
+  email: "secretarygeneral@pcpa.pk",
   phone: "061-6514174",
   mobile: "0347-1415161",
   socials: ["Facebook", "Twitter", "Instagram", "Youtube", "Email"],
@@ -19,13 +19,12 @@ export const socialLinks = socialProfiles.filter((s) => s.href);
 
 /** Official PCPA mailboxes (as created by the Secretariat), in order of seniority. Passwords are never stored in the site. */
 export const officialEmails = [
-  { role: "General enquiries", name: "PCPA Secretariat", email: "info@pcpa.pk" },
   { role: "Chairman", name: "Muhammad Mushtaq Ahmad", email: "chairman@pcpa.pk" },
   { role: "Vice Chairman", name: "Mian Iftikhar Ahmed", email: "vicechairman@pcpa.pk" },
+  { role: "HR & IT Committee", name: "HR & IT Committee", email: "hr@pcpa.pk" },
   { role: "Secretary General", name: "Muhammad Ali Raza", email: "secretarygeneral@pcpa.pk" },
   { role: "Finance Secretary", name: "Muhammad Farooq", email: "finance@pcpa.pk" },
   { role: "Legal Secretary", name: "Asfand Riaz Goraya", email: "legal@pcpa.pk" },
-  { role: "HR & IT Committee", name: "HR & IT Committee", email: "hr@pcpa.pk" },
 ];
 
 export const offices = {
@@ -35,7 +34,7 @@ export const offices = {
     address: "PCPA Secretariat, Plot 7 & 8 Commercial Area Phase-I, Industrial Estate, Multan",
     phone: "061-6514174",
     mobile: "0347-1415161",
-    email: "info@pcpa.pk",
+    email: "secretarygeneral@pcpa.pk",
     /** GPS position of the pin on the Contact page map. APPROXIMATE: replace with the exact pin (Google Maps: long-press the office entrance, copy the coordinates). */
     geo: { lat: 30.128036, lon: 71.386444 },
     contacts: [
@@ -49,7 +48,7 @@ export const offices = {
     area: "Etihad Town, Lahore",
     address: "Plot No. 34, 4th Floor, Block E, Commercial Building, Etihad Town, Main Rawind Road, Lahore",
     phone: "0306-0525229",
-    email: "info@pcpa.pk",
+    email: "secretarygeneral@pcpa.pk",
     /** APPROXIMATE (Raiwind Road, Lahore area): confirm the exact position of the Etihad Town office and correct if needed. */
     geo: { lat: 31.393806, lon: 74.230122 },
     contacts: [

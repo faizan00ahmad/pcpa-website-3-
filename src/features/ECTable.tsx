@@ -17,7 +17,7 @@ export function ECTable({ groups }: { groups: Group[] }) {
     const s = q.trim().toLowerCase();
     return groups
       .filter((g) => cls === "All" || g.cls === cls)
-      .map((g) => ({ ...g, rows: g.rows.filter((r) => !s || `${r.person} ${r.company} ${r.ms}`.toLowerCase().includes(s)) }));
+      .map((g) => ({ ...g, rows: g.rows.filter((r) => !s || `${r.person} ${r.company}`.toLowerCase().includes(s)) }));
   }, [groups, q, cls]);
   const count = shown.reduce((n, g) => n + g.rows.length, 0);
 
@@ -25,7 +25,7 @@ export function ECTable({ groups }: { groups: Group[] }) {
     <div>
       <label className="pc-searchbar">
         <Icon name="search" size={18} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name, company or membership number…" aria-label="Search the Executive Committee" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search name or company…" aria-label="Search the Executive Committee" />
       </label>
       <div className="pc-filters">
         <label>
@@ -62,9 +62,6 @@ export function ECTable({ groups }: { groups: Group[] }) {
                   </p>
                   <p className="pc-prof-meta">
                     <span className="pc-prof-role">{r.cls}</span>
-                    <span className="pc-prof-no">
-                      M/S <Highlight text={r.ms} query={q} />
-                    </span>
                   </p>
                 </div>
               </li>
