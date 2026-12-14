@@ -106,14 +106,10 @@ export function Directory({ entries }: { entries: DirectoryEntry[] }) {
                   <dt>Mobile</dt>
                   <dd>{e.mobile ? <a className="pc-mcard-email" href={`tel:${e.mobile.replace(/[^+\d]/g, "")}`}>{e.mobile}</a> : <span className="pc-mcard-none">Not listed</span>}</dd>
                 </div>
-                {e.ptcl && (
-                  <div>
-                    <dt>PTCL</dt>
-                    <dd>
-                      <a className="pc-mcard-email" href={`tel:${e.ptcl.replace(/[^+\d]/g, "")}`}>{e.ptcl}</a>
-                    </dd>
-                  </div>
-                )}
+                <div>
+                  <dt>PTCL</dt>
+                  <dd>{e.ptcl ? <a className="pc-mcard-email" href={`tel:${e.ptcl.replace(/[^+\d]/g, "")}`}>{e.ptcl}</a> : <span className="pc-mcard-none">Not listed</span>}</dd>
+                </div>
                 {e.address && (
                   <div>
                     <dt>Address</dt>

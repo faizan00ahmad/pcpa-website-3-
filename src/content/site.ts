@@ -90,7 +90,7 @@ export const nav: NavItem[] = [
       { label: "Specialized Committees", href: "/leadership/specialized-committees" },
       { label: "PCPA Coordinators", href: "/leadership/coordinators" },
       { label: "Former Chairmen", href: "/leadership/former-chairmen" },
-      { label: "PCPA Foundation", href: "/leadership/founding-members" },
+      { label: "Founding Members", href: "/leadership/founding-members" },
       { label: "Secretariat", href: "/leadership/secretariat" },
     ],
   },

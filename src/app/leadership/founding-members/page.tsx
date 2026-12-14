@@ -3,9 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { foundingMembers } from "@/content/founding-members";
 
-export const metadata: Metadata = { title: "PCPA Foundation" };
+export const metadata: Metadata = { title: "Founding Members" };
 
-/** Laid out as the design supplied by PCPA: its own centred heading (no photo banner), then five cards to a row. */
+/** Laid out as the design supplied by PCPA: its own centred heading (no photo banner), then four cards to a row. */
 export default function FoundingMembersPage() {
   return (
     <div className="pc-founders">
@@ -14,9 +14,13 @@ export default function FoundingMembersPage() {
           <Link href="/about/history">← PCPA History</Link>
         </p>
         <header className="pc-founders-head">
-          <p className="pc-founders-eyebrow">Founding Members</p>
-          <h1>Their Vision. Our Foundation.</h1>
-          <p className="pc-founders-sub">With profound gratitude, we honour the people who established PCPA.</p>
+          <h1>Founding Members Wall</h1>
+          <p className="pc-founders-tag">Their Vision. Our Foundation. An Enduring Legacy.</p>
+          <p className="pc-founders-sub">
+            With profound gratitude, PCPA honours the founding members whose vision and leadership brought the industry together and established the foundations of the Association. Their commitment created a lasting platform for representation, collaboration and progress within Pakistan’s crop
+            protection sector.
+          </p>
+          <p className="pc-founders-sub">This wall records their contribution to PCPA’s history and development. We honour the legacy of those who have passed away and value the continued guidance of the founding members who remain with us.</p>
         </header>
         <ul className="pc-founders-grid">
           {foundingMembers.map((m) => (
