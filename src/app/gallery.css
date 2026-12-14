@@ -665,6 +665,14 @@ img.pc-office-photo { width: 75px; height: 100px; border-radius: 14px; object-fi
 
 /* ---------- Chairmen: featured current chairman + horizontal catalogue of past chairmen ---------- */
 .pc-chair { display: flex; flex-direction: column; gap: 6px; }
+.pc-chair-hero { display: grid; grid-template-columns: minmax(200px, 280px) minmax(0, 1fr); align-items: center; gap: clamp(20px, 4vw, 44px); padding: clamp(16px, 3vw, 28px); border-radius: 30px; border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line)); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, var(--glass-in)), var(--glass-in) 62%); box-shadow: 0 16px 40px rgba(14, 70, 45, 0.1); }
+.pc-chair-hero-photo { aspect-ratio: 1; border-radius: 24px; overflow: hidden; background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16); }
+.pc-chair-hero-photo img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.pc-chair-hero-body { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; }
+.pc-chair-live { display: inline-flex; align-items: center; gap: 8px; padding: 5px 14px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-accent); background: var(--accent); }
+.pc-chair-live i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3); }
+.pc-chair-hero-name { margin: 0; font-size: clamp(1.7rem, 4.2vw, 2.7rem); line-height: 1.08; letter-spacing: -0.03em; color: var(--fg); overflow-wrap: anywhere; }
+.pc-chair-hero-term { margin: 0 0 6px; font-size: 1.05rem; color: var(--fg-2); }
 .pc-chair-intro { margin: 18px 0 2px; color: var(--fg-2); }
 .pc-chair-intro strong { color: var(--fg); }
 .pc-chair-era { margin-top: 12px; }
@@ -682,6 +690,8 @@ img.pc-office-photo { width: 75px; height: 100px; border-radius: 14px; object-fi
 .pc-chair-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 2px 0 0; font-size: 0.82rem; color: var(--fg-dim); }
 .pc-chair-again { padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 13%, transparent); }
 @media (max-width: 700px) {
+  .pc-chair-hero { grid-template-columns: minmax(0, 1fr); text-align: left; }
+  .pc-chair-hero-photo { max-width: 300px; width: 100%; }
   .pc-chair-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .pc-chair-photo { width: 92px; height: 92px; }
 }
@@ -697,17 +707,22 @@ img.pc-office-photo { width: 75px; height: 100px; border-radius: 14px; object-fi
 .pc-chair-name { font-size: 1.2rem; line-height: 1.22; }
 .pc-chair-meta { font-size: 0.9rem; margin-top: 4px; gap: 8px 10px; }
 .pc-chair-again { font-size: 0.78rem; padding: 3px 11px; }
+.pc-chair-hero-photo { aspect-ratio: 3 / 4; max-height: 420px; }
+.pc-chair-hero { grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); }
 @media (max-width: 900px) { .pc-chair-list { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 700px) {
   .pc-chair-card { gap: 16px; padding: 12px 16px 12px 12px; }
   .pc-chair-photo { width: 112px; height: 150px; }
   .pc-chair-term { font-size: 1.15rem; }
   .pc-chair-name { font-size: 1.1rem; }
+  .pc-chair-hero { grid-template-columns: minmax(0, 1fr); }
+  .pc-chair-hero-photo { max-width: 260px; max-height: none; }
 }
 
 /* Chairmen: photos are already 3:4 portraits with the face centred; tablet and phone tuning */
-.pc-chair-photo img { object-position: center top; }
+.pc-chair-photo img, .pc-chair-hero-photo img { object-position: center top; }
 @media (min-width: 701px) and (max-width: 1100px) {
+  .pc-chair-hero { grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); }
   .pc-chair-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
   .pc-chair-card { gap: 16px; padding: 12px 14px 12px 12px; }
   .pc-chair-photo { width: 112px; height: 150px; }
@@ -912,12 +927,12 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 @media (max-width: 600px) { .pc-com-return .pc-btn { width: 100%; justify-content: center; } }
 
 /* ---------- Portraits: every picture is 480x640 on white, and every frame is 3:4, so the whole portrait always shows ---------- */
-.pc-prof-photo img, .pc-person-photo img, .pc-chief-mark img, .pc-cab-photo img, .pc-chair-photo img, img.pc-office-photo { object-fit: cover; object-position: 50% 0; }
+.pc-prof-photo img, .pc-person-photo img, .pc-chief-mark img, .pc-cab-photo img, .pc-chair-photo img, .pc-chair-hero-photo img, img.pc-office-photo { object-fit: cover; object-position: 50% 0; }
 .pc-person-photo, .pc-person-none { aspect-ratio: 3 / 4; }
 .pc-chief-mark { width: 144px; height: 192px; border-radius: 24px; }
 @media (max-width: 640px) { .pc-chief-mark { width: 114px; height: 152px; border-radius: 20px; } }
 @media (max-width: 380px) { .pc-prof { gap: 12px; padding: 12px; } }
-.pc-prof-photo:has(img), .pc-person-photo:has(img), .pc-cab-photo, .pc-chair-photo, .pc-chief-mark { background: #fff; }
+.pc-prof-photo:has(img), .pc-person-photo:has(img), .pc-cab-photo, .pc-chair-photo, .pc-chair-hero-photo, .pc-chief-mark { background: #fff; }
 /* hover zoom grows from the top, so the face never moves out of the frame */
 .pc-prof-photo img, .pc-person-photo img, .pc-cab-photo img, .pc-chair-photo img { transform-origin: 50% 30%; }
 

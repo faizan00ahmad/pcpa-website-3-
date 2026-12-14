@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Icon } from "@/components/Icon";
 import type { Chairman } from "@/content/people";
 import { getLeadership } from "@/lib/server/leadership";
 
@@ -30,7 +32,7 @@ function erasOf(list: Chairman[]) {
     });
 }
 
-/** Every chairman as a horizontal catalogue card, grouped by period: the earliest at the top, the current one last. */
+/** Current chairman featured on top, then every chairman as a catalogue card, grouped by period: the earliest first, the current one last. */
 export async function ChairmenCatalog() {
   const { cabinet, formerChairmen, term } = await getLeadership();
   const current: Chairman = { name: cabinet[0].name, photo: cabinet[0].image, ...term };
@@ -38,6 +40,24 @@ export async function ChairmenCatalog() {
   const nums = termNumbers(chairmen);
   return (
     <div className="pc-chair">
+      <section className="pc-chair-hero" aria-labelledby="chair-now">
+        <div className="pc-chair-hero-photo">
+          <Image src={current.photo} alt={current.name} width={640} height={640} sizes="(max-width:700px) 80vw, 300px" priority />
+        </div>
+        <div className="pc-chair-hero-body">
+          <span className="pc-chair-live">
+            <i aria-hidden /> Current Chairman
+          </span>
+          <h2 id="chair-now" className="pc-chair-hero-name">
+            {current.name}
+          </h2>
+          <p className="pc-chair-hero-term">Chairman, PCPA · {span(current)}</p>
+          <Link href="/leadership/cabinet" className="pc-btn pc-btn-outline pc-btn-sm">
+            Meet the Cabinet <Icon name="arrow" size={14} />
+          </Link>
+        </div>
+      </section>
+
       <p className="pc-chair-intro">
         <strong>{chairmen.length} chairmen terms</strong> since {Math.min(...chairmen.map((c) => c.from))}, from the first elected Chairman to today.
       </p>
