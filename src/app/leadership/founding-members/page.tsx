@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { foundingMembers } from "@/content/founding-members";
 
-export const metadata: Metadata = { title: "Founding Members" };
+export const metadata: Metadata = { title: "PCPA Foundation" };
 
 /** Laid out as the design supplied by PCPA: its own centred heading (no photo banner), then five cards to a row. */
 export default function FoundingMembersPage() {
