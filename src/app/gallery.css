@@ -971,7 +971,7 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-svc-tile .pc-icon { flex-shrink: 0; }
 
 /* ---------- Leadership: Founding Members (cards in the style of Former Chairmen) ---------- */
-.pc-founders-h { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; color: var(--fg); }
+.pc-founders-h { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; font-weight: 800; color: var(--fg); }
 .pc-founders-tag { margin: 0 0 14px; font-weight: 700; color: var(--accent); }
 .pc-founders-sub { max-width: 900px; margin: 0 0 10px; line-height: 1.65; color: var(--fg-2); }
 /* four to a row; a short last row stays in the middle */
