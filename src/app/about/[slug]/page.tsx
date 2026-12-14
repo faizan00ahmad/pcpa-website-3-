@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageFrame } from "@/components/PageFrame";
 import { InfoCard, Notice } from "@/components/blocks";
@@ -22,6 +23,21 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return { title: pages[slug]?.title ?? "About" };
 }
 
+/** Turns the words "Founding Members" into the link to their page, wherever the text (also as edited in admin) has them. */
+function linkFounders(paragraph: string) {
+  const [before, ...after] = paragraph.split("Founding Members");
+  if (!after.length) return paragraph;
+  return (
+    <>
+      {before}
+      <Link href="/leadership/founding-members" className="pc-inline-link">
+        Founding Members
+      </Link>
+      {after.join("Founding Members")}
+    </>
+  );
+}
+
 export default async function AboutSub({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const meta = pages[slug];
@@ -32,10 +48,10 @@ export default async function AboutSub({ params }: { params: Promise<{ slug: str
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="about" current={href}>
       {slug === "history" && (
-        <Statement tag="Our story" src="/images/slider/slide-15.jpg" alt="Members meeting around the table at the PCPA Secretariat" pos="50% 50%">
+        <Statement tag="Our History" src="/images/slider/slide-15.jpg" alt="Members meeting around the table at the PCPA Secretariat" pos="50% 50%">
           {history.map((paragraph) => (
             <p key={paragraph} className="pc-statement-lead">
-              {paragraph}
+              {linkFounders(paragraph)}
             </p>
           ))}
         </Statement>

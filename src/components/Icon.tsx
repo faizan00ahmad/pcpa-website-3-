@@ -4,7 +4,7 @@ export type IconName =
   | "users" | "user" | "building" | "calendar" | "file" | "download" | "rs" | "steps" | "shield" | "leaf" | "doc"
   | "monitor" | "scale" | "stack" | "renew" | "form" | "chat" | "search" | "chevron" | "chevronRight" | "arrow"
   | "check" | "mail" | "phone" | "pin" | "external" | "megaphone" | "clock" | "lock" | "logout" | "bell"
-  | "facebook" | "twitter" | "instagram" | "youtube" | "menu" | "close" | "pdf" | "info" | "sprout" | "award" | "vote" | "eye";
+  | "facebook" | "twitter" | "instagram" | "youtube" | "menu" | "close" | "pdf" | "info" | "sprout" | "award" | "vote" | "eye" | "camera" | "image";
 
 const paths: Record<IconName, React.ReactNode> = {
   users: (<><circle cx="9" cy="8" r="3.2" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 5.2a3.2 3.2 0 0 1 0 5.6M18 14.3c1.8.8 3 2.6 3 4.7" /></>),
@@ -13,6 +13,8 @@ const paths: Record<IconName, React.ReactNode> = {
   calendar: (<><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></>),
   file: (<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>),
   pdf: (<><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /></>),
+  camera: (<><path d="M3 8a2 2 0 0 1 2-2h2.500L9 4h6l1.500 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><circle cx="12" cy="13" r="3.500" /></>),
+  image: (<><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.500" cy="9.500" r="1.600" /><path d="M21 16l-5-5-9 9" /></>),
   eye: (<><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></>),
   download: (<><path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></>),
   rs: (<><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7M7 5v14M7 12h4l5 7M5 8.5h8" /></>),

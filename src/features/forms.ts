@@ -81,8 +81,7 @@ export const applyForm: FormConfig = {
     ptcl,
     { name: "city", label: "City", required: true },
     { ...address, label: "Registered Address", mark: true, type: "textarea", rows: 3 },
-    { name: "photo", label: "Authorized Person's photograph (optional)", type: "file", upload: true, single: true, accept: ".jpg,.jpeg,.png", help: "One picture, JPG or PNG. Only the PCPA Secretariat can open it." },
-    { name: "documents", label: "Attach documents (optional)", type: "file", upload: true, wide: true, help: "Up to 5 files: PDF, Word or pictures (JPG, PNG), 20 MB in total. Only the PCPA Secretariat can open them." },
+    { name: "photo", label: "CEO Photo (optional)", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png" },
     { name: "declaration", label: "I confirm the information is correct and I will submit the required documents.", type: "checkbox", required: true, wide: true },
   ],
 };

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { accept, attachmentError } from "@/features/attachments";
+import { PhotoField } from "@/features/PhotoField";
 import { lookupMember } from "@/features/member";
 import { applyConfirmation, renewChoice, updateChoice } from "@/features/forms";
 import { submitForm } from "@/features/submit";
@@ -33,6 +34,8 @@ export type FieldDef = {
   /** Upload fields: only one file, and which kinds the file picker offers. */
   single?: boolean;
   accept?: string;
+  /** A picture field with "Take Photo" and "Upload Photo" buttons. */
+  camera?: boolean;
 };
 
 export type FormConfig = {
@@ -499,6 +502,13 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
                     )}
                   </>
                 )}
+              </div>
+            );
+          }
+          if (fd.camera) {
+            return (
+              <div key={fd.name} className="pc-field pc-wide">
+                <PhotoField id={id} name={fd.name} label={fd.label} />
               </div>
             );
           }

@@ -120,8 +120,9 @@ export const affiliations = [
 ];
 
 export const history = [
-  "The origins of the Pakistan Crop Protection Association (PCPA) can be traced back to the late nineties, when a group of visionary industry leaders came together with a shared objective of establishing a unified representative platform for Pakistan’s crop protection industry. What began as a collective initiative subsequently evolved into a formally recognized national trade body, licensed by the Directorate General of Trade Organisations (DGTO).",
-  "Over the years, PCPA has grown from strength to strength, guided by the vision, dedication and commitment of its founding members and successive leadership. Today, with a membership base of over 400 members across Pakistan, the Association stands as a strong and unified voice of the industry, carrying forward its founding vision of collective progress, institutional excellence and sustainable agricultural development.",
+  "The origins of the Pakistan Crop Protection Association (PCPA) date back to the late 90s, when a group of industry leaders came together to establish a representative platform for Pakistan’s crop protection industry. Their collective initiative laid the foundations of an Association that would grow to serve members across the country.",
+  "PCPA’s Founding Members played a central role in bringing the industry together, shaping its early direction and establishing a framework for collective representation. Their efforts helped the Association develop into a national institution supporting its members and engaging with government and regulatory authorities.",
+  "Building on these foundations, PCPA has grown through the efforts of its successive leadership and members. Today, with more than 400 members across Pakistan, the Association continues to promote industry representation, responsible business practices, constructive engagement and agricultural progress.",
 ];
 
 export const milestones = [
