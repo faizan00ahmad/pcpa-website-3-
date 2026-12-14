@@ -94,6 +94,7 @@ export function PhotoField({ id, name, label }: { id: string; name: string; labe
       <span id={id} className="pc-photo-label">
         {label}
       </span>
+      <small className="pc-help">Take a picture of the CEO or upload one.</small>
       <input ref={sent} name={name} type="file" hidden tabIndex={-1} />
       <input ref={capture} type="file" accept="image/*" capture="environment" hidden tabIndex={-1} onChange={picked} />
       <input ref={upload} type="file" accept=".jpg,.jpeg,.png" hidden tabIndex={-1} onChange={picked} />
