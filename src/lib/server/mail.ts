@@ -6,7 +6,7 @@ import { attachmentsOf } from "@/features/attachments";
 import { applyConfirmation, updateChoice } from "@/features/forms";
 import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
-import { applicationLink, qrPng } from "./application-link";
+import { applicationLink, qrPng, unseal } from "./application-link";
 import { db } from "./db";
 import { readPrivate } from "./files";
 import { formFor, getByDownloadKey, getSubmission, type Submission } from "./submissions";
@@ -106,10 +106,10 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     if (y - h < 50) (page = doc.addPage([595, 842])), (y = 790);
   };
   const green = rgb(0.04, 0.29, 0.18);
-  const link = applicationLink(s.downloadKey);
+  const link = applicationLink(s);
   if (link) {
-    page.drawImage(await doc.embedPng(await qrPng(link)), { x: 455, y: 712, width: 90, height: 90 });
-    page.drawText("Scan to download", { x: 465, y: 704, size: 8, font, color: green });
+    page.drawImage(await doc.embedPng(await qrPng(link)), { x: 445, y: 702, width: 100, height: 100 });
+    page.drawText("Scan to download", { x: 460, y: 694, size: 8, font, color: green });
   }
   page.drawText("Pakistan Crop Protection Association", { x: 50, y, size: 16, font: bold, color: green });
   y -= 22;
@@ -122,13 +122,13 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   page.drawText(`${s.data.pre_ref ? "Received" : `Reference ${s.ref} · received`} ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
   y -= 20;
   if (s.ref.split("-")[1] === "MEM") {
-    for (const line of wrap(applyConfirmation, link ? 390 : 495, 10)) {
+    for (const line of wrap(applyConfirmation, link ? 380 : 495, 10)) {
       page.drawText(line, { x: 50, y, size: 10, font, color: green });
       y -= 13;
     }
   }
   y -= 10;
-  if (link) y = Math.min(y, 682); // start the table below the QR code
+  if (link) y = Math.min(y, 672); // start the table below the QR code
   for (const [label, value] of linesOf(s).filter(([label]) => label !== "Application reference number")) {
     const left = wrap(label, 150, 9.5);
     const right = wrap(value, 325, 10);
@@ -161,16 +161,22 @@ export async function applicationPdf(ref: string): Promise<string | undefined> {
   return s ? (await pdfOf(s, subjectOf(s).split(" - ")[0])).toString("base64") : undefined;
 }
 
+/** An application carried inside its own link (used while there is no permanent database). */
+function fromLink(token: string): Submission | null {
+  const sealed = unseal(token);
+  return sealed && { id: 0, kind: "Membership application", status: "Received", updatedAt: null, reply: "", notes: "", mailStatus: "", mailError: "", repliedAt: "", replyError: "", downloadKey: "", ...sealed };
+}
+
 /** The PDF behind an applicant's download link. */
 export async function applicationFile(key: string): Promise<{ name: string; content: Buffer } | null> {
-  const s = await getByDownloadKey(key);
+  const s = (await getByDownloadKey(key)) ?? fromLink(key);
   return s ? { name: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subjectOf(s).split(" - ")[0]) } : null;
 }
 
 /** The QR code shown on the success screen, as a data URL. */
 export async function applicationQr(ref: string): Promise<string | undefined> {
   const s = await getSubmission(ref);
-  const link = s ? applicationLink(s.downloadKey) : "";
+  const link = s ? applicationLink(s) : "";
   return link ? `data:image/png;base64,${(await qrPng(link)).toString("base64")}` : undefined;
 }
 
@@ -241,7 +247,7 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     const to = process.env.MAIL_TEST_TO || address;
     const title = subjectOf(s).split(" - ")[0];
     const reference = referenceOf(s);
-    const link = applicationLink(s.downloadKey);
+    const link = applicationLink(s);
     const name = s.data.person || "Applicant";
     const details = linesOf(s).filter(([label]) => label !== "Application reference number" && !label.startsWith("I confirm"));
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");

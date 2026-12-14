@@ -407,7 +407,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
           <figure className="pc-qr">
             {/* a data URL made by the server, nothing for next/image to optimise */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={result.qr} alt="QR code to download your application" width={180} height={180} />
+            <img src={result.qr} alt="QR code to download your application" width={220} height={220} />
             <figcaption className="pc-muted">Scan with your phone to download your application.</figcaption>
           </figure>
         )}
