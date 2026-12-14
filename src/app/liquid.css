@@ -325,7 +325,7 @@ html[data-scrolled] .pc-header-in::before { background: var(--glass-2); }
   .pc-footer-cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 700px) {
-  .pc-head-cta, .pc-portal-icon { display: none; }
+  .pc-head-cta { display: none; }
   .pc-section { padding: 52px 0; }
   .pc-hero { padding-top: 32px; }
   .pc-bento { grid-template-columns: minmax(0, 1fr); }

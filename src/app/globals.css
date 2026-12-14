@@ -1466,7 +1466,15 @@ main:focus {
 
 /* Organizational Hierarchy: the supplied chart, with its own light colours in both themes */
 .pc-org { background: #eef6f1; color: #123c2e; padding: 8px 14px 22px; border-radius: 22px; }
-.pc-org-chart { max-width: 1090px; margin: 0 auto; padding-top: 14px; }
+/* one layout on every screen: the chart is always drawn 1040px wide and shrunk to fit (FitWidth) */
+.pc-org { -webkit-text-size-adjust: none; text-size-adjust: none; }
+.pc-fit { overflow: hidden; contain: inline-size; }
+.pc-org-chart { position: relative; width: 1040px; margin: 0 auto; padding-top: 14px; }
+/* the PCPA logo, faint, in the empty space on both sides of the chain of command; multiply drops its white square */
+.pc-org { isolation: isolate; }
+.pc-org-chart::before, .pc-org-chart::after { content: ""; position: absolute; z-index: -1; top: 160px; width: 320px; height: 320px; background: url("/images/brand/logo-pcpa.png") center / contain no-repeat; mix-blend-mode: multiply; opacity: 0.1; pointer-events: none; }
+.pc-org-chart::before { left: 10px; }
+.pc-org-chart::after { right: 10px; }
 
 .pc-org-card { display: flex; gap: 12px; align-items: flex-start; min-height: 98px; padding: 12px 10px 8px; background: #fff; border: 1px solid #c9d8d0; border-radius: 12px; text-align: left; }
 .pc-org-photo { width: 66px; height: 75px; object-fit: cover; object-position: top; flex: none; }
@@ -1492,58 +1500,24 @@ main:focus {
 .pc-org-fork.is-join::before { inset: 0 -1px 21px; border-width: 0 2px 2px; }
 .pc-org-fork.is-join::after { top: auto; bottom: 0; }
 .pc-org-fork.is-core { width: 41.94%; }
-.pc-org-fork.is-three { width: 69%; }
-.pc-org-fork.is-two { width: 34.5%; }
-.pc-org-fork.is-three::before { background: linear-gradient(#b09a5b, #b09a5b) center / 2px 100% no-repeat; }
+.pc-org-fork.is-five { width: 81.2%; }
+/* the three middle branches; the two outer ones are the sides of the bar */
+.pc-org-fork.is-five::before { --line: linear-gradient(#b09a5b, #b09a5b); background: var(--line) 25% 0 / 2px 100% no-repeat, var(--line) 50% 0 / 2px 100% no-repeat, var(--line) 75% 0 / 2px 100% no-repeat; }
 
 .pc-org-section { margin: 2px 0; text-align: center; color: #846a1f; font-size: 1rem; font-weight: 800; text-transform: uppercase; }
 .pc-org-row { display: flex; justify-content: center; align-items: stretch; gap: 3.49%; }
 .pc-org-row > .pc-org-card { width: 31.01%; }
 .pc-org-row.is-core { gap: 13.5%; }
 .pc-org-row.is-core > .pc-org-card { width: 28.44%; }
+/* the five specialized committees share one row, so their cards are upright */
+.pc-org-row.is-special { gap: 1.5%; }
+.pc-org-row.is-special > .pc-org-card { width: 18.8%; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.pc-org-row.is-special .pc-org-text { flex: 1; align-items: center; }
 .pc-org-row.is-secretariat { margin-top: 16px; }
 .pc-org-duties { margin: 22px 0 0; text-align: center; color: #123c2e; }
 
-/* phones and small tablets: the same tree, drawn small. Chairman on top, the Patron off to one side. */
+/* phones: a first size until FitWidth measures the screen, and less padding so the chart is as large as it can be */
 @media (max-width: 899px) {
-  .pc-org { margin: 0 -8px; padding: 6px 8px 18px; border-radius: 18px; }
-  .pc-org-chart { max-width: 520px; }
-  .pc-org-card { min-height: 0; gap: 8px; padding: 8px; border-radius: 10px; }
-  .pc-org-photo { width: 44px; height: 50px; }
-  .pc-org-role { font-size: 0.66rem; }
-  .pc-org-card h3 { margin-top: 2px; font-size: 0.76rem; }
-  .pc-org-note { padding-top: 3px; font-size: 0.62rem; }
-
-  .pc-org-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
-  .pc-org-chairman { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: 68%; margin: 0; }
-  .pc-org-patron { grid-column: 2; grid-row: 2; width: auto; margin-top: 14px; }
-  .pc-org-patron .pc-org-card { gap: 6px; padding: 6px; border-style: dashed; border-color: #b09a5b; }
-  .pc-org-patron .pc-org-photo { width: 36px; height: 41px; }
-  .pc-org-patron p { position: static; margin-top: 4px; font-size: 0.58rem; }
-  /* the trunk passes the Patron on its way down; a dashed arm reaches across */
-  .pc-org-patron::before { content: ""; position: absolute; left: -15px; top: -14px; bottom: 0; width: 2px; background: #b09a5b; }
-  .pc-org-patron::after { content: ""; position: absolute; left: -13px; top: 27px; width: 13px; border-top: 2px dashed #b09a5b; }
-  .pc-org-advisory { position: static; grid-column: 1; grid-row: 2; justify-self: end; align-self: start; width: auto; height: auto; margin-top: 33px; border: 0; font-size: 0.62rem; }
-
-  .pc-org-step { padding-top: 16px; }
-  .pc-org-step::before { height: 16px; }
-  .pc-org-step > .pc-org-card { width: 68%; }
-
-  .pc-org-fork { height: 28px; }
-  .pc-org-fork::before { inset: 13px -1px 0; }
-  .pc-org-fork::after { height: 14px; }
-  .pc-org-fork.is-join::before { inset: 0 -1px 13px; }
-  .pc-org-fork.is-core { width: 52%; }
-  .pc-org-fork.is-three { width: 68.4%; }
-  .pc-org-fork.is-two { width: 34.2%; }
-  .pc-org-section { font-size: 0.82rem; }
-
-  /* cards that stand side by side are upright: picture above the name */
-  .pc-org-row { gap: 2.5%; }
-  .pc-org-row > .pc-org-card { width: 31.66%; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; text-align: center; }
-  .pc-org-row > .pc-org-card .pc-org-text { flex: 1; align-items: center; }
-  .pc-org-row.is-core { gap: 8%; }
-  .pc-org-row.is-core > .pc-org-card { width: 44%; }
-  .pc-org-row.is-secretariat { margin-top: 12px; }
-  .pc-org-duties { margin-top: 18px; font-size: 0.82rem; }
+  .pc-org { margin: 0 -10px; padding: 6px 4px 14px; border-radius: 16px; }
+  .pc-org-chart { zoom: 0.3; }
 }
