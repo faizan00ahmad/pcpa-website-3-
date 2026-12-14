@@ -201,6 +201,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     if (t.name === "request_type") {
       setChoice(t.value);
       setTicked({});
+      setAnswers((old) => ({ ...old, [t.name]: t.value })); // the photo is asked of renewals only
       return;
     }
     if (t.type === "radio") setAnswers((a) => ({ ...a, [t.name]: t.value }));
@@ -508,7 +509,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
           if (fd.camera) {
             return (
               <div key={fd.name} className="pc-field pc-wide">
-                <PhotoField id={id} name={fd.name} label={fd.label} />
+                <PhotoField id={id} name={fd.name} label={fd.label} help={fd.help} />
               </div>
             );
           }

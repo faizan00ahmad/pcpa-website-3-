@@ -82,6 +82,7 @@ export const applyForm: FormConfig = {
     { name: "city", label: "City", required: true },
     { ...address, label: "Registered Address", mark: true, type: "textarea", rows: 3 },
     { name: "photo", label: "CEO Photo (optional)", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png" },
+    { ...attachments, label: "Any Other Document (optional)", help: "Up to 4 files: PDF, Word or pictures (JPG, PNG). Only the PCPA Secretariat can open them." },
     { name: "declaration", label: "I confirm the information is correct and I will submit the required documents.", type: "checkbox", required: true, wide: true },
   ],
 };
@@ -121,6 +122,8 @@ export const renewForm: FormConfig = {
     change("new_ceo_whatsapp", "CEO WhatsApp number", "tel"),
     change("new_ptcl", "PTCL number", "tel"),
     change("new_address", "address", "textarea"),
+    // renewals only: an update has no picture
+    { name: "photo", label: "CEO / Authorized Person Photo (optional)", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png", help: "To change the picture, take a new one or upload it.", showIf: { field: "request_type", value: renewChoice } },
     { name: "declaration", label: "I confirm the information is correct and any fee due will be paid as per the approved schedule.", type: "checkbox", required: true, wide: true },
   ],
 };

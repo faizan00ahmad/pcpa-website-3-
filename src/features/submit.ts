@@ -11,7 +11,7 @@ import { matchMembership } from "@/lib/server/membership";
 import { allow } from "@/lib/server/rate";
 import { contactMatches, createSubmission, formFor, getSubmission, summaryOf } from "@/lib/server/submissions";
 
-export type SubmitResult = { ref: string; durable: boolean; /** membership applications: the PCPA-4821 reference, the PDF to download (base64) and the QR code of its download link */ pre?: string; pdf?: string; qr?: string } | { error: string };
+export type SubmitResult = { ref: string; durable: boolean; /** membership applications: the PCPA-C-4821 reference, the PDF to download (base64) and the QR code of its download link */ pre?: string; pdf?: string; qr?: string } | { error: string };
 
 export async function submitForm(prefix: string, values: Record<string, string>, trap: string, uploads?: FormData): Promise<SubmitResult> {
   const config = formFor(prefix);
@@ -34,7 +34,7 @@ export async function submitForm(prefix: string, values: Record<string, string>,
   if (updating && !config.fields.some((f) => f.type === "change" && data[f.name])) return { error: "Choose at least one detail to change." };
 
   // attached documents: only for fields that accept uploads, all checked before any is written
-  const files = config.fields.filter((f) => f.type === "file" && f.upload).flatMap((f) => (uploads?.getAll(f.name) ?? []).filter((v): v is File => v instanceof File && v.size > 0));
+  const files = config.fields.filter((f) => f.type === "file" && f.upload && (!f.showIf || data[f.showIf.field] === f.showIf.value)).flatMap((f) => (uploads?.getAll(f.name) ?? []).filter((v): v is File => v instanceof File && v.size > 0));
   const problem = attachmentError(files);
   if (problem) return { error: problem };
   for (const f of config.fields) {

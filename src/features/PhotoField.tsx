@@ -28,7 +28,7 @@ async function prepare(file: File): Promise<File | null> {
  * Phones open their own camera app; computers get a camera window on the page.
  * Whichever way it arrives, it is placed in the hidden input called `name`, which the form sends.
  */
-export function PhotoField({ id, name, label }: { id: string; name: string; label: string }) {
+export function PhotoField({ id, name, label, help = "Take a picture of the CEO or upload a picture." }: { id: string; name: string; label: string; help?: string }) {
   const sent = useRef<HTMLInputElement>(null);
   const capture = useRef<HTMLInputElement>(null);
   const upload = useRef<HTMLInputElement>(null);
@@ -94,7 +94,7 @@ export function PhotoField({ id, name, label }: { id: string; name: string; labe
       <span id={id} className="pc-photo-label">
         {label}
       </span>
-      <small className="pc-help">Take a picture of the CEO or upload a picture.</small>
+      <small className="pc-help">{help}</small>
       <input ref={sent} name={name} type="file" hidden tabIndex={-1} />
       <input ref={capture} type="file" accept="image/*" capture="environment" hidden tabIndex={-1} onChange={picked} />
       <input ref={upload} type="file" accept=".jpg,.jpeg,.png" hidden tabIndex={-1} onChange={picked} />

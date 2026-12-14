@@ -1,7 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-import { site } from "@/content/site";
+import { offices, site } from "@/content/site";
 import { attachmentsOf } from "@/features/attachments";
 import { applyConfirmation, updateChoice } from "@/features/forms";
 import { senderEmail } from "../contact";
@@ -9,6 +9,8 @@ import { extraDetails, matchedMember } from "../extras";
 import { applicationLink, qrPng, unseal } from "./application-link";
 import { db } from "./db";
 import { readPrivate } from "./files";
+import { logoPng } from "./logo";
+import { emailHtml, logoAttachment } from "./mail-layout";
 import { formFor, getByDownloadKey, getSubmission, type Submission } from "./submissions";
 
 /*
@@ -39,10 +41,10 @@ function settings() {
 
 export const mailConfigured = () => settings() !== null;
 
-/** The one number people quote: PCPA-4821 for a membership application, otherwise the submission's own reference. */
+/** The one number people quote: PCPA-C-4821 or PCPA-A-4821 for a membership application, otherwise the submission's own reference. */
 const referenceOf = (s: Submission) => s.data.pre_ref || s.ref;
 
-/** "Membership Application - Company - PCPA-4821" */
+/** "Membership Application - Company - PCPA-C-4821" */
 function subjectOf(s: Submission): string {
   const type =
     s.kind === "Membership renewal"
@@ -73,10 +75,10 @@ function linesOf(s: Submission): [string, string][] {
   return rows;
 }
 
-/** The CEO photo sent with a membership application, ready to be drawn in the PDF. */
+/** The photo sent with a membership application or renewal, ready to be drawn in the PDF. */
 async function ceoPhoto(s: Submission, doc: PDFDocument) {
-  if (s.ref.split("-")[1] !== "MEM") return null;
-  const file = attachmentsOf(s.data).find((a) => /\.(jpe?g|png)$/i.test(a.name));
+  if (!["MEM", "REN"].includes(s.ref.split("-")[1])) return null;
+  const file = attachmentsOf(s.data).find((a) => /^CEO-photo\.(jpg|png)$/i.test(a.name));
   const bytes = file && (await readPrivate(file.file));
   if (!bytes) return null;
   try {
@@ -86,26 +88,28 @@ async function ceoPhoto(s: Submission, doc: PDFDocument) {
   }
 }
 
-/** A plain A4 summary of the submission. Characters the built-in font cannot draw are shown as "?". */
+/** A4 letterhead: logo and office details, the reference, the details in a table, and the photo. Characters the built-in font cannot draw are shown as "?". */
 async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   const doc = await PDFDocument.create();
+  doc.setTitle(`${title} ${referenceOf(s)}`);
+  doc.setAuthor(site.fullName);
   const font = await doc.embedFont(StandardFonts.Helvetica);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const printable = (t: string) => t.replace(/[^\n\x20-\x7e\xa0-\xff–—‘’“”•]/g, "?");
-  const wrap = (text: string, width: number, size: number) => {
+  const wrap = (text: string, width: number, size: number, face = font) => {
     const out: string[] = [];
     for (const paragraph of printable(text).split("\n")) {
       let line = "";
       for (let word of paragraph.split(/\s+/)) {
-        while (font.widthOfTextAtSize(word, size) > width) {
+        while (face.widthOfTextAtSize(word, size) > width) {
           let cut = word.length - 1;
-          while (cut > 1 && font.widthOfTextAtSize(word.slice(0, cut), size) > width) cut--;
+          while (cut > 1 && face.widthOfTextAtSize(word.slice(0, cut), size) > width) cut--;
           if (line) out.push(line), (line = "");
           out.push(word.slice(0, cut));
           word = word.slice(cut);
         }
         const next = line ? `${line} ${word}` : word;
-        if (font.widthOfTextAtSize(next, size) > width) out.push(line), (line = word);
+        if (face.widthOfTextAtSize(next, size) > width) out.push(line), (line = word);
         else line = next;
       }
       out.push(line);
@@ -113,61 +117,123 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     return out;
   };
 
-  let page = doc.addPage([595, 842]);
-  let y = 790;
-  const need = (h: number) => {
-    if (y - h < 50) (page = doc.addPage([595, 842])), (y = 790);
-  };
-  const green = rgb(0.04, 0.29, 0.18);
+  const green = rgb(0.043, 0.29, 0.184);
+  const gold = rgb(0.66, 0.54, 0.25);
+  const ink = rgb(0.08, 0.14, 0.11);
+  const grey = rgb(0.34, 0.41, 0.37);
+  const pale = rgb(0.92, 0.956, 0.933);
+  const stripe = rgb(0.965, 0.978, 0.971);
+  const rule = rgb(0.85, 0.89, 0.87);
+  const white = rgb(1, 1, 1);
+  const left = 45;
+  const right = 550;
   const link = applicationLink(s);
+  const membership = s.ref.split("-")[1] === "MEM";
+
+  let page = doc.addPage([595, 842]);
+  let y = 0;
+  const text = (t: string, x: number, at: number, size: number, face = font, color = ink) => page.drawText(printable(t), { x, y: at, size, font: face, color });
+
+  // letterhead
+  page.drawImage(await doc.embedPng(logoPng), { x: left, y: 733, width: 72, height: 72 });
+  text(site.fullName, 129, 787, 15.5, bold, green);
+  text("PCPA Secretariat, Multan", 129, 771, 9, bold, gold);
+  text(offices.multan.address.replace("PCPA Secretariat, ", ""), 129, 757, 8.2, font, grey);
+  text(`Phone ${site.phone}   |   Mobile ${site.mobile}`, 129, 745, 8.2, font, grey);
+  text(site.email, 129, 733, 8.2, font, grey);
   if (link) {
-    page.drawImage(await doc.embedPng(await qrPng(link)), { x: 445, y: 702, width: 100, height: 100 });
-    page.drawText("Scan to download", { x: 460, y: 694, size: 8, font, color: green });
+    page.drawImage(await doc.embedPng(await qrPng(link)), { x: 470, y: 731, width: 80, height: 80 });
+    text("Scan to download", 478, 723, 7.5, font, green);
   }
-  // the photo sits on the right, under the QR code; text beside it is kept narrower
+  page.drawRectangle({ x: left, y: 713, width: right - left, height: 3, color: green });
+  page.drawRectangle({ x: left, y: 710.5, width: right - left, height: 1, color: gold });
+
+  // what this is, and its number
+  page.drawRectangle({ x: left, y: 650, width: right - left, height: 48, color: pale });
+  page.drawRectangle({ x: left, y: 650, width: 4, height: 48, color: green });
+  text(title.toUpperCase(), 60, 682, 9.5, bold, grey);
+  text(referenceOf(s), 60, 659, 18, bold, green);
+  const date = new Date(s.createdAt).toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", day: "numeric", month: "long", year: "numeric" });
+  const time = new Date(s.createdAt).toLocaleTimeString("en-GB", { timeZone: "Asia/Karachi", hour: "2-digit", minute: "2-digit" });
+  const end = (t: string, at: number, size: number, face = font, color = ink) => text(t, right - 12 - face.widthOfTextAtSize(t, size), at, size, face, color);
+  end("DATE RECEIVED", 682, 8, bold, grey);
+  end(date, 668, 10.5, bold);
+  end(`${time} (Pakistan time)`, 656, 8, font, grey);
+  y = 630;
+  if (membership) {
+    for (const line of wrap(applyConfirmation, right - left, 10)) {
+      text(line, left, y, 10, font, ink);
+      y -= 14;
+    }
+  }
+  y -= 8;
+
+  const newPage = () => {
+    page = doc.addPage([595, 842]);
+    y = 790;
+  };
+  const bar = (label: string) => {
+    if (y < 130) newPage();
+    page.drawRectangle({ x: left, y: y - 16, width: right - left, height: 20, color: green });
+    text(label.toUpperCase(), left + 10, y - 10, 9, bold, white);
+    y -= 16;
+  };
+
+  const all = linesOf(s).filter(([label]) => label !== "Application reference number");
+  const declared = all.find(([label]) => label.startsWith("I confirm"));
+  // the photograph is on the page itself, so its file name is not listed with the documents
+  const rows = all
+    .filter((r) => r !== declared)
+    .map(([label, value]) => [label.replace(/ \(optional\)/i, ""), label === "Documents" ? value.split(", ").filter((n) => !/^CEO-photo\./i.test(n)).join(", ") : value] as const)
+    .filter(([, value]) => value);
+
+  bar(membership ? "Applicant details" : "Details");
   const photo = await ceoPhoto(s, doc);
-  let photoBottom = 0;
+  const tableTop = y;
+  let photoBottom = tableTop;
   if (photo) {
-    const { width, height } = photo.scaleToFit(100, 125);
-    const top = link ? 684 : 802;
-    photoBottom = top - height - 16;
-    page.drawImage(photo, { x: 445 + (100 - width) / 2, y: top - height, width, height });
-    page.drawText("CEO Photo", { x: 473, y: photoBottom + 6, size: 8, font, color: green });
+    const { width, height } = photo.scaleToFit(96, 124);
+    photoBottom = tableTop - height - 36;
+    page.drawRectangle({ x: right - 108, y: tableTop - height - 14, width: 108, height: height + 8, color: white, borderColor: rule, borderWidth: 1 });
+    page.drawImage(photo, { x: right - 108 + (108 - width) / 2, y: tableTop - height - 10, width, height });
+    text("Photograph", right - 79, tableTop - height - 26, 8, font, grey);
   }
-  page.drawText("Pakistan Crop Protection Association", { x: 50, y, size: 16, font: bold, color: green });
-  y -= 22;
-  page.drawText(printable(title), { x: 50, y, size: 12, font: bold });
-  y -= 16;
-  if (s.data.pre_ref) {
-    page.drawText(`Application reference number: ${s.data.pre_ref}`, { x: 50, y: y - 6, size: 15, font: bold, color: green });
-    y -= 30;
-  }
-  page.drawText(`${s.data.pre_ref ? "Received" : `Reference ${s.ref} · received`} ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
-  y -= 20;
-  if (s.ref.split("-")[1] === "MEM") {
-    for (const line of wrap(applyConfirmation, link || photo ? 380 : 495, 10)) {
-      page.drawText(line, { x: 50, y, size: 10, font, color: green });
-      y -= 13;
-    }
-  }
-  y -= 10;
-  if (link) y = Math.min(y, 672); // start the table below the QR code
-  for (const [label, value] of linesOf(s).filter(([label]) => label !== "Application reference number")) {
-    const left = wrap(label, 150, 9.5);
+
+  rows.forEach(([label, value], i) => {
     const beside = doc.getPageCount() === 1 && y > photoBottom;
-    const right = wrap(value, beside ? 215 : 325, 10);
-    const rows = Math.max(left.length, right.length);
-    need(rows * 13 + 8);
-    for (let i = 0; i < rows; i++) {
-      need(13);
-      if (left[i]) page.drawText(left[i], { x: 50, y, size: 9.5, font: bold });
-      if (right[i]) page.drawText(right[i], { x: 215, y, size: 10, font });
+    const edge = beside ? right - 118 : right;
+    const names = wrap(label, 132, 9, font);
+    const values = wrap(value, edge - 200 - 8, 10, bold);
+    const height = Math.max(names.length, values.length) * 13 + 10;
+    if (y - height < 70) newPage();
+    if (i % 2 === 0) page.drawRectangle({ x: left, y: y - height, width: edge - left, height, color: stripe });
+    names.forEach((line, n) => text(line, left + 10, y - 15 - n * 13, 9, font, grey));
+    values.forEach((line, n) => text(line, 200, y - 15 - n * 13, 10, bold));
+    y -= height;
+    page.drawLine({ start: { x: left, y }, end: { x: edge, y }, thickness: 0.5, color: rule });
+  });
+  y = Math.min(y, photo && doc.getPageCount() === 1 ? photoBottom : y);
+
+  if (declared) {
+    y -= 24;
+    bar("Declaration");
+    y -= 8;
+    for (const line of wrap(`${declared[0]} — ${declared[1]}`, right - left - 20, 9.5)) {
+      text(line, left + 10, y - 10, 9.5);
       y -= 13;
     }
-    y -= 3;
-    page.drawLine({ start: { x: 50, y: y + 6 }, end: { x: beside ? 430 : 545, y: y + 6 }, thickness: 0.5, color: rgb(0.82, 0.86, 0.84) });
-    y -= 6;
   }
+
+  // the same footer on every page
+  const pages = doc.getPages();
+  pages.forEach((each, i) => {
+    page = each;
+    page.drawLine({ start: { x: left, y: 48 }, end: { x: right, y: 48 }, thickness: 1, color: green });
+    text(`${site.fullName} (PCPA)`, left, 35, 8, bold, green);
+    text(`Reference ${referenceOf(s)}. Please quote it in all correspondence.`, left, 24, 7.5, font, grey);
+    const n = `Page ${i + 1} of ${pages.length}`;
+    text(n, right - font.widthOfTextAtSize(n, 7.5), 24, 7.5, font, grey);
+  });
   return Buffer.from(await doc.save());
 }
 
@@ -216,7 +282,7 @@ export async function mailSubmission(ref: string): Promise<boolean> {
     if (!s) return false;
     const subject = subjectOf(s);
     const rows = linesOf(s);
-    const attachments: { filename: string; content: Buffer }[] = [{ filename: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subject.split(" - ")[0]) }];
+    const attachments: { filename: string; content: Buffer; cid?: string; contentType?: string }[] = [{ filename: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subject.split(" - ")[0]) }];
     let size = 0;
     const skipped: string[] = [];
     for (const a of attachmentsOf(s.data)) {
@@ -228,16 +294,26 @@ export async function mailSubmission(ref: string): Promise<boolean> {
       size += a.size;
       attachments.push({ filename: a.name, content });
     }
+    const type = subject.split(" - ")[0];
+    const missed = skipped.length ? `Not attached (too large or missing); download from the admin panel: ${skipped.join(", ")}` : "";
     const text = [
-      `${subject.split(" - ")[0]} received through the PCPA website.`,
+      `${type} received through the PCPA website.`,
       ...(s.data.pre_ref ? [] : [`Reference: ${s.ref}`]), // an application's number is already the first row
       "",
       ...rows.map(([label, value]) => `${label}: ${value}`),
       "",
-      skipped.length ? `Not attached (too large or missing); download from the admin panel: ${skipped.join(", ")}` : "",
+      missed,
     ]
       .join("\n")
       .trim();
+    const html = emailHtml({
+      kicker: "Received through the PCPA website",
+      heading: type,
+      intro: [`A new ${type.toLowerCase()} has been received${s.data.company ? ` from ${s.data.company}` : s.data.person ? ` from ${s.data.person}` : ""}. A PDF copy is attached.`],
+      reference: { label: "Reference number", value: referenceOf(s) },
+      table: { title: "Submitted details", rows: rows.filter(([label]) => label !== "Application reference number") },
+      after: missed ? [missed] : [],
+    });
     await nodemailer.createTransport(config.transport).sendMail({
       from: { name: "PCPA Website", address: config.from },
       to: config.to,
@@ -245,7 +321,8 @@ export async function mailSubmission(ref: string): Promise<boolean> {
       replyTo: /^[^\s@]+@[^\s@]+$/.test(s.data.email ?? "") ? s.data.email : undefined,
       subject,
       text,
-      attachments,
+      html,
+      attachments: [logoAttachment(), ...attachments],
     });
     await record(ref, "sent");
     return true;
@@ -274,7 +351,6 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     const link = applicationLink(s);
     const name = s.data.person || "Applicant";
     const details = linesOf(s).filter(([label]) => label !== "Application reference number" && !label.startsWith("I confirm"));
-    const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const text = [
       `Dear ${name},`,
       "",
@@ -295,19 +371,17 @@ export async function mailApplicant(ref: string): Promise<boolean> {
       "Pakistan Crop Protection Association",
       `${site.phone} | ${site.email}`,
     ].join("\n");
-    const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1d2b24;max-width:600px;margin:0 auto;line-height:1.55">
-<div style="background:#0b4a2f;color:#fff;padding:18px 24px;border-radius:10px 10px 0 0"><div style="font-size:18px;font-weight:700">Pakistan Crop Protection Association</div><div style="font-size:13px;opacity:.85">Membership application</div></div>
-<div style="border:1px solid #d6e2dc;border-top:0;padding:24px;border-radius:0 0 10px 10px">
-<p style="margin-top:0">Dear ${esc(name)},</p>
-<p>Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA).</p>
-<div style="background:#eef6f1;border-left:4px solid #0b4a2f;padding:12px 16px;margin:18px 0"><div style="font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#4b6358">Application reference number</div><div style="font-size:20px;font-weight:700;color:#0b4a2f">${esc(reference)}</div></div>
-<p>${esc(applyConfirmation)}</p>
-<h3 style="font-size:15px;margin:22px 0 8px;color:#0b4a2f">Application summary</h3>
-<table style="border-collapse:collapse;width:100%;font-size:14px">${details.map(([label, value]) => `<tr><td style="padding:6px 10px 6px 0;border-bottom:1px solid #e4ece7;color:#4b6358;vertical-align:top;width:38%">${esc(label)}</td><td style="padding:6px 0;border-bottom:1px solid #e4ece7">${esc(value)}</td></tr>`).join("")}</table>
-<p style="margin-top:20px">A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.</p>
-${link ? `<p style="text-align:center;margin:20px 0"><img src="cid:application-qr" alt="QR code to download your application" width="150" height="150"><br><span style="font-size:13px;color:#4b6358">Scan to download your application form, or <a href="${esc(link)}" style="color:#0b4a2f">download it here</a>.</span></p>` : ""}
-<p style="margin-bottom:0">Kind regards,<br><strong>PCPA Secretariat</strong><br>Pakistan Crop Protection Association<br><span style="color:#4b6358">${esc(site.phone)} &middot; ${esc(site.email)}</span></p>
-</div></div>`;
+    const html = emailHtml({
+      kicker: "Membership application",
+      heading: "We have received your application",
+      intro: [`Dear ${name},`, "Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA)."],
+      reference: { label: "Application reference number", value: reference },
+      body: [applyConfirmation],
+      table: { title: "Application summary", rows: details.filter(([label]) => label !== "Documents") },
+      after: ["A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat."],
+      qrLink: link || undefined,
+      signature: "PCPA Secretariat",
+    });
     await nodemailer.createTransport(config.transport).sendMail({
       from: { name: "Pakistan Crop Protection Association", address: config.from },
       to,
@@ -315,7 +389,7 @@ ${link ? `<p style="text-align:center;margin:20px 0"><img src="cid:application-q
       subject: `Application received - PCPA Membership - ${reference}`,
       text,
       html,
-      attachments: [{ filename: `${reference}.pdf`, content: await pdfOf(s, title) }, ...(link ? [{ filename: "application-qr.png", content: await qrPng(link), cid: "application-qr" }] : [])],
+      attachments: [logoAttachment(), { filename: `${reference}.pdf`, content: await pdfOf(s, title) }, ...(link ? [{ filename: "application-qr.png", content: await qrPng(link), cid: "application-qr" }] : [])],
     });
     return true;
   } catch (error) {
@@ -345,6 +419,15 @@ export async function mailReply(ref: string): Promise<{ sent: true; to: string }
       replyTo: config.from,
       subject: `Your ${s.kind.toLowerCase()} ${referenceOf(s)}`,
       text: [`Reference: ${referenceOf(s)}`, `Status: ${s.status}`, "", s.reply, "", "Pakistan Crop Protection Association"].join("\n"),
+      html: emailHtml({
+        kicker: s.kind,
+        heading: "A message from the PCPA Secretariat",
+        intro: [],
+        reference: { label: "Reference number", value: referenceOf(s) },
+        body: [`Status: ${s.status}`, s.reply],
+        signature: "PCPA Secretariat",
+      }),
+      attachments: [logoAttachment()],
     });
     await (await db()).execute({ sql: "UPDATE submissions SET replied_at = ?, reply_error = '' WHERE ref = ?", args: [new Date().toISOString(), ref] });
     return { sent: true, to };

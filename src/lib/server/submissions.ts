@@ -35,17 +35,18 @@ export function summaryOf(data: Record<string, string>, kind: string) {
 }
 
 /**
- * The applicant's reference number: PCPA-4821, 4 random digits.
- * Never one that a member already carries (PCPA-C-1284 and the like), and never one issued before: every number
+ * The applicant's reference number: the class applied for and 4 random digits, PCPA-C-4821 (Corporate)
+ * or PCPA-A-4821 (Associate).
+ * Never digits that a member already carries (PCPA-C-1284 and the like), and never one issued before: every number
  * is written down in `meta`, so it stays taken even after its application is deleted.
  */
-async function nextPreRef(client: Awaited<ReturnType<typeof db>>): Promise<string> {
+async function nextPreRef(client: Awaited<ReturnType<typeof db>>, membershipClass: string): Promise<string> {
   const members = (await client.execute("SELECT no FROM members")).rows.map((r) => String(r.no));
   const inUse = new Set([...directory.map((m) => m.no), ...members].flatMap((no) => no.match(/\d{4,}/g) ?? []));
   for (let attempt = 0; attempt < 500; attempt++) {
     const digits = String(randomInt(1000, 10000));
     if (inUse.has(digits)) continue;
-    const reference = `PCPA-${digits}`;
+    const reference = `PCPA-${membershipClass === "Associate" ? "A" : "C"}-${digits}`;
     // claiming and checking in one statement, so two applications arriving together cannot share a number
     const claimed = await client.execute({ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [`ref:${reference}`, new Date().toISOString()] });
     if (claimed.rowsAffected) return reference;
@@ -55,7 +56,7 @@ async function nextPreRef(client: Awaited<ReturnType<typeof db>>): Promise<strin
 
 export async function createSubmission(config: FormConfig, data: Record<string, string>): Promise<string> {
   const client = await db();
-  if (config.prefix === "MEM") data.pre_ref = await nextPreRef(client);
+  if (config.prefix === "MEM") data.pre_ref = await nextPreRef(client, data.membership_class);
   // long and random: the 4-digit reference could be guessed, this cannot
   const downloadKey = config.prefix === "MEM" ? randomBytes(18).toString("base64url") : "";
   for (let attempt = 0; ; attempt++) {
