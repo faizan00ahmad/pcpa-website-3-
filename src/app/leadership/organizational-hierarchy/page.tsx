@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { PageFrame } from "@/components/PageFrame";
 import { hierarchy, type HierarchyPost } from "@/content/hierarchy";
 
 export const metadata: Metadata = { title: "Organizational Hierarchy" };
@@ -21,24 +21,13 @@ function Card({ post, className = "" }: { post: HierarchyPost; className?: strin
 /** A line that splits into branches (or, upside down, joins them again). Hidden on phones. */
 const Fork = ({ width, join = false }: { width: "core" | "three" | "two"; join?: boolean }) => <div className={`pc-org-fork is-${width}${join ? " is-join" : ""}`} aria-hidden />;
 
-/** Laid out as the chart supplied by PCPA; on a phone the same order runs down the screen. */
+/** The chart supplied by PCPA, under the same banner and tabs as the other Leadership pages; drawn small on a phone. */
 export default function OrganizationalHierarchyPage() {
   const { patron, chain, core, specialized, technical, secretariat, duties } = hierarchy;
   const [chairman, ...below] = chain;
   return (
-    <div className="pc-org">
-      <header className="pc-org-head">
-        <div className="pc-wrap">
-          <p className="pc-org-brand">Pakistan Crop Protection Association</p>
-          <h1>Organizational Hierarchy</h1>
-          <p className="pc-org-tag">Leadership • Committees • Secretariat</p>
-        </div>
-      </header>
-
-      <div className="pc-wrap">
-        <p className="pc-org-back">
-          <Link href="/leadership/cabinet">← Leadership</Link>
-        </p>
+    <PageFrame title="Organizational Hierarchy" subtitle="Leadership • Committees • Secretariat" section="leadership" current="/leadership/organizational-hierarchy">
+      <div className="pc-org">
         <div className="pc-org-chart">
           <div className="pc-org-top">
             <div className="pc-org-patron">
@@ -88,6 +77,6 @@ export default function OrganizationalHierarchyPage() {
           <p className="pc-org-duties">{duties.join(" • ")}</p>
         </div>
       </div>
-    </div>
+    </PageFrame>
   );
 }
