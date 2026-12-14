@@ -10,7 +10,7 @@ export const hierarchy = {
   chain: [
     { role: "Chairman", name: "Muhammad Mushtaq Ahmad", photo: m("white-mushtaq-ahmed") },
     { role: "Senior Vice Chairman", name: "Muhammad Altaf Shahid", photo: m("white-altaf-shahid") },
-    { role: "Vice Chairman", name: "Mian Iftikhar Ahmed", photo: m("white-iftikhar-ahmad-2026c") },
+    { role: "Vice Chairman", name: "Mian Iftikhar Ahmed", photo: m("white-iftikhar-ahmad-2026") },
     { role: "HR & IT Committee", name: "Choudhry Usman Rafique", photo: m("usman-rafique"), note: convener },
   ],
   core: [
