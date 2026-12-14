@@ -20,13 +20,13 @@ export default function FoundingMembersPage() {
   return (
     <PageFrame title="Founding Members" subtitle="This page is dedicated to the founding members of PCPA." section="leadership" current="/leadership/founding-members">
       <div className="pc-founders">
-        <h2 className="pc-founders-h">Founding Members Wall</h2>
+        <h2 className="pc-founders-h">Founding Members Page</h2>
         <p className="pc-founders-tag">Their Vision. Our Foundation. An Enduring Legacy.</p>
         <p className="pc-founders-sub">
           With profound gratitude, PCPA honours the founding members whose vision and leadership brought the industry together and established the foundations of the Association. Their commitment created a lasting platform for representation, collaboration and progress within Pakistan’s crop
           protection sector.
         </p>
-        <p className="pc-founders-sub">This wall records their contribution to PCPA’s history and development. We honour the legacy of those who have passed away and value the continued guidance of the founding members who remain with us.</p>
+        <p className="pc-founders-sub">This page records their contribution to PCPA’s history and development. We honour the legacy of those who have passed away and value the continued guidance of the founding members who remain with us.</p>
         <ul className="pc-founders-grid">
           {foundingMembers.map((m) => (
             <li key={m.name} className="pc-founder">
