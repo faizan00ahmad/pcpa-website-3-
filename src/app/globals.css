@@ -1466,6 +1466,9 @@ main:focus {
 
 /* Organizational Hierarchy: the supplied chart on a 1440px drawing, shrunk to fit (FitWidth); its own light colours in both themes */
 .pc-content:has(.pc-org) { padding: 8px; }
+.pc-org-intro { padding: 18px 22px 20px; }
+.pc-org-intro h2 { margin: 0 0 10px; font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; line-height: 1.2; color: var(--fg); }
+.pc-org-intro p { max-width: 900px; margin: 0; line-height: 1.65; color: var(--fg-2); }
 .pc-org { overflow: hidden; border-radius: 26px; background: #eef3f0; color: #123c2e; -webkit-text-size-adjust: none; text-size-adjust: none; }
 .pc-fit { overflow: hidden; contain: inline-size; }
 .pc-org-chart { position: relative; isolation: isolate; width: 1440px; height: 1232px; margin: 0 auto; zoom: 0.68; }
@@ -1504,6 +1507,7 @@ main:focus {
 /* phones: a first size until FitWidth measures the screen */
 @media (max-width: 899px) {
   .pc-content:has(.pc-org) { padding: 4px; }
+  .pc-org-intro { padding: 14px 12px 16px; }
   .pc-org { border-radius: 18px; }
   .pc-org-chart { zoom: 0.23; }
 }

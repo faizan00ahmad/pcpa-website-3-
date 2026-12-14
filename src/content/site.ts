@@ -91,7 +91,7 @@ export const nav: NavItem[] = [
       { label: "PCPA Coordinators", href: "/leadership/coordinators" },
       { label: "Former Chairmen", href: "/leadership/former-chairmen" },
       { label: "Founding Members", href: "/leadership/founding-members" },
-      { label: "Organizational Hierarchy", href: "/leadership/organizational-hierarchy" },
+      { label: "Organizational Structure", href: "/leadership/organizational-hierarchy" },
       { label: "Secretariat", href: "/leadership/secretariat" },
     ],
   },

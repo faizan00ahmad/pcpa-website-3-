@@ -4,7 +4,7 @@ import { FitWidth } from "@/components/FitWidth";
 import { PageFrame } from "@/components/PageFrame";
 import { hierarchy, type HierarchyPost } from "@/content/hierarchy";
 
-export const metadata: Metadata = { title: "Organizational Hierarchy" };
+export const metadata: Metadata = { title: "Organizational Structure" };
 
 /** Everything is placed on a drawing this wide, as in the chart supplied by PCPA; the whole drawing then shrinks to fit the screen. */
 const WIDTH = 1440;
@@ -45,14 +45,21 @@ const LINES = [
 export default function OrganizationalHierarchyPage() {
   const { patron, chain, core, specialized, secretariat } = hierarchy;
   return (
-    <PageFrame title="Organizational Hierarchy" subtitle="Leadership • Committees • Secretariat" section="leadership" current="/leadership/organizational-hierarchy">
+    <PageFrame title="Organizational Structure" subtitle="Leadership • Committees • Secretariat" section="leadership" current="/leadership/organizational-hierarchy">
+      <div className="pc-org-intro">
+        <h2>Organizational Structure</h2>
+        <p>
+          PCPA’s organizational structure brings together its leadership, core committees, specialized committees and Secretariat, with clearly defined roles and responsibilities. This framework supports effective coordination, accountable decision making and dedicated service to members across
+          Pakistan.
+        </p>
+      </div>
       <div className="pc-org">
         <FitWidth width={WIDTH} className="pc-org-chart">
           <div className="pc-org-photo-bg" aria-hidden />
           <div className="pc-org-logo" aria-hidden />
           <header className="pc-org-band">
             <p>Pakistan Crop Protection Association</p>
-            <h2>Organizational Hierarchy</h2>
+            <h2>Organizational Structure</h2>
             <span>Leadership • Committees • Secretariat</span>
           </header>
 
