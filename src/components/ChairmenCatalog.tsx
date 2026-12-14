@@ -1,6 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
-import { Icon } from "@/components/Icon";
 import type { Chairman } from "@/content/people";
 import { getLeadership } from "@/lib/server/leadership";
 
@@ -21,48 +19,30 @@ function termNumbers(list: Chairman[]) {
   return out;
 }
 
-/** One group per decade, newest first, labelled with the years it really covers. */
+/** One group per decade, oldest first, labelled with the years it really covers. */
 function erasOf(list: Chairman[]) {
   const decade = (c: Chairman) => Math.floor(c.from / 10) * 10;
   return [...new Set(list.map(decade))]
-    .sort((a, b) => b - a)
+    .sort((a, b) => a - b)
     .map((d) => {
       const group = list.filter((c) => decade(c) === d);
       return { label: `${Math.min(...group.map((c) => c.from))} – ${Math.max(...group.map((c) => c.to))}`, list: group };
     });
 }
 
-/** Current chairman featured on top, then every past chairman as a horizontal catalogue card, newest first, grouped by period. */
+/** Every chairman as a horizontal catalogue card, grouped by period: the earliest at the top, the current one last. */
 export async function ChairmenCatalog() {
-  const { cabinet, formerChairmen: all, term } = await getLeadership();
-  const formerChairmen = [...all].sort((a, b) => b.from - a.from || b.to - a.to);
-  const currentChairman = { term, ...cabinet[0] };
-  const nums = termNumbers(formerChairmen);
+  const { cabinet, formerChairmen, term } = await getLeadership();
+  const current: Chairman = { name: cabinet[0].name, photo: cabinet[0].image, ...term };
+  const chairmen = [...[...formerChairmen].sort((a, b) => a.from - b.from || a.to - b.to), current];
+  const nums = termNumbers(chairmen);
   return (
     <div className="pc-chair">
-      <section className="pc-chair-hero" aria-labelledby="chair-now">
-        <div className="pc-chair-hero-photo">
-          <Image src={currentChairman.image} alt={currentChairman.name} width={640} height={640} sizes="(max-width:700px) 80vw, 300px" priority />
-        </div>
-        <div className="pc-chair-hero-body">
-          <span className="pc-chair-live">
-            <i aria-hidden /> Current Chairman
-          </span>
-          <h2 id="chair-now" className="pc-chair-hero-name">
-            {currentChairman.name}
-          </h2>
-          <p className="pc-chair-hero-term">Chairman, PCPA · {span(currentChairman.term)}</p>
-          <Link href="/leadership/cabinet" className="pc-btn pc-btn-outline pc-btn-sm">
-            Meet the Cabinet <Icon name="arrow" size={14} />
-          </Link>
-        </div>
-      </section>
-
       <p className="pc-chair-intro">
-        <strong>{formerChairmen.length} chairmen terms</strong>{formerChairmen.length > 0 && ` since ${Math.min(...formerChairmen.map((c) => c.from))}`}, from the first elected Chairman to today.
+        <strong>{chairmen.length} chairmen terms</strong> since {Math.min(...chairmen.map((c) => c.from))}, from the first elected Chairman to today.
       </p>
 
-      {erasOf(formerChairmen).map((era) => {
+      {erasOf(chairmen).map((era) => {
         const list = era.list;
         return (
           <section key={era.label} className="pc-chair-era" aria-label={`Chairmen ${era.label}`}>
@@ -84,7 +64,7 @@ export async function ChairmenCatalog() {
                       <p className="pc-chair-term">{span(c)}</p>
                       <h3 className="pc-chair-name">{c.name}</h3>
                       <p className="pc-chair-meta">
-                        <span>Chairman</span>
+                        <span>{c === current ? "Current Chairman" : "Chairman"}</span>
                         {t.total > 1 && <span className="pc-chair-again">{ordinal(t.n)} term</span>}
                       </p>
                     </div>

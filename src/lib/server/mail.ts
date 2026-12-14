@@ -6,9 +6,10 @@ import { attachmentsOf } from "@/features/attachments";
 import { applyConfirmation, updateChoice } from "@/features/forms";
 import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
+import { applicationLink, qrPng } from "./application-link";
 import { db } from "./db";
 import { readPrivate } from "./files";
-import { formFor, getSubmission, type Submission } from "./submissions";
+import { formFor, getByDownloadKey, getSubmission, type Submission } from "./submissions";
 
 /*
  * Emails every website form to HR with a copy to the Secretary General, through the PCPA mail server.
@@ -38,7 +39,10 @@ function settings() {
 
 export const mailConfigured = () => settings() !== null;
 
-/** "Membership Application - Company - PCPA-MEM-2026-123456" */
+/** The one number people quote: PCPA-4821 for a membership application, otherwise the submission's own reference. */
+const referenceOf = (s: Submission) => s.data.pre_ref || s.ref;
+
+/** "Membership Application - Company - PCPA-4821" */
 function subjectOf(s: Submission): string {
   const type =
     s.kind === "Membership renewal"
@@ -48,7 +52,7 @@ function subjectOf(s: Submission): string {
       : s.kind.replace(/\b\w/g, (c) => c.toUpperCase());
   const who = s.data.company || s.data.person || "";
   const position = s.kind === "Career application" && s.data.subject ? `${s.data.subject} - ` : "";
-  return [type, `${position}${who}`.trim(), s.data.pre_ref, s.ref].filter(Boolean).join(" - ").replace(/[\r\n]+/g, " ");
+  return [type, `${position}${who}`.trim(), referenceOf(s)].filter(Boolean).join(" - ").replace(/[\r\n]+/g, " ");
 }
 
 /** The filled-in fields, with the labels the visitor saw. */
@@ -102,6 +106,11 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     if (y - h < 50) (page = doc.addPage([595, 842])), (y = 790);
   };
   const green = rgb(0.04, 0.29, 0.18);
+  const link = applicationLink(s.downloadKey);
+  if (link) {
+    page.drawImage(await doc.embedPng(await qrPng(link)), { x: 455, y: 712, width: 90, height: 90 });
+    page.drawText("Scan to download", { x: 465, y: 704, size: 8, font, color: green });
+  }
   page.drawText("Pakistan Crop Protection Association", { x: 50, y, size: 16, font: bold, color: green });
   y -= 22;
   page.drawText(printable(title), { x: 50, y, size: 12, font: bold });
@@ -113,12 +122,13 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   page.drawText(`${s.data.pre_ref ? "Received" : `Reference ${s.ref} · received`} ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
   y -= 20;
   if (s.ref.split("-")[1] === "MEM") {
-    for (const line of wrap(applyConfirmation, 495, 10)) {
+    for (const line of wrap(applyConfirmation, link ? 390 : 495, 10)) {
       page.drawText(line, { x: 50, y, size: 10, font, color: green });
       y -= 13;
     }
   }
   y -= 10;
+  if (link) y = Math.min(y, 682); // start the table below the QR code
   for (const [label, value] of linesOf(s).filter(([label]) => label !== "Application reference number")) {
     const left = wrap(label, 150, 9.5);
     const right = wrap(value, 325, 10);
@@ -151,6 +161,19 @@ export async function applicationPdf(ref: string): Promise<string | undefined> {
   return s ? (await pdfOf(s, subjectOf(s).split(" - ")[0])).toString("base64") : undefined;
 }
 
+/** The PDF behind an applicant's download link. */
+export async function applicationFile(key: string): Promise<{ name: string; content: Buffer } | null> {
+  const s = await getByDownloadKey(key);
+  return s ? { name: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subjectOf(s).split(" - ")[0]) } : null;
+}
+
+/** The QR code shown on the success screen, as a data URL. */
+export async function applicationQr(ref: string): Promise<string | undefined> {
+  const s = await getSubmission(ref);
+  const link = s ? applicationLink(s.downloadKey) : "";
+  return link ? `data:image/png;base64,${(await qrPng(link)).toString("base64")}` : undefined;
+}
+
 /** Sends one saved submission and notes the outcome on it. Never throws: the submission is already safe in the database. */
 export async function mailSubmission(ref: string): Promise<boolean> {
   try {
@@ -163,7 +186,7 @@ export async function mailSubmission(ref: string): Promise<boolean> {
     if (!s) return false;
     const subject = subjectOf(s);
     const rows = linesOf(s);
-    const attachments: { filename: string; content: Buffer }[] = [{ filename: `${s.ref}.pdf`, content: await pdfOf(s, subject.split(" - ")[0]) }];
+    const attachments: { filename: string; content: Buffer }[] = [{ filename: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subject.split(" - ")[0]) }];
     let size = 0;
     const skipped: string[] = [];
     for (const a of attachmentsOf(s.data)) {
@@ -177,7 +200,7 @@ export async function mailSubmission(ref: string): Promise<boolean> {
     }
     const text = [
       `${subject.split(" - ")[0]} received through the PCPA website.`,
-      `Reference: ${s.ref}`,
+      ...(s.data.pre_ref ? [] : [`Reference: ${s.ref}`]), // an application's number is already the first row
       "",
       ...rows.map(([label, value]) => `${label}: ${value}`),
       "",
@@ -217,7 +240,8 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     if (!s || !/^[^\s@]+@[^\s@]+$/.test(address)) return false;
     const to = process.env.MAIL_TEST_TO || address;
     const title = subjectOf(s).split(" - ")[0];
-    const reference = s.data.pre_ref || s.ref;
+    const reference = referenceOf(s);
+    const link = applicationLink(s.downloadKey);
     const name = s.data.person || "Applicant";
     const details = linesOf(s).filter(([label]) => label !== "Application reference number" && !label.startsWith("I confirm"));
     const esc = (t: string) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -234,6 +258,7 @@ export async function mailApplicant(ref: string): Promise<boolean> {
       ...details.map(([label, value]) => `  ${label}: ${value}`),
       "",
       "A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.",
+      ...(link ? ["", `Download your application form: ${link}`] : []),
       "",
       "Kind regards,",
       "PCPA Secretariat",
@@ -250,6 +275,7 @@ export async function mailApplicant(ref: string): Promise<boolean> {
 <h3 style="font-size:15px;margin:22px 0 8px;color:#0b4a2f">Application summary</h3>
 <table style="border-collapse:collapse;width:100%;font-size:14px">${details.map(([label, value]) => `<tr><td style="padding:6px 10px 6px 0;border-bottom:1px solid #e4ece7;color:#4b6358;vertical-align:top;width:38%">${esc(label)}</td><td style="padding:6px 0;border-bottom:1px solid #e4ece7">${esc(value)}</td></tr>`).join("")}</table>
 <p style="margin-top:20px">A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.</p>
+${link ? `<p style="text-align:center;margin:20px 0"><img src="cid:application-qr" alt="QR code to download your application" width="150" height="150"><br><span style="font-size:13px;color:#4b6358">Scan to download your application form, or <a href="${esc(link)}" style="color:#0b4a2f">download it here</a>.</span></p>` : ""}
 <p style="margin-bottom:0">Kind regards,<br><strong>PCPA Secretariat</strong><br>Pakistan Crop Protection Association<br><span style="color:#4b6358">${esc(site.phone)} &middot; ${esc(site.email)}</span></p>
 </div></div>`;
     await nodemailer.createTransport(config.transport).sendMail({
@@ -259,7 +285,7 @@ export async function mailApplicant(ref: string): Promise<boolean> {
       subject: `Application received - PCPA Membership - ${reference}`,
       text,
       html,
-      attachments: [{ filename: `${reference}.pdf`, content: await pdfOf(s, title) }],
+      attachments: [{ filename: `${reference}.pdf`, content: await pdfOf(s, title) }, ...(link ? [{ filename: "application-qr.png", content: await qrPng(link), cid: "application-qr" }] : [])],
     });
     return true;
   } catch (error) {
@@ -287,8 +313,8 @@ export async function mailReply(ref: string): Promise<{ sent: true; to: string }
       from: { name: "Pakistan Crop Protection Association", address: config.from },
       to,
       replyTo: config.from,
-      subject: `Your ${s.kind.toLowerCase()} ${s.ref}`,
-      text: [`Reference: ${s.ref}`, `Status: ${s.status}`, "", s.reply, "", "Pakistan Crop Protection Association"].join("\n"),
+      subject: `Your ${s.kind.toLowerCase()} ${referenceOf(s)}`,
+      text: [`Reference: ${referenceOf(s)}`, `Status: ${s.status}`, "", s.reply, "", "Pakistan Crop Protection Association"].join("\n"),
     });
     await (await db()).execute({ sql: "UPDATE submissions SET replied_at = ?, reply_error = '' WHERE ref = ?", args: [new Date().toISOString(), ref] });
     return { sent: true, to };

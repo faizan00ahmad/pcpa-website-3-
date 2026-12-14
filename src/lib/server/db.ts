@@ -123,6 +123,7 @@ const migrations: { id: number; name: string; run: (client: Client) => Promise<v
       await addColumns(c, added);
     },
   },
+  { id: 8, name: "application download link", run: (c) => addColumns(c, [["submissions", "download_key", "TEXT NOT NULL DEFAULT ''"]]) },
 ];
 
 /** Adds the columns a table does not have yet. */

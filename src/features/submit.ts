@@ -2,7 +2,7 @@
 
 /* Public server actions: receive a website form, and report the status of a reference number. */
 import { after } from "next/server";
-import { applicationPdf, mailApplicant, mailSubmission } from "@/lib/server/mail";
+import { applicationPdf, applicationQr, mailApplicant, mailSubmission } from "@/lib/server/mail";
 import { attachmentError, type Attachment } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
 import { durableStorage } from "@/lib/server/db";
@@ -11,7 +11,7 @@ import { matchMembership } from "@/lib/server/membership";
 import { allow } from "@/lib/server/rate";
 import { contactMatches, createSubmission, formFor, getSubmission, summaryOf } from "@/lib/server/submissions";
 
-export type SubmitResult = { ref: string; durable: boolean; /** membership applications: the PCPA-PRE serial and the PDF to download (base64) */ pre?: string; pdf?: string } | { error: string };
+export type SubmitResult = { ref: string; durable: boolean; /** membership applications: the PCPA-4821 reference, the PDF to download (base64) and the QR code of its download link */ pre?: string; pdf?: string; qr?: string } | { error: string };
 
 export async function submitForm(prefix: string, values: Record<string, string>, trap: string, uploads?: FormData): Promise<SubmitResult> {
   const config = formFor(prefix);
@@ -74,7 +74,7 @@ export async function submitForm(prefix: string, values: Record<string, string>,
     await mailSubmission(ref);
     if (config.prefix === "MEM") await mailApplicant(ref);
   });
-  if (config.prefix === "MEM") return { ref, durable: durableStorage(), pre: data.pre_ref, pdf: await applicationPdf(ref).catch(() => undefined) };
+  if (config.prefix === "MEM") return { ref, durable: durableStorage(), pre: data.pre_ref, pdf: await applicationPdf(ref).catch(() => undefined), qr: await applicationQr(ref).catch(() => undefined) };
   return { ref, durable: durableStorage() };
 }
 

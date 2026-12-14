@@ -1,5 +1,6 @@
 import "server-only";
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
+import { directory } from "@/content/directory";
 import { applyForm, careerForm, complaintForm, contactForm, renewForm, requestForm, suggestionForm } from "@/features/forms";
 import type { FormConfig } from "@/features/RequestForm";
 import { db } from "./db";
@@ -20,6 +21,8 @@ export type Submission = {
   /** when the reply was last emailed to the sender, and why the last try failed */
   repliedAt: string;
   replyError: string;
+  /** secret key of the applicant's own PDF download link (membership applications), or "" */
+  downloadKey: string;
 };
 
 export const kinds = ["Membership application", "Membership renewal", "Complaint", "Suggestion", "Secretariat request", "Message", "Career application"];
@@ -32,25 +35,33 @@ export function summaryOf(data: Record<string, string>, kind: string) {
 }
 
 /**
- * A pre-membership reference that is never repeated: PCPA-PRE-261211-4821 (date, then 4 random digits).
- * It does not count saved rows, so it stays unique even if the database is ever emptied (a counter would start again at 001).
+ * The applicant's reference number: PCPA-4821, 4 random digits.
+ * Never one that a member already carries (PCPA-C-1284 and the like), and never one issued before: every number
+ * is written down in `meta`, so it stays taken even after its application is deleted.
  */
 async function nextPreRef(client: Awaited<ReturnType<typeof db>>): Promise<string> {
-  const day = new Date().toLocaleDateString("en-GB", { timeZone: "Asia/Karachi", year: "2-digit", month: "2-digit", day: "2-digit" }).split("/").reverse().join("");
-  for (;;) {
-    const candidate = `PCPA-PRE-${day}-${randomInt(1000, 10000)}`;
-    const taken = (await client.execute({ sql: "SELECT 1 FROM submissions WHERE json_extract(data, '$.pre_ref') = ? LIMIT 1", args: [candidate] })).rows.length > 0;
-    if (!taken) return candidate;
+  const members = (await client.execute("SELECT no FROM members")).rows.map((r) => String(r.no));
+  const inUse = new Set([...directory.map((m) => m.no), ...members].flatMap((no) => no.match(/\d{4,}/g) ?? []));
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const digits = String(randomInt(1000, 10000));
+    if (inUse.has(digits)) continue;
+    const reference = `PCPA-${digits}`;
+    // claiming and checking in one statement, so two applications arriving together cannot share a number
+    const claimed = await client.execute({ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [`ref:${reference}`, new Date().toISOString()] });
+    if (claimed.rowsAffected) return reference;
   }
+  throw new Error("No free application reference number could be found.");
 }
 
 export async function createSubmission(config: FormConfig, data: Record<string, string>): Promise<string> {
   const client = await db();
+  if (config.prefix === "MEM") data.pre_ref = await nextPreRef(client);
+  // long and random: the 4-digit reference could be guessed, this cannot
+  const downloadKey = config.prefix === "MEM" ? randomBytes(18).toString("base64url") : "";
   for (let attempt = 0; ; attempt++) {
-    if (config.prefix === "MEM") data.pre_ref = await nextPreRef(client);
     const ref = `PCPA-${config.prefix}-${new Date().getFullYear()}-${randomInt(100000, 1000000)}`;
     try {
-      await client.execute({ sql: "INSERT INTO submissions (ref, kind, status, created_at, data) VALUES (?, ?, 'Received', ?, ?)", args: [ref, config.kind, new Date().toISOString(), JSON.stringify(data)] });
+      await client.execute({ sql: "INSERT INTO submissions (ref, kind, status, created_at, data, download_key) VALUES (?, ?, 'Received', ?, ?, ?)", args: [ref, config.kind, new Date().toISOString(), JSON.stringify(data), downloadKey] });
       return ref;
     } catch (error) {
       if (attempt >= 4) throw error; // a repeated reference number is the only expected failure
@@ -72,6 +83,7 @@ function read(r: Record<string, unknown>): Submission {
     mailError: String(r.mail_error ?? ""),
     repliedAt: String(r.replied_at ?? ""),
     replyError: String(r.reply_error ?? ""),
+    downloadKey: String(r.download_key ?? ""),
     data: JSON.parse(String(r.data)) as Record<string, string>,
   };
 }
@@ -103,6 +115,13 @@ export async function listSubmissions(filter: Filter, limit = -1, offset = 0) {
 
 export async function getSubmission(ref: string): Promise<Submission | null> {
   const r = (await (await db()).execute({ sql: "SELECT * FROM submissions WHERE ref = ?", args: [ref] })).rows[0];
+  return r ? read(r) : null;
+}
+
+/** The application behind a download link. */
+export async function getByDownloadKey(key: string): Promise<Submission | null> {
+  if (!/^[\w-]{24}$/.test(key)) return null;
+  const r = (await (await db()).execute({ sql: "SELECT * FROM submissions WHERE download_key = ?", args: [key] })).rows[0];
   return r ? read(r) : null;
 }
 

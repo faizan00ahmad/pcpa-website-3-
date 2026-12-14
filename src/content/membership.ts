@@ -64,4 +64,6 @@ export const secretariatServices = [
   { title: "Document Requests", key: "document" },
   { title: "Member Services", key: "member" },
   { title: "General Correspondence", key: "general" },
+  { title: "Coordination with Government Offices for Regulatory Affairs", key: "government" },
+  { title: "Farmer Advisory Services", key: "farmer" },
 ];

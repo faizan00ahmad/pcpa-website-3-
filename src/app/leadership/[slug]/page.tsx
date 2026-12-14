@@ -21,7 +21,7 @@ import { RelatedDocs } from "@/components/RelatedDocs";
 import { getDocuments } from "@/lib/server/content";
 import Image from "next/image";
 
-const svcIcon: Record<string, IconName> = { membership: "users", meeting: "calendar", complaint: "megaphone", document: "doc", member: "shield", general: "mail" };
+const svcIcon: Record<string, IconName> = { membership: "users", meeting: "calendar", complaint: "megaphone", document: "doc", member: "shield", general: "mail", government: "building", farmer: "sprout" };
 
 const pages: Record<string, { title: string; subtitle: string }> = {
   cabinet: { title: "Cabinet", subtitle: "Office bearers of the current term" },

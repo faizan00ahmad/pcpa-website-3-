@@ -109,7 +109,7 @@ export type MemberRequest = { ref: string; kind: string; status: string; created
 export async function memberRequests(member: MemberRecord): Promise<MemberRequest[]> {
   const rows = (
     await (await db()).execute({
-      sql: `SELECT ref, kind, status, created_at, reply FROM submissions
+      sql: `SELECT COALESCE(json_extract(data, '$.pre_ref'), ref) AS ref, kind, status, created_at, reply FROM submissions
             WHERE (kind = 'Membership renewal' AND UPPER(json_extract(data, '$.membership')) = ?1)
                OR (?2 != '' AND LOWER(TRIM(json_extract(data, '$.email'))) = ?2)
             ORDER BY id DESC LIMIT 50`,

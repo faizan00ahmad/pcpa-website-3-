@@ -61,7 +61,7 @@ export default async function SubmissionsPage({ searchParams }: { searchParams: 
               <tr key={s.ref}>
                 <td>
                   <Link className="adm-link" href={`/admin/submissions/${s.ref}`}>
-                    {s.ref}
+                    {s.data.pre_ref || s.ref}
                   </Link>
                 </td>
                 <td>{s.kind}</td>

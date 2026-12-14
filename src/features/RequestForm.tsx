@@ -99,7 +99,7 @@ function RefPopup({ reference, kind }: { reference: string; kind: string }) {
 }
 
 export function RequestForm({ config, defaults = {}, top }: { config: FormConfig; defaults?: Record<string, string>; top?: ReactNode }) {
-  const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean; pre?: string; pdf?: string } | null>(null);
+  const [result, setResult] = useState<{ ref: string; href: string; text: string; sent: boolean; failed: boolean; pre?: string; pdf?: string; qr?: string } | null>(null);
   // the confirmation (reference number, PDF) must be what the visitor sees, so it is scrolled to the top of the screen and kept there while the page settles
   useEffect(() => {
     if (!result) return;
@@ -273,6 +273,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     let sent = false;
     let failed = false;
     let pre: string | undefined;
+    let qr: string | undefined;
     let pdf: string | undefined;
     setError("");
     if (updating && !config.fields.some((fd) => fd.type === "change" && ticked[fd.name])) {
@@ -302,6 +303,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       ref = res.ref;
       sent = res.durable;
       pre = res.pre;
+      qr = res.qr;
       pdf = res.pdf;
     } catch {
       failed = true;
@@ -313,7 +315,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     writeStore(RECORDS_KEY, [{ ref, kind: config.kind, createdAt: new Date().toISOString(), status: "Received", summary, sent, contact: values.email || values.contact || values.mobile }, ...records].slice(0, 50));
     // the subject says what it is: application, renewal or update
     const subject = values.request_type === updateChoice ? "Membership update" : config.mailSubject;
-    setResult({ ref, href: mailto(`${subject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed, pre, pdf });
+    setResult({ ref, href: mailto(`${subject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed, pre, pdf, qr });
     clearFilled(form);
     form.reset();
     setChoice("");
@@ -397,6 +399,14 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
               <Icon name="download" size={18} /> Download your application (PDF)
             </button>
           </div>
+        )}
+        {result.qr && (
+          <figure className="pc-qr">
+            {/* a data URL made by the server, nothing for next/image to optimise */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={result.qr} alt="QR code to download your application" width={180} height={180} />
+            <figcaption className="pc-muted">Scan with your phone to download your application.</figcaption>
+          </figure>
         )}
         <button type="button" className="pc-textlink pc-copy" onClick={() => copy(single ? result.pre! : result.ref)}>
           {copied ? "Copied" : "Copy reference"}

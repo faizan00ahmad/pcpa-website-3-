@@ -32,7 +32,7 @@ export default async function SubmissionPage({ params, searchParams }: { params:
         </Link>
       </p>
       <h1>
-        {s.kind} · {s.ref}
+        {s.kind} · {s.data.pre_ref || s.ref}
       </h1>
       <p className="adm-muted">
         Received {when(s.createdAt)}
