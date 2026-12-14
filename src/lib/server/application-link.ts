@@ -2,6 +2,7 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { deflateRawSync, inflateRawSync } from "node:zlib";
 import QRCode from "qrcode";
+import { storeReady } from "./application-store";
 import { durableStorage } from "./db";
 
 /*
@@ -56,7 +57,8 @@ export function unseal(token: string): Sealed | null {
 /** Empty when no link can be made that would work. */
 export function applicationLink(s: Sealed & { downloadKey: string }): string {
   if (!origin() || !s.data.pre_ref) return "";
-  if (durableStorage()) return s.downloadKey ? `${origin()}/application/${s.downloadKey}` : "";
+  // a short link when the PDF can be found again: in the database, or saved in the Blob store
+  if (durableStorage() || (storeReady() && s.downloadKey)) return s.downloadKey ? `${origin()}/application/${s.downloadKey}` : "";
   const key = secret();
   const link = key ? `${origin()}/application/${seal(s, key)}` : "";
   return link.length <= MAX_LINK ? link : "";

@@ -2,7 +2,7 @@
 
 /* Public server actions: receive a website form, and report the status of a reference number. */
 import { after } from "next/server";
-import { applicationPdf, applicationQr, mailApplicant, mailSubmission } from "@/lib/server/mail";
+import { applicationPdf, applicationQr, mailApplicant, mailSubmission, publishApplication } from "@/lib/server/mail";
 import { attachmentError, type Attachment } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
 import { durableStorage } from "@/lib/server/db";
@@ -74,6 +74,8 @@ export async function submitForm(prefix: string, values: Record<string, string>,
     await mailSubmission(ref);
     if (config.prefix === "MEM") await mailApplicant(ref);
   });
+  // saved before the screen, the emails and the QR code are made, so they all carry the same link
+  if (config.prefix === "MEM") await publishApplication(ref);
   if (config.prefix === "MEM") return { ref, durable: durableStorage(), pre: data.pre_ref, pdf: await applicationPdf(ref).catch(() => undefined), qr: await applicationQr(ref).catch(() => undefined) };
   return { ref, durable: durableStorage() };
 }

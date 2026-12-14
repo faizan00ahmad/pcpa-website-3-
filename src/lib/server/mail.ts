@@ -7,6 +7,7 @@ import { applyConfirmation, updateChoice } from "@/features/forms";
 import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
 import { applicationLink, qrPng, unseal } from "./application-link";
+import { storedPdf, storePdf, storeReady } from "./application-store";
 import { db } from "./db";
 import { readPrivate } from "./files";
 import { logoPng } from "./logo";
@@ -257,9 +258,31 @@ function fromLink(token: string): Submission | null {
   return sealed && { id: 0, kind: "Membership application", status: "Received", updatedAt: null, reply: "", notes: "", mailStatus: "", mailError: "", repliedAt: "", replyError: "", downloadKey: "", ...sealed };
 }
 
+/**
+ * Saves the finished PDF for the download link. If it cannot be saved, the key is dropped, so that the QR code
+ * falls back to the link that carries the details itself (no photograph) and never to a dead page.
+ */
+export async function publishApplication(ref: string): Promise<void> {
+  if (!storeReady()) return;
+  const s = await getSubmission(ref);
+  if (!s?.downloadKey) return;
+  try {
+    await storePdf(s.downloadKey, await pdfOf(s, subjectOf(s).split(" - ")[0]));
+  } catch (error) {
+    console.error("application not saved for download", ref, error);
+    await (await db()).execute({ sql: "UPDATE submissions SET download_key = '' WHERE ref = ?", args: [ref] }).catch(() => {});
+  }
+}
+
 /** The PDF behind an applicant's download link. */
 export async function applicationFile(key: string): Promise<{ name: string; content: Buffer } | null> {
-  const s = (await getByDownloadKey(key)) ?? fromLink(key);
+  const saved = await getByDownloadKey(key);
+  if (!saved) {
+    const content = await storedPdf(key);
+    // its number is in the document's title
+    if (content) return { name: `${(await PDFDocument.load(content)).getTitle()?.match(/PCPA-[CA]-\d{4}/)?.[0] ?? "PCPA-application"}.pdf`, content };
+  }
+  const s = saved ?? fromLink(key);
   return s ? { name: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subjectOf(s).split(" - ")[0]) } : null;
 }
 
