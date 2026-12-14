@@ -7,7 +7,7 @@ import { associate } from "./directory-associate";
 import { associatePersons, corporatePersons } from "./directory-persons";
 import { associateEmails, corporateEmails } from "./directory-emails";
 
-export type DirectoryEntry = { company: string; cls: "Corporate" | "Associate"; city: string; no: string; person?: string; email?: string; photo?: string };
+export type DirectoryEntry = { company: string; cls: "Corporate" | "Associate"; city: string; no: string; person?: string; email?: string; photo?: string; logo?: string; mobile?: string; ptcl?: string; address?: string };
 
 const corporate: [string, string][] = [
   ["Jullundur (Pvt) Ltd", "Arifwala"],

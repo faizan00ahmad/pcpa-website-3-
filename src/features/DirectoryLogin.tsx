@@ -1,17 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { Notice } from "@/components/blocks";
+import { Directory } from "./Directory";
 import { directorySignIn } from "./directoryActions";
 
-/** The pop-up that asks for the admin email and password before the Member Directory opens. */
-export function DirectoryLogin() {
+/**
+ * The pop-up that asks for the admin email and password, and the Member Directory it opens.
+ * The members are held only while this page is on screen. `children` is shown with them.
+ */
+export function DirectoryLogin({ children }: { children?: ReactNode }) {
   const [state, action, busy] = useActionState(directorySignIn, { error: "", email: "" });
   // drawn directly in <body>, so the page layout around it cannot shrink or clip it
   const [show, setShow] = useState(false);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
+  // a page brought back whole by the Back button would still be open, so it is loaded afresh
+  useEffect(() => {
+    const again = (e: PageTransitionEvent) => {
+      if (e.persisted) window.location.reload();
+    };
+    window.addEventListener("pageshow", again);
+    return () => window.removeEventListener("pageshow", again);
+  }, []);
+  if (state.entries)
+    return (
+      <>
+        {state.entries.length === 0 ? (
+          <Notice tone="alert">The searchable directory is being compiled from the official Corporate and Associate member lists. Meanwhile, open the PDFs below.</Notice>
+        ) : (
+          <>
+            <Notice>Corporate and Associate members (2025-26 lists) are searchable below. Membership numbers are the MS numbers from those lists.</Notice>
+            <Directory entries={state.entries} />
+          </>
+        )}
+        {children}
+      </>
+    );
   if (!mounted) return null;
   return createPortal(
     <div className="pc-modal" role="dialog" aria-modal="true" aria-labelledby="dl-title">

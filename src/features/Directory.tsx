@@ -61,8 +61,17 @@ export function Directory({ entries }: { entries: DirectoryEntry[] }) {
           {shown.map((e) => (
             <li key={e.no} className="pc-mcard">
               <div className="pc-mcard-head">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                {e.photo && <img className="pc-mcard-photo" src={e.photo} alt="" width={56} height={56} loading="lazy" />}
+                {/* both spaces are kept for members whose pictures have not been supplied yet */}
+                <div className="pc-mcard-pics">
+                  <span className="pc-mcard-pic">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {e.photo ? <img src={e.photo} alt={e.person ?? "Authorized person"} loading="lazy" /> : <span>Photo</span>}
+                  </span>
+                  <span className="pc-mcard-pic pc-mcard-logo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    {e.logo ? <img src={e.logo} alt={`${e.company} logo`} loading="lazy" /> : <span>Logo</span>}
+                  </span>
+                </div>
                 <h3 className="pc-mcard-name">
                   <Highlight text={e.company} query={q} />
                 </h3>
@@ -93,6 +102,24 @@ export function Directory({ entries }: { entries: DirectoryEntry[] }) {
                     )}
                   </dd>
                 </div>
+                <div>
+                  <dt>Mobile</dt>
+                  <dd>{e.mobile ? <a className="pc-mcard-email" href={`tel:${e.mobile.replace(/[^+\d]/g, "")}`}>{e.mobile}</a> : <span className="pc-mcard-none">Not listed</span>}</dd>
+                </div>
+                {e.ptcl && (
+                  <div>
+                    <dt>PTCL</dt>
+                    <dd>
+                      <a className="pc-mcard-email" href={`tel:${e.ptcl.replace(/[^+\d]/g, "")}`}>{e.ptcl}</a>
+                    </dd>
+                  </div>
+                )}
+                {e.address && (
+                  <div>
+                    <dt>Address</dt>
+                    <dd>{e.address}</dd>
+                  </div>
+                )}
                 <div>
                   <dt>Membership no.</dt>
                   <dd className="pc-mcard-no">

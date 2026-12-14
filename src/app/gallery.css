@@ -994,3 +994,11 @@ html[data-theme="dark"] .pc-founders { --founder-page: transparent; }
 .pc-photo-preview { width: 150px; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); }
 .pc-photo-camera { display: flex; flex-direction: column; gap: 10px; width: min(100%, 420px); }
 .pc-photo-camera video { width: 100%; border-radius: 12px; background: #000; }
+
+/* ---------- Member Directory: photo and company logo spaces ---------- */
+.pc-mcard-pics { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.pc-mcard-pic { display: grid; place-items: center; width: 66px; height: 88px; overflow: hidden; border-radius: 12px; border: 1px dashed var(--line); font-size: 0.72rem; color: var(--fg-dim); }
+.pc-mcard-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.pc-mcard-logo { width: 88px; height: 56px; }
+.pc-mcard-logo img { object-fit: contain; object-position: center; }
+.pc-mcard-pic:has(img) { border-style: solid; background: #fff; }

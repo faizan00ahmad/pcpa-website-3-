@@ -5,12 +5,10 @@ import { PageFrame } from "@/components/PageFrame";
 import { Notice, Steps } from "@/components/blocks";
 import { Icon } from "@/components/Icon";
 import { DownloadCentre } from "@/features/DownloadCentre";
-import { Directory } from "@/features/Directory";
 import { DirectoryLogin } from "@/features/DirectoryLogin";
-import { hasDirectoryAccess } from "@/lib/server/directory-access";
 import { RequestForm } from "@/features/RequestForm";
 import { applyForm, renewForm } from "@/features/forms";
-import { getDocuments, getMembers } from "@/lib/server/content";
+import { getDocuments } from "@/lib/server/content";
 import { getPages } from "@/lib/server/pages";
 import { membershipFormNotes, membershipForms } from "@/content/documents";
 import { withSizes } from "@/lib/docs";
@@ -34,8 +32,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
   const { slug } = await params;
   const meta = pages[slug];
   if (!meta) notFound();
-  const unlocked = slug !== "directory" || (await hasDirectoryAccess());
-  const [documents, directory, { fees, feeNotes, procedure }] = await Promise.all([getDocuments(), unlocked ? getMembers() : Promise.resolve([]), getPages()]);
+  const [documents, { fees, feeNotes, procedure }] = await Promise.all([getDocuments(), getPages()]);
 
   return (
     <PageFrame title={meta.title} subtitle={meta.subtitle} section="membership" current={`/membership/${slug}`}>
@@ -107,20 +104,10 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
 
       {slug === "forms" && <DownloadCentre docs={withSizes(documents)} initialCategory="Membership Forms" />}
 
-      {slug === "directory" && !unlocked && <DirectoryLogin />}
-
-      {slug === "directory" && unlocked && (
-        <>
-          {directory.length === 0 ? (
-            <Notice tone="alert">The searchable directory is being compiled from the official Corporate and Associate member lists. Meanwhile, open the PDFs below.</Notice>
-          ) : (
-            <>
-              <Notice>Corporate and Associate members (2025-26 lists) are searchable below. Membership numbers are the MS numbers from those lists.</Notice>
-              <Directory entries={directory} />
-            </>
-          )}
+      {slug === "directory" && (
+        <DirectoryLogin>
           <RelatedDocs place="membership-directory" title="Official member lists" ids={["DL-007", "DL-008"]} headingClass="pc-h3" />
-        </>
+        </DirectoryLogin>
       )}
 
       {slug === "renew" && (

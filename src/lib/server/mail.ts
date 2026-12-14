@@ -73,6 +73,19 @@ function linesOf(s: Submission): [string, string][] {
   return rows;
 }
 
+/** The CEO photo sent with a membership application, ready to be drawn in the PDF. */
+async function ceoPhoto(s: Submission, doc: PDFDocument) {
+  if (s.ref.split("-")[1] !== "MEM") return null;
+  const file = attachmentsOf(s.data).find((a) => /\.(jpe?g|png)$/i.test(a.name));
+  const bytes = file && (await readPrivate(file.file));
+  if (!bytes) return null;
+  try {
+    return await (bytes[0] === 0x89 ? doc.embedPng(bytes) : doc.embedJpg(bytes));
+  } catch {
+    return null; // a damaged picture must not stop the PDF
+  }
+}
+
 /** A plain A4 summary of the submission. Characters the built-in font cannot draw are shown as "?". */
 async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   const doc = await PDFDocument.create();
@@ -111,6 +124,16 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     page.drawImage(await doc.embedPng(await qrPng(link)), { x: 445, y: 702, width: 100, height: 100 });
     page.drawText("Scan to download", { x: 460, y: 694, size: 8, font, color: green });
   }
+  // the photo sits on the right, under the QR code; text beside it is kept narrower
+  const photo = await ceoPhoto(s, doc);
+  let photoBottom = 0;
+  if (photo) {
+    const { width, height } = photo.scaleToFit(100, 125);
+    const top = link ? 684 : 802;
+    photoBottom = top - height - 16;
+    page.drawImage(photo, { x: 445 + (100 - width) / 2, y: top - height, width, height });
+    page.drawText("CEO Photo", { x: 473, y: photoBottom + 6, size: 8, font, color: green });
+  }
   page.drawText("Pakistan Crop Protection Association", { x: 50, y, size: 16, font: bold, color: green });
   y -= 22;
   page.drawText(printable(title), { x: 50, y, size: 12, font: bold });
@@ -122,7 +145,7 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   page.drawText(`${s.data.pre_ref ? "Received" : `Reference ${s.ref} · received`} ${new Date(s.createdAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi" })} (Pakistan time)`, { x: 50, y, size: 9, font, color: rgb(0.35, 0.4, 0.37) });
   y -= 20;
   if (s.ref.split("-")[1] === "MEM") {
-    for (const line of wrap(applyConfirmation, link ? 380 : 495, 10)) {
+    for (const line of wrap(applyConfirmation, link || photo ? 380 : 495, 10)) {
       page.drawText(line, { x: 50, y, size: 10, font, color: green });
       y -= 13;
     }
@@ -131,7 +154,8 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
   if (link) y = Math.min(y, 672); // start the table below the QR code
   for (const [label, value] of linesOf(s).filter(([label]) => label !== "Application reference number")) {
     const left = wrap(label, 150, 9.5);
-    const right = wrap(value, 325, 10);
+    const beside = doc.getPageCount() === 1 && y > photoBottom;
+    const right = wrap(value, beside ? 215 : 325, 10);
     const rows = Math.max(left.length, right.length);
     need(rows * 13 + 8);
     for (let i = 0; i < rows; i++) {
@@ -141,7 +165,7 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
       y -= 13;
     }
     y -= 3;
-    page.drawLine({ start: { x: 50, y: y + 6 }, end: { x: 545, y: y + 6 }, thickness: 0.5, color: rgb(0.82, 0.86, 0.84) });
+    page.drawLine({ start: { x: 50, y: y + 6 }, end: { x: beside ? 430 : 545, y: y + 6 }, thickness: 0.5, color: rgb(0.82, 0.86, 0.84) });
     y -= 6;
   }
   return Buffer.from(await doc.save());

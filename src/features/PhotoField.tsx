@@ -7,8 +7,8 @@ const MAX_SIDE = 1600;
 
 /** A phone photo is several megabytes; a 1600px JPEG is plenty for a portrait and uploads quickly. */
 async function prepare(file: File): Promise<File | null> {
-  const fine = /^image\/(jpeg|png)$/.test(file.type);
-  if (fine && file.size <= 1024 * 1024) return new File([file], `CEO-photo.${file.type === "image/png" ? "png" : "jpg"}`, { type: file.type });
+  // a JPEG is always redrawn, which turns a sideways phone photo upright (the PDF would not)
+  if (file.type === "image/png" && file.size <= 1024 * 1024) return new File([file], "CEO-photo.png", { type: file.type });
   try {
     const image = await createImageBitmap(file);
     const scale = Math.min(1, MAX_SIDE / Math.max(image.width, image.height));
