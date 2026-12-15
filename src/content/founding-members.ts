@@ -11,7 +11,7 @@ export const foundingMembers: Founder[] = [
   { name: "Saeed Ahmad Khan" },
   { name: "Chaudhary Iftikhar Nazir", photo: ph("iftikhar-nazir", 176, 166) },
   { name: "Chaudhary Ashraf" },
-  { name: "Bashir Ahmad Khan" },
+  { name: "Bashir Ahmad Khan", photo: ph("bashir-ahmad-khan", 480, 640) },
   { name: "Chaudhary Ijaz", photo: ph("chaudhary-ijaz", 125, 200) },
   { name: "Mansha Sipra" },
 ];

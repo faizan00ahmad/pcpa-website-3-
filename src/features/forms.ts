@@ -122,8 +122,14 @@ export const renewForm: FormConfig = {
     change("new_ceo_whatsapp", "CEO WhatsApp number", "tel"),
     change("new_ptcl", "PTCL number", "tel"),
     change("new_address", "address", "textarea"),
-    // renewals only: an update has no picture
-    { name: "photo", label: "CEO / Authorized Person Photo (optional)", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png", help: "To change the picture, take a new one or upload it.", showIf: { field: "request_type", value: renewChoice } },
+    // renewing: three optional attachments
+    { name: "photo", label: "CEO / Authorized Person Photo (optional)", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png", help: "If you want to update the picture of the CEO or authorized person, take a new one or upload it.", showIf: { field: "request_type", value: renewChoice } },
+    { name: "logo", label: "Company Logo (optional)", type: "file", upload: true, single: true, wide: true, accept: ".jpg,.jpeg,.png,.pdf", rename: "Company-logo", help: "If you want to update the logo, please upload it here.", showIf: { field: "request_type", value: renewChoice } },
+    { ...attachments, label: "Attach Documents (optional)", help: "If you want to attach any document, please upload it here.", showIf: { field: "request_type", value: renewChoice } },
+    // updating: a checklist; ticking a line opens what it needs
+    { name: "photo_update", label: "CEO / Authorized Person Photo", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png", tick: "Change the picture of the CEO / authorized person?", help: "Take a new picture or upload it.", showIf: { field: "request_type", value: updateChoice } },
+    { name: "logo_update", label: "New Company Logo", type: "file", upload: true, single: true, wide: true, accept: ".jpg,.jpeg,.png,.pdf", rename: "Company-logo", tick: "Change the company logo?", help: "Attach your company logo: JPG, PNG or PDF.", showIf: { field: "request_type", value: updateChoice } },
+    { name: "new_other", label: "If the above options are not available for your updation, please describe it below (optional)", type: "textarea", rows: 4, wide: true, showIf: { field: "request_type", value: updateChoice } },
     { name: "declaration", label: "I confirm the information is correct and any fee due will be paid as per the approved schedule.", type: "checkbox", required: true, wide: true },
   ],
 };

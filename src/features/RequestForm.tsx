@@ -36,6 +36,10 @@ export type FieldDef = {
   accept?: string;
   /** A picture field with "Take Photo" and "Upload Photo" buttons. */
   camera?: boolean;
+  /** An update-form file field shown as a tick box; ticking it opens the picture or file choice. */
+  tick?: string;
+  /** Upload fields: the file is sent under this name (the extension is kept), so the office can tell what it is. */
+  rename?: string;
 };
 
 export type FormConfig = {
@@ -270,6 +274,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       const v = f.get(fd.name);
       values[fd.name] = String(v ?? "").trim();
       if (fd.type === "change" && !values[fd.name]) continue; // only the changes asked for
+      if (fd.showIf && !values[fd.name]) continue; // an optional note left empty
       details.push(`${fd.label}: ${fd.type === "checkbox" ? (v ? "Yes" : "No") : values[fd.name]}`);
     }
     const summary = (values.subject || values.company || values.person || config.kind).slice(0, 80);
@@ -280,14 +285,24 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     let qr: string | undefined;
     let pdf: string | undefined;
     setError("");
-    if (updating && !config.fields.some((fd) => fd.type === "change" && ticked[fd.name])) {
+    if (updating && !values.new_other && !config.fields.some((fd) => (fd.type === "change" || fd.tick) && ticked[fd.name])) {
       setError("Choose at least one detail to change.");
       return;
     }
     const uploads = new FormData();
     for (const fd of config.fields) {
       if (fd.type !== "file" || !fd.upload) continue;
-      for (const v of f.getAll(fd.name)) if (v instanceof File && v.size > 0) uploads.append(fd.name, v);
+      let given = false;
+      for (const v of f.getAll(fd.name)) {
+        if (!(v instanceof File) || v.size === 0) continue;
+        given = true;
+        if (fd.rename) uploads.append(fd.name, v, `${fd.rename}${/\.[a-z0-9]+$/i.exec(v.name)?.[0] ?? ""}`);
+        else uploads.append(fd.name, v);
+      }
+      if (fd.tick && ticked[fd.name] && !given) {
+        setError(`Please attach: ${fd.label}`);
+        return;
+      }
     }
     const files = Array.from(uploads.values()) as File[];
     const problem = attachmentError(files);
@@ -479,6 +494,30 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
                   ))}
                 </div>
               </fieldset>
+            );
+          }
+          if (fd.tick) {
+            const on = Boolean(ticked[fd.name]);
+            return (
+              <div key={fd.name} className="pc-field pc-change">
+                <label className="pc-check" htmlFor={`${id}-tick`}>
+                  <input type="checkbox" id={`${id}-tick`} checked={on} onChange={(e) => setTicked((t) => ({ ...t, [fd.name]: e.target.checked }))} />
+                  <span>{fd.tick}</span>
+                </label>
+                {on &&
+                  (fd.camera ? (
+                    <PhotoField id={id} name={fd.name} label={fd.label} help={fd.help} />
+                  ) : (
+                    <>
+                      <label htmlFor={id}>
+                        {fd.label}
+                        <span className="pc-req" aria-hidden> *</span>
+                      </label>
+                      <input id={id} name={fd.name} type="file" className="pc-input pc-file" required multiple={!fd.single} accept={fd.accept ?? accept} />
+                      {fd.help && <small className="pc-help">{fd.help}</small>}
+                    </>
+                  ))}
+              </div>
             );
           }
           if (type === "change") {

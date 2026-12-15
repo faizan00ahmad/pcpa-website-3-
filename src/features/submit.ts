@@ -31,10 +31,11 @@ export async function submitForm(prefix: string, values: Record<string, string>,
     if (field.required && (!value || (field.type === "checkbox" && value !== "Yes"))) return { error: `Please complete: ${field.label}` };
     data[field.name] = value;
   }
-  if (updating && !config.fields.some((f) => f.type === "change" && data[f.name])) return { error: "Choose at least one detail to change." };
 
   // attached documents: only for fields that accept uploads, all checked before any is written
   const files = config.fields.filter((f) => f.type === "file" && f.upload && (!f.showIf || data[f.showIf.field] === f.showIf.value)).flatMap((f) => (uploads?.getAll(f.name) ?? []).filter((v): v is File => v instanceof File && v.size > 0));
+  // an update must change something: a ticked detail, a new picture or logo, or a description
+  if (updating && !files.length && !data.new_other && !config.fields.some((f) => f.type === "change" && data[f.name])) return { error: "Choose at least one detail to change." };
   const problem = attachmentError(files);
   if (problem) return { error: problem };
   for (const f of config.fields) {
