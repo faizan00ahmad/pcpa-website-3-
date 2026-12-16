@@ -6,7 +6,7 @@ import { attachmentError } from "@/features/attachments";
 import { lookupMember } from "@/features/member";
 import { PhotoField } from "@/features/PhotoField";
 import { RECORDS_KEY, type StoredRecord } from "@/features/RequestForm";
-import { renewChoice, renewForm, updateChoice, updateSections, type UpdateItem } from "@/features/forms";
+import { renewChoice, renewConfirmation, renewForm, updateChoice, updateSections, type UpdateItem } from "@/features/forms";
 import { submitForm } from "@/features/submit";
 import { formRecipients, mailto, makeRef, readStore, writeStore } from "@/lib/util";
 
@@ -149,7 +149,7 @@ export function RenewForm() {
   const [documents, setDocuments] = useState<File[]>([]);
   const [step, setStep] = useState<"form" | "review" | "done">("form");
   const [request, setRequest] = useState<Request | null>(null);
-  const [done, setDone] = useState<{ ref: string; sent: boolean } | null>(null);
+  const [done, setDone] = useState<{ ref: string; sent: boolean; pdf?: string; link?: string; qr?: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [round, setRound] = useState(0); // a new form after a request has gone
@@ -229,12 +229,23 @@ export function RenewForm() {
     show("review");
   }
 
+  function savePdf(base64: string, name: string) {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${name}.pdf`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
   async function send() {
     if (!request) return;
     setBusy(true);
     setError("");
     let ref: string;
     let sent = false;
+    let copy: { pdf?: string; link?: string; qr?: string } = {};
     try {
       const res = await submitForm(renewForm.prefix, request.values, "", request.names.length ? request.uploads : undefined);
       if ("error" in res) {
@@ -242,14 +253,16 @@ export function RenewForm() {
         return setError(res.error);
       }
       ref = res.ref;
-      sent = res.durable;
+      copy = { pdf: res.pdf, link: res.link, qr: res.qr };
+      // as on Apply: a PDF to hand means the server has the request, with or without a permanent database
+      sent = res.durable || Boolean(res.pdf || res.link);
     } catch {
       ref = makeRef(renewForm.prefix);
     }
     const records = readStore<StoredRecord[]>(RECORDS_KEY, []);
     writeStore(RECORDS_KEY, [{ ref, kind: renewForm.kind, createdAt: new Date().toISOString(), status: "Received", summary: request.values.membership, sent }, ...records].slice(0, 50));
     setBusy(false);
-    setDone({ ref, sent });
+    setDone({ ref, sent, ...copy });
     show("done");
   }
 
@@ -418,7 +431,7 @@ export function RenewForm() {
           <p className="number">{done.ref}</p>
           <div className="notice">
             {done.sent ? (
-              <p>Your request has been forwarded to the Secretariat. They will contact you shortly if any additional information or documents are required.</p>
+              <p>{renewConfirmation}</p>
             ) : (
               <p>
                 We could not send your request online just now.{" "}
@@ -426,10 +439,24 @@ export function RenewForm() {
               </p>
             )}
           </div>
+          {done.qr && (
+            <figure className="qr">
+              {/* a data URL made by the server, nothing for next/image to optimise */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={done.qr} alt="QR code to download your request" width={200} height={200} />
+              <figcaption className="hint">Scan with your phone to download your request.</figcaption>
+            </figure>
+          )}
           <div className="actions">
-            <button type="button" className="primary" onClick={() => saveText("PCPA_Request_Receipt.txt", `Request Number: ${done.ref}\n\n${request.summary}`)}>
-              Download Request Receipt
-            </button>
+            {done.pdf || done.link ? (
+              <button type="button" className="primary" onClick={() => (done.pdf ? savePdf(done.pdf, done.ref) : window.location.assign(done.link!))}>
+                Download your request (PDF)
+              </button>
+            ) : (
+              <button type="button" className="primary" onClick={() => saveText("PCPA_Request_Receipt.txt", `Request Number: ${done.ref}\n\n${request.summary}`)}>
+                Download Request Receipt
+              </button>
+            )}
             <button type="button" onClick={startAgain}>
               Back to Request
             </button>

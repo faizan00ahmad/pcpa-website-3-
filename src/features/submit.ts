@@ -2,7 +2,7 @@
 
 /* Public server actions: receive a website form, and report the status of a reference number. */
 import { after } from "next/server";
-import { applicationPdf, applicationQr, mailApplicant, mailSubmission, publishApplication } from "@/lib/server/mail";
+import { applicationPdf, applicationQr, applicationUrl, mailApplicant, mailSubmission, publishApplication } from "@/lib/server/mail";
 import { attachmentError, type Attachment } from "@/features/attachments";
 import { updateChoice } from "@/features/forms";
 import { memberNoPattern } from "@/lib/comparison";
@@ -12,7 +12,7 @@ import { matchMembership } from "@/lib/server/membership";
 import { allow } from "@/lib/server/rate";
 import { contactMatches, createSubmission, formFor, getSubmission, summaryOf } from "@/lib/server/submissions";
 
-export type SubmitResult = { ref: string; durable: boolean; /** membership applications: the PCPA-C-4821 reference, the PDF to download (base64) and the QR code of its download link */ pre?: string; pdf?: string; qr?: string } | { error: string };
+export type SubmitResult = { ref: string; durable: boolean; /** membership applications: the PCPA-C-4821 reference; applications, renewals and updates: the PDF to download (base64), its download link and that link as a QR code */ pre?: string; pdf?: string; link?: string; qr?: string } | { error: string };
 
 export async function submitForm(prefix: string, values: Record<string, string>, trap: string, uploads?: FormData): Promise<SubmitResult> {
   const config = formFor(prefix);
@@ -77,15 +77,17 @@ export async function submitForm(prefix: string, values: Record<string, string>,
   }
   // emailed once the visitor has their answer; an applicant also gets their own copy
   after(async () => {
-    // the PDF behind the QR code of a renewal or update is saved before the email carries the link
-    if (config.prefix === "REN") await publishApplication(ref);
     await mailSubmission(ref);
-    if (config.prefix === "MEM") await mailApplicant(ref);
+    if (config.prefix === "MEM" || config.prefix === "REN") await mailApplicant(ref);
   });
   // saved before the screen, the emails and the QR code are made, so they all carry the same link
-  if (config.prefix === "MEM") await publishApplication(ref);
+  if (config.prefix === "MEM" || config.prefix === "REN") await publishApplication(ref);
   // a renewal or update is known by its request number
-  if (config.prefix === "REN") return { ref: data.pre_ref, durable: durableStorage() };
+  if (config.prefix === "REN") {
+    const pdf = await applicationPdf(ref).catch(() => undefined);
+    // Vercel cuts off an answer of more than 4.5 MB: a PDF with large pictures is fetched through its link instead
+    return { ref: data.pre_ref, durable: durableStorage(), pdf: pdf && pdf.length < 3_500_000 ? pdf : undefined, link: await applicationUrl(ref).catch(() => undefined), qr: await applicationQr(ref).catch(() => undefined) };
+  }
   if (config.prefix === "MEM") return { ref, durable: durableStorage(), pre: data.pre_ref, pdf: await applicationPdf(ref).catch(() => undefined), qr: await applicationQr(ref).catch(() => undefined) };
   return { ref, durable: durableStorage() };
 }

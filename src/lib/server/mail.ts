@@ -3,7 +3,7 @@ import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { offices, site } from "@/content/site";
 import { attachmentsOf } from "@/features/attachments";
-import { applyConfirmation, updateChoice, updateSections } from "@/features/forms";
+import { applyConfirmation, updateChoice, updateSections, renewConfirmation } from "@/features/forms";
 import { changesOf } from "../comparison";
 import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
@@ -347,6 +347,12 @@ export async function applicationFile(key: string): Promise<{ name: string; cont
   return s ? { name: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subjectOf(s).split(" - ")[0]) } : null;
 }
 
+/** The download link of a saved application, renewal or update. */
+export async function applicationUrl(ref: string): Promise<string | undefined> {
+  const s = await getSubmission(ref);
+  return (s && applicationLink(s)) || undefined;
+}
+
 /** The QR code shown on the success screen, as a data URL. */
 export async function applicationQr(ref: string): Promise<string | undefined> {
   const s = await getSubmission(ref);
@@ -418,8 +424,9 @@ export async function mailSubmission(ref: string): Promise<boolean> {
 }
 
 /**
- * Sends the applicant their own copy of a membership application: the PDF and the confirmation text.
- * Their uploaded files are not attached. Sent once, straight after the application; a failure is only logged,
+ * Sends the applicant their own copy of a membership application, or the member theirs of a renewal or update
+ * (to the address in the Member Directory, not to one typed on the form): the PDF and the confirmation text.
+ * Their uploaded files are not attached. Sent once, straight after the request; a failure is only logged,
  * so it never marks the Secretariat's email as failed.
  */
 export async function mailApplicant(ref: string): Promise<boolean> {
@@ -427,28 +434,58 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     const config = settings();
     if (!config) return false;
     const s = await getSubmission(ref);
-    const address = s?.data.email ?? "";
-    if (!s || !/^[^\s@]+@[^\s@]+$/.test(address)) return false;
+    if (!s) return false;
+    const renewal = isRenewal(s);
+    // a directory entry can hold more than one address, or a note beside it
+    const address = (renewal ? s.data.member_email?.match(/[^\s@,;/<>()]+@[^\s@,;/<>()]+\.[^\s@,;/<>()]+/)?.[0] : s.data.email) ?? "";
+    if (!/^[^\s@]+@[^\s@]+$/.test(address)) return false;
     const to = process.env.MAIL_TEST_TO || address;
     const title = subjectOf(s).split(" - ")[0];
     const reference = referenceOf(s);
     const link = applicationLink(s);
-    const name = s.data.person || "Applicant";
-    const details = linesOf(s).filter(([label]) => label !== "Application reference number" && !label.startsWith("I confirm"));
+    const name = (renewal ? s.data.member_person : s.data.person) || (renewal ? "Member" : "Applicant");
+    const updating = s.data.request_type === updateChoice;
+    const words = renewal
+      ? {
+          kicker: title,
+          heading: "We have received your request",
+          thanks: `A ${title.toLowerCase()} request has been submitted to the Pakistan Crop Protection Association (PCPA) for membership number ${s.data.membership}.`,
+          label: "Request number",
+          confirmation: `${renewConfirmation} If you did not make this request, please tell the Secretariat.`,
+          summary: updating ? "Changes requested" : "Request summary",
+          keep: "A copy of your request is attached as a PDF for your records. Please quote your request number whenever you contact the Secretariat.",
+          download: "Download your request",
+          subject: `Request received - PCPA ${title} - ${reference}`,
+        }
+      : {
+          kicker: "Membership application",
+          heading: "We have received your application",
+          thanks: "Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA).",
+          label: "Application reference number",
+          confirmation: applyConfirmation,
+          summary: "Application summary",
+          keep: "A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.",
+          download: "Download your application form",
+          subject: `Application received - PCPA Membership - ${reference}`,
+        };
+    const changed = changes(s).map((c): [string, string] => [c.label, `Previous: ${c.previous}  →  New: ${c.next}`]);
+    const details: [string, string][] = renewal
+      ? ([["Request", s.data.request_type], ["Membership Number", s.data.membership], ["Company", s.data.member_company ?? ""], ...changed, ["Other Details", s.data.new_other ?? ""]] as [string, string][]).filter(([, value]) => value)
+      : linesOf(s).filter(([label]) => label !== "Application reference number" && !label.startsWith("I confirm"));
     const text = [
       `Dear ${name},`,
       "",
-      "Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA).",
+      words.thanks,
       "",
-      `Application reference number: ${reference}`,
+      `${words.label}: ${reference}`,
       "",
-      applyConfirmation,
+      words.confirmation,
       "",
-      "Application summary",
+      words.summary,
       ...details.map(([label, value]) => `  ${label}: ${value}`),
       "",
-      "A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat.",
-      ...(link ? ["", `Download your application form: ${link}`] : []),
+      words.keep,
+      ...(link ? ["", `${words.download}: ${link}`] : []),
       "",
       "Kind regards,",
       "PCPA Secretariat",
@@ -456,13 +493,13 @@ export async function mailApplicant(ref: string): Promise<boolean> {
       `${site.phone} | ${site.email}`,
     ].join("\n");
     const html = emailHtml({
-      kicker: "Membership application",
-      heading: "We have received your application",
-      intro: [`Dear ${name},`, "Thank you for applying for membership of the Pakistan Crop Protection Association (PCPA)."],
-      reference: { label: "Application reference number", value: reference },
-      body: [applyConfirmation],
-      table: { title: "Application summary", rows: details.filter(([label]) => label !== "Documents") },
-      after: ["A copy of your application is attached as a PDF for your records. Please quote your reference number whenever you contact the Secretariat."],
+      kicker: words.kicker,
+      heading: words.heading,
+      intro: [`Dear ${name},`, words.thanks],
+      reference: { label: words.label, value: reference },
+      body: [words.confirmation],
+      table: { title: words.summary, rows: details.filter(([label]) => label !== "Documents") },
+      after: [words.keep],
       qrLink: link || undefined,
       signature: "PCPA Secretariat",
     });
@@ -470,7 +507,7 @@ export async function mailApplicant(ref: string): Promise<boolean> {
       from: { name: "Pakistan Crop Protection Association", address: config.from },
       to,
       replyTo: config.to,
-      subject: `Application received - PCPA Membership - ${reference}`,
+      subject: words.subject,
       text,
       html,
       attachments: [logoAttachment(), { filename: `${reference}.pdf`, content: await pdfOf(s, title) }, ...(link ? [{ filename: "application-qr.png", content: await qrPng(link), cid: "application-qr" }] : [])],

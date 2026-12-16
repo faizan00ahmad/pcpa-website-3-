@@ -92,6 +92,8 @@ export const applyConfirmation =
   "Your application has been received by the PCPA Secretariat. Your relevant coordinator will contact you about your membership, and the Secretariat will also be in touch shortly.";
 
 export const renewChoice = "Renew Membership";
+/** Shown after a renewal or update is sent, and in the member's email. */
+export const renewConfirmation = "Your request has been forwarded to the Secretariat. They will contact you shortly if any additional information or documents are required.";
 export const updateChoice = "Update Membership Details";
 
 /* Renew / Update, as in the form supplied to the Secretariat: an update is a checklist under four headings. */

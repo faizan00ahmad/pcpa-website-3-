@@ -1044,3 +1044,5 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 @media (max-width: 760px) { .um { padding: 20px; } .um .grid, .um .modes { grid-template-columns: 1fr; } }
 .um .gap { height: 16px; }
 .um .found { color: var(--um-green); font-weight: 600; font-size: 14px; margin-top: 8px; }
+.um .qr { margin: 22px 0 0; }
+.um .qr img { border: 1px solid #dfe7e1; border-radius: 6px; background: #fff; }
