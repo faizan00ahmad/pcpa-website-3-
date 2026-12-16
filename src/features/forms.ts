@@ -144,6 +144,7 @@ export const renewForm: FormConfig = {
     { name: "request_type", label: "Request", type: "choice", options: [renewChoice, updateChoice], required: true },
     { name: "membership_class", label: "Membership Class", type: "select", options: ["Corporate", "Associate"], required: true },
     { name: "membership", label: "PCPA Membership Number", required: true },
+    { ...email, label: "Email Address" },
     ...updateSections.flatMap((s) =>
       s.items.map((i): FieldDef => (i.kind === "logo" || i.kind === "photo" ? { name: i.name, label: i.label, type: "file", upload: true, single: true, showIf: updatingOnly } : { name: i.name, label: i.label, type: "update", showIf: updatingOnly })),
     ),

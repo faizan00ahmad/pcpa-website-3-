@@ -147,7 +147,7 @@ export function RenewForm() {
   const [mode, setMode] = useState(updateChoice);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [documents, setDocuments] = useState<File[]>([]);
-  const [step, setStep] = useState<"form" | "review" | "done">("form");
+  const [step, setStep] = useState<"form" | "done">("form");
   const [request, setRequest] = useState<Request | null>(null);
   const [done, setDone] = useState<{ ref: string; sent: boolean; pdf?: string; link?: string; qr?: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -175,25 +175,26 @@ export function RenewForm() {
   const answered = number && found?.number === number ? found : null;
   const member = answered?.member ?? null;
 
-  function show(next: "form" | "review" | "done") {
+  function show(next: "form" | "done") {
     setError("");
     setStep(next);
     top.current?.scrollIntoView({ block: "start" });
   }
 
-  /** Checks the form and puts together what will be shown for review and then sent. */
-  function review(e: React.FormEvent<HTMLFormElement>) {
+  /** Checks the form, puts the request together and sends it. */
+  function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     const f = new FormData(e.currentTarget);
     const text = (name: string) => String(f.get(name) ?? "").trim();
     const selected = updating ? updateSections.flatMap((s) => s.items.filter((i) => ticked[i.name]).map((item) => ({ heading: s.heading, item }))) : [];
     const other = updating ? text("new_other") : "";
     if (updating && !selected.length && !other && !documents.length) return setError("Select a detail to update, or describe the change in Other Details.");
 
-    const values: Record<string, string> = { request_type: mode, membership_class: cls, membership: prefix + String(Number(digits)).padStart(3, "0"), new_other: other, declaration: "on" };
+    const values: Record<string, string> = { request_type: mode, membership_class: cls, membership: prefix + String(Number(digits)).padStart(3, "0"), email: text("email"), new_other: other, declaration: "on" };
     const uploads = new FormData();
     const names: string[] = [];
-    const lines = ["PCPA – Pakistan Crop Protection Association", updating ? "Membership Update Request" : "Membership Renewal Request", `Membership Class: ${cls}`, `Membership Number: ${values.membership}`, ""];
+    const lines = ["PCPA – Pakistan Crop Protection Association", updating ? "Membership Update Request" : "Membership Renewal Request", `Membership Class: ${cls}`, `Membership Number: ${values.membership}`, `Email: ${values.email}`, ""];
     for (const { heading, item } of selected) {
       lines.push(`${heading} — ${item.label}`);
       if (isFile(item)) {
@@ -225,8 +226,9 @@ export function RenewForm() {
     const problem = attachmentError(Array.from(uploads.values()) as File[]);
     if (problem) return setError(problem);
     lines.push("Declaration confirmed.");
-    setRequest({ values, uploads, names, summary: lines.join("\n") });
-    show("review");
+    const next = { values, uploads, names, summary: lines.join("\n") };
+    setRequest(next);
+    void send(next);
   }
 
   function savePdf(base64: string, name: string) {
@@ -239,8 +241,7 @@ export function RenewForm() {
     URL.revokeObjectURL(url);
   }
 
-  async function send() {
-    if (!request) return;
+  async function send(request: Request) {
     setBusy(true);
     setError("");
     let ref: string;
@@ -279,7 +280,7 @@ export function RenewForm() {
 
   return (
     <div className="um" ref={top} style={{ scrollMarginTop: 170 }}>
-      <form key={round} hidden={step !== "form"} onSubmit={review} onInvalidCapture={(e) => (e.target as Element).closest("details")?.setAttribute("open", "")} aria-label={renewForm.heading}>
+      <form key={round} hidden={step !== "form"} onSubmit={submit} onInvalidCapture={(e) => (e.target as Element).closest("details")?.setAttribute("open", "")} aria-label={renewForm.heading}>
         <div className="modes">
           {[renewChoice, updateChoice].map((choice) => (
             <label key={choice} className="mode">
@@ -318,6 +319,12 @@ export function RenewForm() {
           </div>
         )}
         <div className="hint">Your membership number remains unchanged.</div>
+        <div className="gap" />
+        <label className="field">
+          Email Address
+          <input type="email" name="email" required maxLength={200} placeholder="name@company.com" autoComplete="email" />
+        </label>
+        <div className="hint">A copy of your request, with the PDF, will be sent to this email.</div>
         <div className="divider" />
 
         {updating ? (
@@ -392,37 +399,12 @@ export function RenewForm() {
           </p>
         )}
         <div className="actions">
-          <span className="hint">Review your request before downloading.</span>
-          <button className="primary" type="submit">
-            {updating ? "Review Update Request" : "Review Renewal Request"}
+          <span className="hint">Please check your details before submitting.</span>
+          <button className="primary" type="submit" disabled={busy}>
+            {busy ? "Sending…" : updating ? "Submit Update Request" : "Submit Renewal Request"}
           </button>
         </div>
       </form>
-
-      {step === "review" && request && (
-        <section>
-          <h2>Review your request</h2>
-          <p>Check the information below before downloading.</p>
-          <div className="review">{request.summary}</div>
-          {request.names.length > 0 && <p className="hint">Attachments that will be sent: {request.names.join(", ")}</p>}
-          {error && (
-            <p className="error" role="alert">
-              {error}
-            </p>
-          )}
-          <div className="actions">
-            <button type="button" onClick={() => show("form")} disabled={busy}>
-              Edit Details
-            </button>
-            <button type="button" onClick={() => saveText("PCPA_Membership_Request.txt", request.summary)}>
-              Download Request
-            </button>
-            <button type="button" className="primary" onClick={send} disabled={busy}>
-              {busy ? "Sending…" : "Submit Request"}
-            </button>
-          </div>
-        </section>
-      )}
 
       {step === "done" && done && request && (
         <section aria-live="polite">

@@ -78,6 +78,7 @@ function renewalRows(s: Submission): [string, string][] {
   const rows: [string, string][] = [
     ["Request", d.request_type ?? ""],
     ["Membership Number", d.membership ?? ""],
+    ["Email Given on Form", d.email ?? ""],
     ...(d.member_company
       ? ([["Company", d.member_company], ["Membership Class", d.member_class], ["City", d.member_city], ["Authorized Person", d.member_person], ["Email", d.member_email]] as [string, string][])
       : ([["Membership Class", d.membership_class], ["Member Directory", "No member found with this number. Please check it."]] as [string, string][])),
@@ -436,8 +437,10 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     const s = await getSubmission(ref);
     if (!s) return false;
     const renewal = isRenewal(s);
-    // a directory entry can hold more than one address, or a note beside it
-    const address = (renewal ? s.data.member_email?.match(/[^\s@,;/<>()]+@[^\s@,;/<>()]+\.[^\s@,;/<>()]+/)?.[0] : s.data.email) ?? "";
+    const address = s.data.email ?? "";
+    // for a renewal or update the member's own address in the directory gets a blind copy too, so a request typed
+    // by someone else under their number does not pass unnoticed. An entry can hold a note beside the address.
+    const listed = renewal ? (s.data.member_email?.match(/[^\s@,;/<>()]+@[^\s@,;/<>()]+\.[^\s@,;/<>()]+/)?.[0] ?? "") : "";
     if (!/^[^\s@]+@[^\s@]+$/.test(address)) return false;
     const to = process.env.MAIL_TEST_TO || address;
     const title = subjectOf(s).split(" - ")[0];
@@ -506,6 +509,8 @@ export async function mailApplicant(ref: string): Promise<boolean> {
     await nodemailer.createTransport(config.transport).sendMail({
       from: { name: "Pakistan Crop Protection Association", address: config.from },
       to,
+      // never under MAIL_TEST_TO: a test copy of the site writes to the test address only
+      bcc: !process.env.MAIL_TEST_TO && listed && listed.toLowerCase() !== address.toLowerCase() ? listed : undefined,
       replyTo: config.to,
       subject: words.subject,
       text,
