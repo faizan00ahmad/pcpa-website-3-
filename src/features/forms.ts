@@ -91,46 +91,63 @@ export const applyForm: FormConfig = {
 export const applyConfirmation =
   "Your application has been received by the PCPA Secretariat. Your relevant coordinator will contact you about your membership, and the Secretariat will also be in touch shortly.";
 
-export const renewChoice = "Renew membership";
-export const updateChoice = "Update company details";
+export const renewChoice = "Renew Membership";
+export const updateChoice = "Update Membership Details";
 
-/** One thing that can be changed: shown only for an update; ticking it opens the box for the new value. */
-const change = (name: string, what: string, inputType: "text" | "email" | "tel" | "textarea" = "text"): FieldDef => ({ name, label: `New ${what}`, type: "change", inputType, ask: `Change the ${what}?` });
+/* Renew / Update, as in the form supplied to the Secretariat: an update is a checklist under four headings. */
+export type UpdateItem = { name: string; label: string; kind?: "text" | "tel" | "email" | "textarea" | "select" | "logo" | "photo"; options?: string[]; who?: string; fileName?: string };
+
+export const updateSections: { heading: string; items: UpdateItem[] }[] = [
+  { heading: "Membership Status", items: [{ name: "up_status", label: "Membership Status", kind: "select", options: ["Corporate", "Associate"] }] },
+  {
+    heading: "Company Details",
+    items: [
+      { name: "up_company", label: "Company Name" },
+      { name: "up_ptcl", label: "Company PTCL Number", kind: "tel" },
+      { name: "up_address", label: "Company Address", kind: "textarea" },
+      { name: "up_company_status", label: "Company Status", kind: "select", options: ["Private Limited Company — registered with SECP", "Partnership — Partnership Deed", "Sole Proprietorship"] },
+      { name: "up_company_email", label: "Company Email Address", kind: "email" },
+      { name: "up_logo", label: "Company Logo", kind: "logo", fileName: "Company-logo" },
+    ],
+  },
+  {
+    heading: "CEO Details",
+    items: [
+      { name: "up_ceo_name", label: "CEO Name" },
+      { name: "up_ceo_whatsapp", label: "CEO WhatsApp Number", kind: "tel" },
+      { name: "up_ceo_email", label: "CEO Email Address", kind: "email" },
+      { name: "up_ceo_picture", label: "CEO Picture", kind: "photo", who: "CEO", fileName: "CEO-photo" },
+    ],
+  },
+  {
+    heading: "Authorized Representative Details",
+    items: [
+      { name: "up_rep_name", label: "Authorized Representative Name" },
+      { name: "up_rep_whatsapp", label: "Authorized Representative WhatsApp Number", kind: "tel" },
+      { name: "up_rep_picture", label: "Authorized Representative Picture", kind: "photo", who: "authorized representative", fileName: "Authorized-person-photo" },
+    ],
+  },
+];
+
+const updatingOnly = { field: "request_type", value: updateChoice };
 
 export const renewForm: FormConfig = {
   heading: "Renew / Update Membership",
-  intro: "Say whether you are renewing or updating, choose your membership class, then type your PCPA Membership Number (the one in the member list). Authorized person and email are filled in from the member directory.",
   prefix: "REN",
   kind: "Membership renewal",
   submitLabel: "Submit Request",
   mailSubject: "Membership renewal",
-  lookup: "directory",
-  lookupField: "membership",
+  // the server checks a request against this list, and the emails and records take their labels from it
   fields: [
-    { name: "request_type", label: "What would you like to do? (Renew / Update)", type: "choice", options: [renewChoice, updateChoice], required: true, wide: true },
+    { name: "request_type", label: "Request", type: "choice", options: [renewChoice, updateChoice], required: true },
     { name: "membership_class", label: "Membership Class", type: "select", options: ["Corporate", "Associate"], required: true },
-    { name: "membership", label: "PCPA Membership Number", placeholder: "Choose class, then number", required: true },
-    { name: "company", label: "Company Name", required: true },
-    person,
-    email,
-    ceoWhatsapp,
-    ptcl,
-    { ...address, mark: true, type: "textarea", rows: 3 },
-    change("new_company", "company name"),
-    change("new_person", "authorized person"),
-    change("new_email", "email", "email"),
-    change("new_ceo_whatsapp", "CEO WhatsApp number", "tel"),
-    change("new_ptcl", "PTCL number", "tel"),
-    change("new_address", "address", "textarea"),
-    // renewing: three optional attachments
-    { name: "photo", label: "CEO / Authorized Person Photo (optional)", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png", help: "If you want to update the picture of the CEO or authorized person, take a new one or upload it.", showIf: { field: "request_type", value: renewChoice } },
-    { name: "logo", label: "Company Logo (optional)", type: "file", upload: true, single: true, wide: true, accept: ".jpg,.jpeg,.png,.pdf", rename: "Company-logo", help: "If you want to update the logo, please upload it here.", showIf: { field: "request_type", value: renewChoice } },
-    { ...attachments, label: "Attach Documents (optional)", help: "If you want to attach any document, please upload it here.", showIf: { field: "request_type", value: renewChoice } },
-    // updating: a checklist; ticking a line opens what it needs
-    { name: "photo_update", label: "CEO / Authorized Person Photo", type: "file", upload: true, single: true, camera: true, wide: true, accept: ".jpg,.jpeg,.png", tick: "Change the picture of the CEO / authorized person?", help: "Take a new picture or upload it.", showIf: { field: "request_type", value: updateChoice } },
-    { name: "logo_update", label: "New Company Logo", type: "file", upload: true, single: true, wide: true, accept: ".jpg,.jpeg,.png,.pdf", rename: "Company-logo", tick: "Change the company logo?", help: "Attach your company logo: JPG, PNG or PDF.", showIf: { field: "request_type", value: updateChoice } },
-    { name: "new_other", label: "If the above options are not available for your updation, please describe it below (optional)", type: "textarea", rows: 4, wide: true, showIf: { field: "request_type", value: updateChoice } },
-    { name: "declaration", label: "I confirm the information is correct and any fee due will be paid as per the approved schedule.", type: "checkbox", required: true, wide: true },
+    { name: "membership", label: "PCPA Membership Number", required: true },
+    ...updateSections.flatMap((s) =>
+      s.items.map((i): FieldDef => (i.kind === "logo" || i.kind === "photo" ? { name: i.name, label: i.label, type: "file", upload: true, single: true, showIf: updatingOnly } : { name: i.name, label: i.label, type: "update", showIf: updatingOnly })),
+    ),
+    { name: "new_other", label: "Other Details", type: "textarea", showIf: updatingOnly },
+    { ...attachments, label: "Supporting Documents" },
+    { name: "declaration", label: "I confirm that the information provided is correct and that any applicable fee will be paid according to the approved schedule.", type: "checkbox", required: true },
   ],
 };
 

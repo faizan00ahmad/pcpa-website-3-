@@ -56,7 +56,8 @@ export function unseal(token: string): Sealed | null {
 
 /** Empty when no link can be made that would work. */
 export function applicationLink(s: Sealed & { downloadKey: string }): string {
-  if (!origin() || !s.data.pre_ref) return "";
+  // applications, and renewals and updates (their QR code is printed on the office's PDF)
+  if (!origin() || !(s.data.pre_ref || s.ref.startsWith("PCPA-REN-"))) return "";
   // a short link when the PDF can be found again: in the database, or saved in the Blob store
   if (durableStorage() || (storeReady() && s.downloadKey)) return s.downloadKey ? `${origin()}/application/${s.downloadKey}` : "";
   const key = secret();

@@ -5,17 +5,14 @@ import { Icon } from "@/components/Icon";
 import { accept, attachmentError } from "@/features/attachments";
 import { PhotoField } from "@/features/PhotoField";
 import { lookupMember } from "@/features/member";
-import { applyConfirmation, renewChoice, updateChoice } from "@/features/forms";
+import { applyConfirmation } from "@/features/forms";
 import { submitForm } from "@/features/submit";
 import { formRecipients, mailto, makeRef, readStore, writeStore } from "@/lib/util";
 
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "email" | "tel" | "select" | "textarea" | "file" | "checkbox" | "change" | "choice";
-  /** For "change" fields: the question on the tick box, and the kind of value asked for once ticked. */
-  ask?: string;
-  inputType?: "text" | "email" | "tel" | "textarea";
+  type?: "text" | "email" | "tel" | "select" | "textarea" | "file" | "checkbox" | "update" | "choice";
   /** Height of a textarea, in lines. */
   rows?: number;
   required?: boolean;
@@ -36,10 +33,6 @@ export type FieldDef = {
   accept?: string;
   /** A picture field with "Take Photo" and "Upload Photo" buttons. */
   camera?: boolean;
-  /** An update-form file field shown as a tick box; ticking it opens the picture or file choice. */
-  tick?: string;
-  /** Upload fields: the file is sent under this name (the extension is kept), so the office can tell what it is. */
-  rename?: string;
 };
 
 export type FormConfig = {
@@ -119,12 +112,8 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
   const [match, setMatch] = useState<{ ok: boolean; text: string; at: string } | null>(null);
-  /** Renew form: what the visitor chose to do, and which details they ticked to change. */
-  const [choice, setChoice] = useState("");
-  const [ticked, setTicked] = useState<Record<string, boolean>>({});
   /** Answers to "choice" fields, which decide whether a dependent field (showIf) is shown. */
   const [answers, setAnswers] = useState<Record<string, string>>({});
-  const updating = choice === updateChoice;
   const latest = useRef("");
   const done = useRef<HTMLDivElement>(null);
 
@@ -202,12 +191,6 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
   function onChange(e: React.FormEvent<HTMLFormElement>) {
     const t = e.target as HTMLInputElement;
     delete t.dataset.auto; // edited by hand
-    if (t.name === "request_type") {
-      setChoice(t.value);
-      setTicked({});
-      setAnswers((old) => ({ ...old, [t.name]: t.value })); // the photo is asked of renewals only
-      return;
-    }
     if (t.type === "radio") setAnswers((a) => ({ ...a, [t.name]: t.value }));
     if (!lookup) return;
     if (classFirst && t.name === "membership_class") {
@@ -273,7 +256,6 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       if (fd.type === "file") continue;
       const v = f.get(fd.name);
       values[fd.name] = String(v ?? "").trim();
-      if (fd.type === "change" && !values[fd.name]) continue; // only the changes asked for
       if (fd.showIf && !values[fd.name]) continue; // an optional note left empty
       details.push(`${fd.label}: ${fd.type === "checkbox" ? (v ? "Yes" : "No") : values[fd.name]}`);
     }
@@ -285,24 +267,10 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     let qr: string | undefined;
     let pdf: string | undefined;
     setError("");
-    if (updating && !values.new_other && !config.fields.some((fd) => (fd.type === "change" || fd.tick) && ticked[fd.name])) {
-      setError("Choose at least one detail to change.");
-      return;
-    }
     const uploads = new FormData();
     for (const fd of config.fields) {
       if (fd.type !== "file" || !fd.upload) continue;
-      let given = false;
-      for (const v of f.getAll(fd.name)) {
-        if (!(v instanceof File) || v.size === 0) continue;
-        given = true;
-        if (fd.rename) uploads.append(fd.name, v, `${fd.rename}${/\.[a-z0-9]+$/i.exec(v.name)?.[0] ?? ""}`);
-        else uploads.append(fd.name, v);
-      }
-      if (fd.tick && ticked[fd.name] && !given) {
-        setError(`Please attach: ${fd.label}`);
-        return;
-      }
+      for (const v of f.getAll(fd.name)) if (v instanceof File && v.size > 0) uploads.append(fd.name, v);
     }
     const files = Array.from(uploads.values()) as File[];
     const problem = attachmentError(files);
@@ -332,13 +300,9 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
     const lines = [...(pre ? [`Application reference number: ${pre}`] : []), `Reference: ${ref}`, `Type: ${config.kind}`, "", ...details];
     const records = readStore<StoredRecord[]>(RECORDS_KEY, []);
     writeStore(RECORDS_KEY, [{ ref, kind: config.kind, createdAt: new Date().toISOString(), status: "Received", summary, sent, contact: values.email || values.contact || values.mobile }, ...records].slice(0, 50));
-    // the subject says what it is: application, renewal or update
-    const subject = values.request_type === updateChoice ? "Membership update" : config.mailSubject;
-    setResult({ ref, href: mailto(`${subject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed, pre, pdf, qr });
+    setResult({ ref, href: mailto(`${config.mailSubject} - ${values.company || values.person || ""} - ${ref}`, lines, formRecipients.to, formRecipients.cc), text: lines.join("\n"), sent, failed, pre, pdf, qr });
     clearFilled(form);
     form.reset();
-    setChoice("");
-    setTicked({});
     setMatch(null);
   }
 
@@ -496,55 +460,6 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
               </fieldset>
             );
           }
-          if (fd.tick) {
-            const on = Boolean(ticked[fd.name]);
-            return (
-              <div key={fd.name} className="pc-field pc-change">
-                <label className="pc-check" htmlFor={`${id}-tick`}>
-                  <input type="checkbox" id={`${id}-tick`} checked={on} onChange={(e) => setTicked((t) => ({ ...t, [fd.name]: e.target.checked }))} />
-                  <span>{fd.tick}</span>
-                </label>
-                {on &&
-                  (fd.camera ? (
-                    <PhotoField id={id} name={fd.name} label={fd.label} help={fd.help} />
-                  ) : (
-                    <>
-                      <label htmlFor={id}>
-                        {fd.label}
-                        <span className="pc-req" aria-hidden> *</span>
-                      </label>
-                      <input id={id} name={fd.name} type="file" className="pc-input pc-file" required multiple={!fd.single} accept={fd.accept ?? accept} />
-                      {fd.help && <small className="pc-help">{fd.help}</small>}
-                    </>
-                  ))}
-              </div>
-            );
-          }
-          if (type === "change") {
-            if (!updating) return null;
-            const on = Boolean(ticked[fd.name]);
-            return (
-              <div key={fd.name} className="pc-field pc-change">
-                <label className="pc-check" htmlFor={`${id}-tick`}>
-                  <input type="checkbox" id={`${id}-tick`} checked={on} onChange={(e) => setTicked((t) => ({ ...t, [fd.name]: e.target.checked }))} />
-                  <span>{fd.ask}</span>
-                </label>
-                {on && (
-                  <>
-                    <label htmlFor={id}>
-                      {fd.label}
-                      <span className="pc-req" aria-hidden> *</span>
-                    </label>
-                    {fd.inputType === "textarea" ? (
-                      <textarea id={id} name={fd.name} className="pc-textarea" rows={3} required maxLength={3000} />
-                    ) : (
-                      <input id={id} name={fd.name} type={fd.inputType ?? "text"} className="pc-input" required autoComplete="off" />
-                    )}
-                  </>
-                )}
-              </div>
-            );
-          }
           if (fd.camera) {
             return (
               <div key={fd.name} className="pc-field pc-wide">
@@ -611,7 +526,7 @@ export function RequestForm({ config, defaults = {}, top }: { config: FormConfig
       )}
       <div className="pc-actions">
         <button type="submit" className="pc-btn pc-btn-primary" disabled={busy}>
-          {busy ? "Sending…" : updating ? "Update Request" : choice === renewChoice ? "Renewal Request" : config.submitLabel}
+          {busy ? "Sending…" : config.submitLabel}
         </button>
       </div>
     </form>

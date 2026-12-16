@@ -850,9 +850,6 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-chief h3.pc-chief-tag{font-size:14px;padding:6px 14px}
 .pc-chief-mark{overflow:hidden}
 .pc-chief-mark img{width:100%;height:100%}
-.pc-change{gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:14px}
-.pc-change .pc-check{min-height:32px}
-
 /* ---------- Section tabs: every tab visible, never a sideways scroll ---------- */
 .pc-localnav-in { flex-wrap: wrap; width: fit-content; max-width: 100%; overflow: visible; border-radius: 26px; row-gap: 4px; }
 .pc-localnav a { padding: 9px 11px; font-size: 0.85rem; }
@@ -1004,3 +1001,46 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .pc-mcard-logo { width: 88px; height: 56px; }
 .pc-mcard-logo img { object-fit: contain; object-position: center; }
 .pc-mcard-pic:has(img) { border-style: solid; background: #fff; }
+
+/* ---------- Renew / Update: the form as supplied to the Secretariat ---------- */
+.um { --um-green: #123f32; --um-line: #dbe4df; background: #fff; color: #203b31; border: 1px solid var(--um-line); border-radius: 12px; padding: 30px; box-shadow: 0 8px 30px #143f3207; font: 16px/1.6 system-ui, sans-serif; text-align: left; }
+.um [hidden] { display: none !important; }
+.um h2 { font: 26px/1.3 Georgia, serif; margin: 0 0 8px; color: #203b31; }
+.um p { color: #5a6e64; margin: 0 0 12px; }
+.um .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 25px; }
+.um .mode { border: 1px solid var(--um-line); padding: 16px; border-radius: 8px; cursor: pointer; font-weight: 650; }
+.um .mode:has(:checked) { border: 2px solid var(--um-green); background: #f0f6f2; padding: 15px; }
+.um input[type=checkbox], .um input[type=radio] { accent-color: var(--um-green); width: 18px; height: 18px; margin: 0 9px 0 0; vertical-align: middle; }
+.um .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+.um .field { display: block; font-size: 14px; font-weight: 600; }
+.um input:not([type=checkbox]):not([type=radio]), .um select, .um textarea { display: block; width: 100%; font: 16px system-ui, sans-serif; padding: 12px; border: 1px solid #bfcfc5; border-radius: 6px; background: #fff; color: #233d31; margin-top: 7px; }
+.um input:disabled, .um select:disabled, .um textarea:disabled { background: #f1f4f2; color: #8a968f; }
+.um textarea { min-height: 150px; resize: vertical; }
+.um .hint { font-size: 14px; color: #6b7c72; font-weight: 400; }
+.um .divider { border-top: 1px solid var(--um-line); margin: 25px 0; }
+.um .row { border: 1px solid var(--um-line); border-radius: 8px; margin: 10px 0; overflow: hidden; }
+.um .row:has(.toggle:checked) { border-color: #699a7a; }
+.um .check { display: block; padding: 15px 17px; font-weight: 600; cursor: pointer; }
+.um .details { background: #f7faf8; border-top: 1px solid var(--um-line); padding: 20px; }
+.um .choice { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; font-weight: 400; margin: 9px 0; }
+.um .required-note { font-size: 13px; color: #6b7c72; }
+.um .optional { font-size: 12px; font-weight: 500; color: #728077; margin-left: 8px; }
+.um details.section { border: 1px solid var(--um-line); border-radius: 9px; margin: 14px 0; background: #fff; }
+.um summary { padding: 18px; font-weight: 700; font-size: 18px; cursor: pointer; color: var(--um-green); }
+.um .sectionbody { padding: 0 16px 16px; }
+.um button, .um .pc-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 0; border: 1px solid #b4c8ba; background: #fff; color: var(--um-green); font: 600 14px system-ui, sans-serif; padding: 11px 15px; border-radius: 6px; box-shadow: none; cursor: pointer; }
+.um button.primary { background: var(--um-green); color: #fff; border: 0; padding: 15px 24px; font-size: 16px; }
+.um button:disabled { opacity: 0.6; }
+.um .pc-btn svg { display: none; }
+.um .pc-photo-preview, .um .preview { max-height: 140px; max-width: 100%; display: block; margin: 12px 0; border-radius: 5px; }
+.um .pc-help { display: block; margin-bottom: 12px; font-size: 16px; color: #5a6e64; }
+.um .fileinfo { font-size: 14px; overflow-wrap: anywhere; margin: 6px 0; }
+.um .actions { display: flex; align-items: center; justify-content: space-between; gap: 15px; flex-wrap: wrap; margin-top: 24px; }
+.um .notice { padding: 12px 16px; border-left: 3px solid #c9aa69; background: #faf8f2; font-size: 14px; margin-top: 25px; }
+.um .review { white-space: pre-wrap; overflow-wrap: anywhere; background: #f1f6f2; padding: 20px; border-radius: 8px; }
+.um .error { color: #a3261b; font-weight: 600; margin: 14px 0 0; }
+.um .eyebrow { font-size: 13px; font-weight: 700; letter-spacing: 2px; color: #658071; }
+.um .number { font-size: 24px; font-weight: 700; color: var(--um-green); }
+@media (max-width: 760px) { .um { padding: 20px; } .um .grid, .um .modes { grid-template-columns: 1fr; } }
+.um .gap { height: 16px; }
+.um .found { color: var(--um-green); font-weight: 600; font-size: 14px; margin-top: 8px; }

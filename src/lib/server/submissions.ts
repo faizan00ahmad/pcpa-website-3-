@@ -1,7 +1,8 @@
 import "server-only";
 import { randomBytes, randomInt } from "node:crypto";
 import { directory } from "@/content/directory";
-import { applyForm, careerForm, complaintForm, contactForm, renewForm, requestForm, suggestionForm } from "@/features/forms";
+import { applyForm, careerForm, complaintForm, contactForm, renewForm, requestForm, suggestionForm, updateChoice } from "@/features/forms";
+import { renewalNo, updateNo } from "../comparison";
 import type { FormConfig } from "@/features/RequestForm";
 import { db } from "./db";
 
@@ -54,11 +55,31 @@ async function nextPreRef(client: Awaited<ReturnType<typeof db>>, membershipClas
   throw new Error("No free application reference number could be found.");
 }
 
+/**
+ * The request number of a renewal or update. It is written down in `meta`, so it is never issued twice,
+ * even after its request is deleted.
+ */
+async function nextRequestNo(client: Awaited<ReturnType<typeof db>>, data: Record<string, string>): Promise<string> {
+  if (data.request_type === updateChoice) {
+    // counted up in one statement, so two updates arriving together cannot share a number
+    const row = (await client.execute("INSERT INTO meta (key, value) VALUES ('serial:update', '1') ON CONFLICT(key) DO UPDATE SET value = CAST(meta.value AS INTEGER) + 1 RETURNING value")).rows[0];
+    return updateNo(Number(row.value));
+  }
+  for (let time = 1; time < 1000; time++) {
+    const reference = renewalNo(data.membership, time);
+    if (!reference) break;
+    const claimed = await client.execute({ sql: "INSERT OR IGNORE INTO meta (key, value) VALUES (?, ?)", args: [`ref:${reference}`, new Date().toISOString()] });
+    if (claimed.rowsAffected) return reference;
+  }
+  throw new Error("No request number could be made for this renewal.");
+}
+
 export async function createSubmission(config: FormConfig, data: Record<string, string>): Promise<string> {
   const client = await db();
   if (config.prefix === "MEM") data.pre_ref = await nextPreRef(client, data.membership_class);
+  if (config.prefix === "REN") data.pre_ref = await nextRequestNo(client, data);
   // long and random: the 4-digit reference could be guessed, this cannot
-  const downloadKey = config.prefix === "MEM" ? randomBytes(18).toString("base64url") : "";
+  const downloadKey = config.prefix === "MEM" || config.prefix === "REN" ? randomBytes(18).toString("base64url") : "";
   for (let attempt = 0; ; attempt++) {
     const ref = `PCPA-${config.prefix}-${new Date().getFullYear()}-${randomInt(100000, 1000000)}`;
     try {

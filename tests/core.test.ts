@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { attachmentError, attachmentsOf, maxFiles, maxTotal } from "../src/features/attachments";
+import { changesOf, renewalNo, updateNo } from "../src/lib/comparison";
 import { senderEmail } from "../src/lib/contact";
 import { contactMatches } from "../src/lib/contact";
 import { detect } from "../src/lib/filetype";
@@ -198,4 +199,27 @@ test("a backup can be read back, and a damaged one is refused", async () => {
   await assert.rejects(read(damaged));
   await assert.rejects(read(whole.subarray(0, whole.length - 5)));
   await rm(dir, { recursive: true, force: true });
+});
+
+test("changesOf: previous comes from the directory where it has the detail, otherwise from what was stated", () => {
+  const items = [
+    { name: "up_company", label: "Company Name" },
+    { name: "up_ptcl", label: "Company PTCL Number" },
+    { name: "up_rep_picture", label: "Picture", kind: "photo", fileName: "Authorized-person-photo" },
+    { name: "up_ceo_name", label: "CEO Name" },
+  ];
+  const data = { member_company: "Real Co", up_company: "Existing: Old Co | Change To: New Co", up_ptcl: "Existing: Not available / N/A | Change To: 061-1", member_photo: "Yes" };
+  assert.deepEqual(changesOf(data, items, ["Authorized-person-photo.jpg"]), [
+    { label: "Company Name", previous: "Real Co (member stated: Old Co)", next: "New Co" },
+    { label: "Company PTCL Number", previous: "Not available", next: "061-1" },
+    { label: "Picture", previous: "Photograph on file in the directory", next: "New picture attached (Authorized-person-photo.jpg)" },
+  ]);
+});
+
+test("request numbers: a renewal carries the member's number, updates are numbered in order", () => {
+  assert.equal(renewalNo("PCPA-C-094"), "PCPA-R-C-094");
+  assert.equal(renewalNo("PCPA-A-1284", 2), "PCPA-R-A-1284-2");
+  assert.equal(renewalNo("PCPA-C-"), "");
+  assert.equal(updateNo(1), "PCPA-UPDATE-0001");
+  assert.equal(updateNo(12345), "PCPA-UPDATE-12345");
 });

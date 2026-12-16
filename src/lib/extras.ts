@@ -1,7 +1,11 @@
-/** What the member directory said about the membership number typed on a complaint or suggestion (added by the server). */
+/** What the member directory said about the membership number typed on a complaint, suggestion, renewal or update (added by the server). */
 const matched: [string, string][] = [
   ["member_class", "Membership Class"],
   ["member_company", "Member Company"],
+  ["member_city", "Member City"],
+  ["member_person", "Member Authorized Person"],
+  ["member_email", "Member Email"],
+  ["member_photo", "Photograph in Directory"],
 ];
 
 export const matchedMember = (data: Record<string, string>): [string, string][] => matched.filter(([key]) => data[key]).map(([key, label]) => [label, data[key]]);

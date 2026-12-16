@@ -7,7 +7,8 @@ import { Icon } from "@/components/Icon";
 import { DownloadCentre } from "@/features/DownloadCentre";
 import { DirectoryLogin } from "@/features/DirectoryLogin";
 import { RequestForm } from "@/features/RequestForm";
-import { applyForm, renewForm } from "@/features/forms";
+import { applyForm } from "@/features/forms";
+import { RenewForm } from "@/features/RenewForm";
 import { getDocuments } from "@/lib/server/content";
 import { getPages } from "@/lib/server/pages";
 import { membershipFormNotes, membershipForms } from "@/content/documents";
@@ -20,7 +21,7 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   fees: { title: "Membership Fees", subtitle: "Approved schedule" },
   forms: { title: "Forms & Documents", subtitle: "Printable forms and lists" },
   directory: { title: "Member Directory", subtitle: "Companies listed as PCPA members" },
-  renew: { title: "Renew / Update Membership", subtitle: "Renew for the current cycle" },
+  renew: { title: "Renew / Update Membership", subtitle: "Manage your membership. Select only the details you wish to update." },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -112,7 +113,7 @@ export default async function MembershipPage({ params }: { params: Promise<{ slu
 
       {slug === "renew" && (
         <>
-          <RequestForm config={renewForm} />
+          <RenewForm />
           <RelatedDocs place="membership-renew" title="Membership procedure and forms" ids={membershipForms} notes={membershipFormNotes} />
         </>
       )}

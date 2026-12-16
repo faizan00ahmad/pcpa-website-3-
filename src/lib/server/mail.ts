@@ -3,7 +3,8 @@ import nodemailer from "nodemailer";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import { offices, site } from "@/content/site";
 import { attachmentsOf } from "@/features/attachments";
-import { applyConfirmation, updateChoice } from "@/features/forms";
+import { applyConfirmation, updateChoice, updateSections } from "@/features/forms";
+import { changesOf } from "../comparison";
 import { senderEmail } from "../contact";
 import { extraDetails, matchedMember } from "../extras";
 import { applicationLink, qrPng, unseal } from "./application-link";
@@ -58,35 +59,54 @@ function subjectOf(s: Submission): string {
   return [type, `${position}${who}`.trim(), referenceOf(s)].filter(Boolean).join(" - ").replace(/[\r\n]+/g, " ");
 }
 
+const isRenewal = (s: Submission) => s.ref.split("-")[1] === "REN";
+
+/** Renew / Update: each changed detail, previous and new. */
+const changes = (s: Submission) => (isRenewal(s) ? changesOf(s.data, updateSections.flatMap((x) => x.items), attachmentsOf(s.data).map((a) => a.name)) : []);
+
+/** The pictures of an application, renewal or update, by the names the forms give them. */
+const pictureNames: [RegExp, string][] = [
+  [/^Company-logo\.(jpe?g|png)$/i, "New company logo"],
+  [/^CEO-photo\.(jpe?g|png)$/i, "New CEO picture"],
+  [/^Authorized-person-photo\.(jpe?g|png)$/i, "New representative picture"],
+];
+
+/** The top table of a renewal or update PDF: who it is, as the Member Directory has them. */
+function renewalRows(s: Submission): [string, string][] {
+  const d = s.data;
+  const declaration = formFor("REN")?.fields.find((f) => f.name === "declaration")?.label ?? "";
+  const rows: [string, string][] = [
+    ["Request", d.request_type ?? ""],
+    ["Membership Number", d.membership ?? ""],
+    ...(d.member_company
+      ? ([["Company", d.member_company], ["Membership Class", d.member_class], ["City", d.member_city], ["Authorized Person", d.member_person], ["Email", d.member_email]] as [string, string][])
+      : ([["Membership Class", d.membership_class], ["Member Directory", "No member found with this number. Please check it."]] as [string, string][])),
+    ["Other Details", d.new_other ?? ""],
+    // the new pictures are shown on the page itself
+    ["Documents", attachmentsOf(d).map((a) => a.name).filter((n) => !pictureNames.some(([pattern]) => pattern.test(n))).join(", ")],
+    [declaration, d.declaration ?? ""],
+  ];
+  return rows.filter(([, value]) => value);
+}
+
 /** The filled-in fields, with the labels the visitor saw. */
 function linesOf(s: Submission): [string, string][] {
   const fields = formFor(s.ref.split("-")[1])?.fields ?? [];
   const rows: [string, string][] = [];
-  if (s.data.pre_ref) rows.push(["Application reference number", s.data.pre_ref]);
+  if (s.data.pre_ref) rows.push([isRenewal(s) ? "Request number" : "Application reference number", s.data.pre_ref]);
+  const changed = changes(s);
   for (const f of fields) {
-    if (f.type === "file") continue;
+    if (f.type === "file" || f.type === "update") continue;
     const value = s.data[f.name];
     if (!value) continue;
     rows.push([f.label.replace(/\?\s*\(Renew \/ Update\)/, "?"), value]);
-    if (f.name === "membership") rows.push(...matchedMember(s.data));
+    if (f.name === "membership") rows.push(...matchedMember(s.data).filter(([label]) => !rows.some(([listed]) => listed === label))); // the class is already listed when the form asked for it
   }
+  rows.push(...changed.map((c): [string, string] => [c.label, `Previous: ${c.previous}  →  New: ${c.next}`]));
   rows.push(...extraDetails(s.data, fields));
   const files = attachmentsOf(s.data);
   if (files.length) rows.push(["Documents", files.map((a) => a.name).join(", ")]);
   return rows;
-}
-
-/** The photo sent with a membership application or renewal, ready to be drawn in the PDF. */
-async function ceoPhoto(s: Submission, doc: PDFDocument) {
-  if (!["MEM", "REN"].includes(s.ref.split("-")[1])) return null;
-  const file = attachmentsOf(s.data).find((a) => /^CEO-photo\.(jpg|png)$/i.test(a.name));
-  const bytes = file && (await readPrivate(file.file));
-  if (!bytes) return null;
-  try {
-    return await (bytes[0] === 0x89 ? doc.embedPng(bytes) : doc.embedJpg(bytes));
-  } catch {
-    return null; // a damaged picture must not stop the PDF
-  }
 }
 
 /** A4 letterhead: logo and office details, the reference, the details in a table, and the photo. Characters the built-in font cannot draw are shown as "?". */
@@ -180,7 +200,7 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     y -= 16;
   };
 
-  const all = linesOf(s).filter(([label]) => label !== "Application reference number");
+  const all = isRenewal(s) ? renewalRows(s) : linesOf(s).filter(([label]) => label !== "Application reference number");
   const declared = all.find(([label]) => label.startsWith("I confirm"));
   // the photograph is on the page itself, so its file name is not listed with the documents
   const rows = all
@@ -188,32 +208,73 @@ async function pdfOf(s: Submission, title: string): Promise<Buffer> {
     .map(([label, value]) => [label.replace(/ \(optional\)/i, ""), label === "Documents" ? value.split(", ").filter((n) => !/^CEO-photo\./i.test(n)).join(", ") : value] as const)
     .filter(([, value]) => value);
 
-  bar(membership ? "Applicant details" : "Details");
-  const photo = await ceoPhoto(s, doc);
-  const tableTop = y;
-  let photoBottom = tableTop;
-  if (photo) {
-    const { width, height } = photo.scaleToFit(96, 124);
-    photoBottom = tableTop - height - 36;
-    page.drawRectangle({ x: right - 108, y: tableTop - height - 14, width: 108, height: height + 8, color: white, borderColor: rule, borderWidth: 1 });
-    page.drawImage(photo, { x: right - 108 + (108 - width) / 2, y: tableTop - height - 10, width, height });
-    text("Photograph", right - 79, tableTop - height - 26, 8, font, grey);
-  }
-
+  bar(membership ? "Applicant details" : isRenewal(s) ? "Member (from the Member Directory)" : "Details");
   rows.forEach(([label, value], i) => {
-    const beside = doc.getPageCount() === 1 && y > photoBottom;
-    const edge = beside ? right - 118 : right;
     const names = wrap(label, 132, 9, font);
-    const values = wrap(value, edge - 200 - 8, 10, bold);
+    const values = wrap(value, right - 200 - 8, 10, bold);
     const height = Math.max(names.length, values.length) * 13 + 10;
     if (y - height < 70) newPage();
-    if (i % 2 === 0) page.drawRectangle({ x: left, y: y - height, width: edge - left, height, color: stripe });
+    if (i % 2 === 0) page.drawRectangle({ x: left, y: y - height, width: right - left, height, color: stripe });
     names.forEach((line, n) => text(line, left + 10, y - 15 - n * 13, 9, font, grey));
     values.forEach((line, n) => text(line, 200, y - 15 - n * 13, 10, bold));
     y -= height;
-    page.drawLine({ start: { x: left, y }, end: { x: edge, y }, thickness: 0.5, color: rule });
+    page.drawLine({ start: { x: left, y }, end: { x: right, y }, thickness: 0.5, color: rule });
   });
-  y = Math.min(y, photo && doc.getPageCount() === 1 ? photoBottom : y);
+
+  const changed = changes(s);
+  if (changed.length) {
+    y -= 24;
+    bar("Changes requested");
+    // three columns: the detail, what it was, and what it is to become
+    const columns = [left + 10, left + 150, left + 330];
+    const widths = [128, 168, right - columns[2] - 8];
+    const heading = () => {
+      page.drawRectangle({ x: left, y: y - 20, width: right - left, height: 20, color: pale });
+      ["Detail", "Previous", "New"].forEach((t, i) => text(t, columns[i], y - 14, 9, bold, green));
+      y -= 20;
+    };
+    heading();
+    changed.forEach((change, i) => {
+      const cells = [wrap(change.label, widths[0], 9), wrap(change.previous, widths[1], 9.5), wrap(change.next, widths[2], 9.5, bold)];
+      const height = Math.max(...cells.map((c) => c.length)) * 13 + 10;
+      if (y - height < 70) {
+        newPage();
+        heading();
+      }
+      if (i % 2 === 0) page.drawRectangle({ x: left, y: y - height, width: right - left, height, color: stripe });
+      cells.forEach((lines, column) => lines.forEach((line, n) => text(line, columns[column], y - 15 - n * 13, column === 0 ? 9 : 9.5, column === 2 ? bold : font, column === 2 ? ink : grey)));
+      y -= height;
+      page.drawLine({ start: { x: left, y }, end: { x: right, y }, thickness: 0.5, color: rule });
+    });
+  }
+
+  if (isRenewal(s) || membership) {
+    const pictures: { caption: string; image: Awaited<ReturnType<typeof doc.embedPng>> }[] = [];
+    for (const [pattern, newCaption] of pictureNames) {
+      const caption = membership ? "CEO photograph" : newCaption;
+      const file = attachmentsOf(s.data).find((a) => pattern.test(a.name));
+      const bytes = file && (await readPrivate(file.file));
+      if (!bytes) continue;
+      try {
+        pictures.push({ caption, image: await (bytes[0] === 0x89 ? doc.embedPng(bytes) : doc.embedJpg(bytes)) });
+      } catch {
+        // a damaged picture must not stop the PDF
+      }
+    }
+    if (pictures.length) {
+      y -= 24;
+      if (y < 210) newPage();
+      bar(membership ? "Pictures" : "New pictures");
+      y -= 8;
+      pictures.forEach(({ caption, image }, i) => {
+        const { width, height } = image.scaleToFit(120, 120);
+        const x = left + i * 165;
+        page.drawImage(image, { x: x + (130 - width) / 2, y: y - height - 4, width, height });
+        text(caption, x + 10, y - 140, 8.5, font, grey);
+      });
+      y -= 146;
+    }
+  }
 
   if (declared) {
     y -= 24;
@@ -255,7 +316,7 @@ export async function applicationPdf(ref: string): Promise<string | undefined> {
 /** An application carried inside its own link (used while there is no permanent database). */
 function fromLink(token: string): Submission | null {
   const sealed = unseal(token);
-  return sealed && { id: 0, kind: "Membership application", status: "Received", updatedAt: null, reply: "", notes: "", mailStatus: "", mailError: "", repliedAt: "", replyError: "", downloadKey: "", ...sealed };
+  return sealed && { id: 0, kind: sealed.ref.startsWith("PCPA-REN-") ? "Membership renewal" : "Membership application", status: "Received", updatedAt: null, reply: "", notes: "", mailStatus: "", mailError: "", repliedAt: "", replyError: "", downloadKey: "", ...sealed };
 }
 
 /**
@@ -280,7 +341,7 @@ export async function applicationFile(key: string): Promise<{ name: string; cont
   if (!saved) {
     const content = await storedPdf(key);
     // its number is in the document's title
-    if (content) return { name: `${(await PDFDocument.load(content)).getTitle()?.match(/PCPA-[CA]-\d{4}/)?.[0] ?? "PCPA-application"}.pdf`, content };
+    if (content) return { name: `${(await PDFDocument.load(content)).getTitle()?.match(/PCPA-(?:[CA]-\d{4}|R-[CA]-\d{3,4}(?:-\d+)?|UPDATE-\d{4,}|REN-\d{4}-\d{6})/)?.[0] ?? "PCPA-application"}.pdf`, content };
   }
   const s = saved ?? fromLink(key);
   return s ? { name: `${referenceOf(s)}.pdf`, content: await pdfOf(s, subjectOf(s).split(" - ")[0]) } : null;
@@ -334,13 +395,13 @@ export async function mailSubmission(ref: string): Promise<boolean> {
       heading: type,
       intro: [`A new ${type.toLowerCase()} has been received${s.data.company ? ` from ${s.data.company}` : s.data.person ? ` from ${s.data.person}` : ""}. A PDF copy is attached.`],
       reference: { label: "Reference number", value: referenceOf(s) },
-      table: { title: "Submitted details", rows: rows.filter(([label]) => label !== "Application reference number") },
+      table: { title: "Submitted details", rows: rows.filter(([label]) => label !== "Application reference number" && label !== "Request number") },
       after: missed ? [missed] : [],
     });
     await nodemailer.createTransport(config.transport).sendMail({
       from: { name: "PCPA Website", address: config.from },
-      to: config.to,
-      cc: [config.cc, s.ref.split("-")[1] === "MEM" ? config.chief : undefined].filter(Boolean).join(", ") || undefined,
+      to: isRenewal(s) && config.cc ? `${config.to}, ${config.cc}` : config.to,
+      cc: [isRenewal(s) ? undefined : config.cc, s.ref.split("-")[1] === "MEM" ? config.chief : undefined].filter(Boolean).join(", ") || undefined,
       replyTo: /^[^\s@]+@[^\s@]+$/.test(s.data.email ?? "") ? s.data.email : undefined,
       subject,
       text,

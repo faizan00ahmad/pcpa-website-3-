@@ -28,7 +28,7 @@ async function prepare(file: File): Promise<File | null> {
  * Phones open their own camera app; computers get a camera window on the page.
  * Whichever way it arrives, it is placed in the hidden input called `name`, which the form sends.
  */
-export function PhotoField({ id, name, label, help = "Take a picture of the CEO or upload a picture." }: { id: string; name: string; label: string; help?: string }) {
+export function PhotoField({ id, name, label, help = "Take a picture of the CEO or upload a picture.", takeLabel = "Take Photo", uploadLabel = "Upload Photo" }: { id: string; name: string; label: string; help?: string; takeLabel?: string; uploadLabel?: string }) {
   const sent = useRef<HTMLInputElement>(null);
   const capture = useRef<HTMLInputElement>(null);
   const upload = useRef<HTMLInputElement>(null);
@@ -118,10 +118,10 @@ export function PhotoField({ id, name, label, help = "Take a picture of the CEO 
           {preview && <img className="pc-photo-preview" src={preview} alt="The CEO photo you selected" />}
           <div className="pc-photo-actions">
             <button type="button" className="pc-btn pc-btn-outline pc-btn-sm" onClick={takePhoto}>
-              <Icon name="camera" size={18} /> {preview ? "Retake" : "Take Photo"}
+              <Icon name="camera" size={18} /> {preview ? "Retake" : takeLabel}
             </button>
             <button type="button" className="pc-btn pc-btn-outline pc-btn-sm" onClick={() => upload.current!.click()}>
-              <Icon name="image" size={18} /> Upload Photo
+              <Icon name="image" size={18} /> {uploadLabel}
             </button>
             {preview && (
               <button type="button" className="pc-textlink" onClick={remove}>
