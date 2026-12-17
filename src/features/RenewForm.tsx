@@ -144,7 +144,7 @@ function Row({ item, on, onTick, known }: { item: UpdateItem; on: boolean; onTic
 }
 
 export function RenewForm() {
-  const [mode, setMode] = useState(updateChoice);
+  const [mode, setMode] = useState(renewChoice);
   const [ticked, setTicked] = useState<Record<string, boolean>>({});
   const [documents, setDocuments] = useState<File[]>([]);
   const [step, setStep] = useState<"form" | "done">("form");
@@ -175,6 +175,15 @@ export function RenewForm() {
   const answered = number && found?.number === number ? found : null;
   const member = answered?.member ?? null;
 
+  // renewing: the member list fills in the details that are still empty; anything typed by hand is kept
+  useEffect(() => {
+    if (!member) return;
+    for (const [name, value] of [["company", member.company], ["person", member.person], ["email", member.email]] as const) {
+      const field = document.getElementById(`f-REN-${name}`) as HTMLInputElement | null;
+      if (field && value && !field.value) field.value = value;
+    }
+  }, [member, mode]);
+
   function show(next: "form" | "done") {
     setError("");
     setStep(next);
@@ -195,6 +204,19 @@ export function RenewForm() {
     const uploads = new FormData();
     const names: string[] = [];
     const lines = ["PCPA – Pakistan Crop Protection Association", updating ? "Membership Update Request" : "Membership Renewal Request", `Membership Class: ${cls}`, `Membership Number: ${values.membership}`, `Email: ${values.email}`, ""];
+    if (!updating) {
+      for (const [name, label] of [["company", "Company Name"], ["person", "Authorized Person"], ["ceo_whatsapp", "CEO WhatsApp Number"], ["ptcl", "PTCL Number"], ["address", "Address"]] as const) {
+        values[name] = text(name);
+        if (values[name]) lines.push(`${label}: ${values[name]}`);
+      }
+      const photo = f.get("photo");
+      if (photo instanceof File && photo.size) {
+        uploads.append("photo", photo, photo.name);
+        names.push(photo.name);
+        lines.push(`CEO / Authorized Person Photo: ${photo.name}`);
+      }
+      lines.push("");
+    }
     for (const { heading, item } of selected) {
       lines.push(`${heading} — ${item.label}`);
       if (isFile(item)) {
@@ -279,135 +301,188 @@ export function RenewForm() {
   }
 
   return (
-    <div className="um" ref={top} style={{ scrollMarginTop: 170 }}>
-      <form key={round} hidden={step !== "form"} onSubmit={submit} onInvalidCapture={(e) => (e.target as Element).closest("details")?.setAttribute("open", "")} aria-label={renewForm.heading}>
-        <div className="modes">
-          {[renewChoice, updateChoice].map((choice) => (
-            <label key={choice} className="mode">
-              <input type="radio" name="request_type" value={choice} checked={mode === choice} onChange={() => (setMode(choice), setError(""))} />
-              {choice}
-            </label>
-          ))}
-        </div>
-        <label className="field">
-          Membership Class
-          <select name="membership_class" required value={cls} onChange={(e) => setCls(e.target.value)}>
-            <option value="">Select Corporate or Associate…</option>
-            <option>Corporate</option>
-            <option>Associate</option>
-          </select>
-        </label>
-        <div className="gap" />
-        <label className="field">
-          PCPA Membership Number
-          <input
-            name="membership"
-            required
-            readOnly={!cls}
-            value={prefix + digits}
-            onChange={(e) => setDigits(e.target.value.slice(prefix.length).replace(/\D/g, "").slice(0, 4))}
-            pattern="PCPA-[CA]-[0-9]{1,4}"
-            title="Choose the membership class, then type the digits of your membership number"
-            placeholder="Choose the membership class first"
-            inputMode="numeric"
-            autoComplete="off"
-          />
-        </label>
-        {answered && (
-          <div className={member ? "found" : "error"} role="status">
-            {member ? `Member found: ${member.company} · ${member.cls} · ${member.city}. Please check the details.` : "No member found with this number. Please check it."}
-          </div>
-        )}
-        <div className="hint">Your membership number remains unchanged.</div>
-        <div className="gap" />
-        <label className="field">
-          Email Address
-          <input type="email" name="email" required maxLength={200} placeholder="name@company.com" autoComplete="email" />
-        </label>
-        <div className="hint">A copy of your request, with the PDF, will be sent to this email.</div>
-        <div className="divider" />
-
-        {updating ? (
-          <section>
-            <h2>Select the details you wish to update</h2>
-            <p className="hint">Open a heading, then tick only the details you want to change. All update options are optional. A selected change requires both Existing and Change To, unless you select Not available.</p>
-            {updateSections.map((s) => (
-              <details key={s.heading} className="section">
-                <summary>{s.heading}</summary>
-                <div className="sectionbody">
-                  {s.items.map((item) => (
-                    <Row key={item.name} item={item} known={listed(member, item.name)} on={Boolean(ticked[item.name])} onTick={(on) => setTicked((t) => ({ ...t, [item.name]: on }))} />
-                  ))}
-                </div>
-              </details>
-            ))}
-            <div className="divider" />
-            <label className="field" htmlFor="um-other">
-              Other Details <span className="optional">Optional</span>
-            </label>
-            <p className="hint">If the detail you wish to update is not listed above, please describe the existing information and the change you require below.</p>
-            <textarea id="um-other" name="new_other" maxLength={3000} placeholder="Mention any other details you wish to update here…" />
-          </section>
-        ) : (
-          <section>
-            <h2>Renew Membership</h2>
-            <p>Enter your existing membership number above to prepare your renewal request.</p>
-            <p className="hint">If your records need updating, select Update Membership Details.</p>
-          </section>
-        )}
-
-        <details className="section">
-          <summary>
-            Any Other Documents for Attachment <span className="optional">Optional</span>
-          </summary>
-          <div className="sectionbody">
-            <p className="hint">If you wish to attach any supporting documents, please attach them here. The Secretariat will contact you if further documents are required.</p>
-            <label className="field">
-              Attach Documents
-              <input
-                type="file"
-                multiple
-                accept={documentTypes}
-                onChange={(e) => {
-                  const chosen = Array.from(e.target.files ?? []);
-                  setDocuments((old) => [...old, ...chosen.filter((x) => !old.some((y) => y.name === x.name && y.size === x.size && y.lastModified === x.lastModified))]);
-                  e.target.value = "";
-                }}
-              />
-            </label>
-            <p className="hint">You may select multiple PDF, Word or image files (up to 5 files with any pictures, 20 MB in total). Adding documents is optional.</p>
-            <ul aria-live="polite">
-              {documents.map((file, index) => (
-                <li key={`${file.name}-${file.size}-${file.lastModified}`}>
-                  {file.name}{" "}
-                  <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setDocuments((old) => old.filter((_, i) => i !== index))}>
-                    Remove
-                  </button>
-                </li>
+    <div ref={top} style={{ scrollMarginTop: 170 }}>
+      <form key={round} hidden={step !== "form"} className="pc-card pc-form" onSubmit={submit} onInvalidCapture={(e) => (e.target as Element).closest("details")?.setAttribute("open", "")} aria-label={renewForm.heading}>
+        <h2 className="pc-h3">{renewForm.heading}</h2>
+        <p className="pc-muted">Say whether you are renewing or updating, choose your membership class, then type your PCPA Membership Number (the one in the member list). Authorized person and email are filled in from the member directory.</p>
+        <div className="pc-form-grid">
+          <fieldset className="pc-field pc-wide pc-choice">
+            <legend>
+              What would you like to do? (Renew / Update)
+              <span className="pc-req" aria-hidden> *</span>
+            </legend>
+            <div className="pc-choice-row">
+              {[renewChoice, updateChoice].map((choice) => (
+                <label key={choice} className="pc-choice-item">
+                  <input type="radio" name="request_type" value={choice} required checked={mode === choice} onChange={() => (setMode(choice), setError(""))} />
+                  <span>{choice === renewChoice ? "Renew membership" : "Update company details"}</span>
+                </label>
               ))}
-            </ul>
+            </div>
+          </fieldset>
+          <div className="pc-field">
+            <label htmlFor="f-REN-class">
+              Membership Class<span className="pc-req" aria-hidden> *</span>
+            </label>
+            <select id="f-REN-class" name="membership_class" className="pc-select" required value={cls} onChange={(e) => setCls(e.target.value)}>
+              <option value="" disabled>
+                Select…
+              </option>
+              <option>Corporate</option>
+              <option>Associate</option>
+            </select>
           </div>
-        </details>
-        <div className="divider" />
-        <label>
-          <input type="checkbox" name="declaration" required />
-          {declaration}
-        </label>
+          <div className="pc-field">
+            <label htmlFor="f-REN-membership">
+              PCPA Membership Number<span className="pc-req" aria-hidden> *</span>
+            </label>
+            <input
+              id="f-REN-membership"
+              name="membership"
+              className="pc-input"
+              required
+              readOnly={!cls}
+              value={prefix + digits}
+              onChange={(e) => setDigits(e.target.value.slice(prefix.length).replace(/\D/g, "").slice(0, 4))}
+              pattern="PCPA-[CA]-[0-9]{1,4}"
+              title="Choose the membership class, then type the digits of your membership number"
+              placeholder="Choose class, then number"
+              inputMode="numeric"
+              autoComplete="off"
+            />
+            {answered && (
+              <small className={`pc-lookup ${member ? "ok" : "miss"}`} role="status">
+                {member ? `Member found: ${member.company} · ${member.cls} · ${member.city}. Please check the details.` : "No member found with this number. Please check it."}
+              </small>
+            )}
+          </div>
+
+          {!updating && (
+            <>
+              <div className="pc-field">
+                <label htmlFor="f-REN-company">
+                  Company Name<span className="pc-req" aria-hidden> *</span>
+                </label>
+                <input id="f-REN-company" name="company" className="pc-input" required maxLength={200} autoComplete="off" />
+              </div>
+              <div className="pc-field">
+                <label htmlFor="f-REN-person">
+                  Authorized Person<span className="pc-req" aria-hidden> *</span>
+                </label>
+                <input id="f-REN-person" name="person" className="pc-input" required maxLength={200} autoComplete="off" />
+              </div>
+            </>
+          )}
+          <div className="pc-field">
+            <label htmlFor="f-REN-email">
+              Email<span className="pc-req" aria-hidden> *</span>
+            </label>
+            <input id="f-REN-email" type="email" name="email" className="pc-input" required maxLength={200} autoComplete="email" />
+          </div>
+          {!updating && (
+            <>
+              <div className="pc-field">
+                <label htmlFor="f-REN-ceo_whatsapp">
+                  CEO WhatsApp Number <span className="pc-mandatory">(Mandatory)</span>
+                  <span className="pc-req" aria-hidden> *</span>
+                </label>
+                <input id="f-REN-ceo_whatsapp" type="tel" name="ceo_whatsapp" className="pc-input" required pattern="[0-9+\(\) \-]{10,20}" title="Numbers only, for example 0300-1234567" placeholder="e.g. 0300-1234567" autoComplete="off" />
+              </div>
+              <div className="pc-field">
+                <label htmlFor="f-REN-ptcl">PTCL Number (optional)</label>
+                <input id="f-REN-ptcl" type="tel" name="ptcl" className="pc-input" pattern="[0-9+\(\) \-]{7,20}" title="Numbers only, for example 061-6514174" placeholder="e.g. 061-6514174" autoComplete="off" />
+              </div>
+              <div className="pc-field pc-wide">
+                <label htmlFor="f-REN-address">
+                  Address <span className="pc-mandatory">(Mandatory)</span>
+                  <span className="pc-req" aria-hidden> *</span>
+                </label>
+                <textarea id="f-REN-address" name="address" className="pc-textarea" rows={3} required maxLength={3000} placeholder="Plot / building, street, area, city" />
+              </div>
+              <div className="pc-field pc-wide">
+                <PhotoField id="f-REN-photo" name="photo" label="CEO / Authorized Person Photo (optional)" help="If you want to update the picture of the CEO or authorized person, take a new one or upload it." />
+              </div>
+            </>
+          )}
+
+          {updating && (
+            <div className="pc-wide um um-inline">
+              <div className="divider" />
+              <h2>Select the details you wish to update</h2>
+              <p className="hint">Open a heading, then tick only the details you want to change. All update options are optional. A selected change requires both Existing and Change To, unless you select Not available.</p>
+              {updateSections.map((s) => (
+                <details key={s.heading} className="section">
+                  <summary>{s.heading}</summary>
+                  <div className="sectionbody">
+                    {s.items.map((item) => (
+                      <Row key={item.name} item={item} known={listed(member, item.name)} on={Boolean(ticked[item.name])} onTick={(on) => setTicked((t) => ({ ...t, [item.name]: on }))} />
+                    ))}
+                  </div>
+                </details>
+              ))}
+              <div className="pc-field">
+                <label htmlFor="um-other">If the above options are not available for your updation, please describe it below (optional)</label>
+                <textarea id="um-other" name="new_other" className="pc-textarea" rows={4} maxLength={3000} />
+              </div>
+            </div>
+          )}
+
+          <div className="pc-wide um um-inline">
+            <details className="section" open>
+              <summary>
+                Any Other Documents for Attachment <span className="optional">Optional</span>
+              </summary>
+              <div className="sectionbody">
+                <p className="hint">If you wish to attach any supporting documents, please attach them here. The Secretariat will contact you if further documents are required.</p>
+                <label className="field">
+                  Attach Documents
+                  <input
+                    type="file"
+                    multiple
+                    accept={documentTypes}
+                    onChange={(e) => {
+                      const chosen = Array.from(e.target.files ?? []);
+                      setDocuments((old) => [...old, ...chosen.filter((x) => !old.some((y) => y.name === x.name && y.size === x.size && y.lastModified === x.lastModified))]);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+                <p className="hint">You may select multiple PDF, Word or image files (up to 5 files with any pictures, 20 MB in total). Adding documents is optional.</p>
+                <ul aria-live="polite">
+                  {documents.map((file, index) => (
+                    <li key={`${file.name}-${file.size}-${file.lastModified}`}>
+                      {file.name}{" "}
+                      <button type="button" aria-label={`Remove ${file.name}`} onClick={() => setDocuments((old) => old.filter((_, i) => i !== index))}>
+                        Remove
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </details>
+          </div>
+
+          <div className="pc-field pc-wide pc-field-check">
+            <label className="pc-check" htmlFor="f-REN-declaration">
+              <input type="checkbox" id="f-REN-declaration" name="declaration" required />
+              <span>{declaration}</span>
+            </label>
+          </div>
+        </div>
         {error && (
-          <p className="error" role="alert">
+          <p className="pc-alert" role="alert">
             {error}
           </p>
         )}
-        <div className="actions">
-          <span className="hint">Please check your details before submitting.</span>
-          <button className="primary" type="submit" disabled={busy}>
-            {busy ? "Sending…" : updating ? "Submit Update Request" : "Submit Renewal Request"}
+        <div className="pc-actions">
+          <button type="submit" className="pc-btn pc-btn-primary" disabled={busy}>
+            {busy ? "Sending…" : updating ? "Update Request" : "Renewal Request"}
           </button>
         </div>
       </form>
 
       {step === "done" && done && request && (
-        <section aria-live="polite">
+        <section className="um" aria-live="polite">
           <div className="eyebrow">REQUEST CONFIRMATION</div>
           <h2>Your Request Number</h2>
           <p className="number">{done.ref}</p>

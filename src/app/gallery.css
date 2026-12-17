@@ -1045,3 +1045,9 @@ a.pc-com-card .pc-prof-body{flex:1;min-width:0}
 .um .found { color: var(--um-green); font-weight: 600; font-size: 14px; margin-top: 8px; }
 .um .qr { margin: 22px 0 0; }
 .um .qr img { border: 1px solid #dfe7e1; border-radius: 6px; background: #fff; }
+
+/* Renew / Update: the form itself uses the site's own form look; the checklist and the documents box sit inside it without a card of their own */
+.um.um-inline { border: 0; padding: 0; box-shadow: none; background: transparent; border-radius: 0; }
+.um.um-inline .divider { margin: 8px 0 20px; }
+.um.um-inline h2 { font: 700 1.35rem/1.3 var(--font-head, inherit); color: var(--um-green); margin: 0 0 6px; }
+.um.um-inline textarea { min-height: 0; }

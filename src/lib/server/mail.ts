@@ -82,6 +82,12 @@ function renewalRows(s: Submission): [string, string][] {
     ...(d.member_company
       ? ([["Company", d.member_company], ["Membership Class", d.member_class], ["City", d.member_city], ["Authorized Person", d.member_person], ["Email", d.member_email]] as [string, string][])
       : ([["Membership Class", d.membership_class], ["Member Directory", "No member found with this number. Please check it."]] as [string, string][])),
+    // a renewal also carries the details the member confirmed on the form
+    ["Company (on form)", d.member_company ? "" : d.company ?? ""],
+    ["Authorized Person (on form)", d.person ?? ""],
+    ["CEO WhatsApp Number", d.ceo_whatsapp ?? ""],
+    ["PTCL Number", d.ptcl ?? ""],
+    ["Address", d.address ?? ""],
     ["Other Details", d.new_other ?? ""],
     // the new pictures are shown on the page itself
     ["Documents", attachmentsOf(d).map((a) => a.name).filter((n) => !pictureNames.some(([pattern]) => pattern.test(n))).join(", ")],

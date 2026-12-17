@@ -132,6 +132,7 @@ export const updateSections: { heading: string; items: UpdateItem[] }[] = [
 ];
 
 const updatingOnly = { field: "request_type", value: updateChoice };
+const renewing = { field: "request_type", value: renewChoice };
 
 export const renewForm: FormConfig = {
   heading: "Renew / Update Membership",
@@ -144,13 +145,20 @@ export const renewForm: FormConfig = {
     { name: "request_type", label: "Request", type: "choice", options: [renewChoice, updateChoice], required: true },
     { name: "membership_class", label: "Membership Class", type: "select", options: ["Corporate", "Associate"], required: true },
     { name: "membership", label: "PCPA Membership Number", required: true },
+    // renewing: the member's details are confirmed on the form (the member list fills them in); updating asks for the email only
+    { name: "company", label: "Company Name", required: true, showIf: renewing },
+    { ...person, showIf: renewing },
     { ...email, label: "Email Address" },
+    { ...ceoWhatsapp, showIf: renewing },
+    { ...ptcl, showIf: renewing },
+    { ...address, mark: true, type: "textarea", rows: 3, showIf: renewing },
+    { name: "photo", label: "CEO / Authorized Person Photo (optional)", type: "file", upload: true, single: true, showIf: renewing },
     ...updateSections.flatMap((s) =>
       s.items.map((i): FieldDef => (i.kind === "logo" || i.kind === "photo" ? { name: i.name, label: i.label, type: "file", upload: true, single: true, showIf: updatingOnly } : { name: i.name, label: i.label, type: "update", showIf: updatingOnly })),
     ),
     { name: "new_other", label: "Other Details", type: "textarea", showIf: updatingOnly },
     { ...attachments, label: "Supporting Documents" },
-    { name: "declaration", label: "I confirm that the information provided is correct and that any applicable fee will be paid according to the approved schedule.", type: "checkbox", required: true },
+    { name: "declaration", label: "I confirm the information is correct and any fee due will be paid as per the approved schedule.", type: "checkbox", required: true },
   ],
 };
 

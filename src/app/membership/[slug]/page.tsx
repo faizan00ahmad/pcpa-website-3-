@@ -21,7 +21,7 @@ const pages: Record<string, { title: string; subtitle: string }> = {
   fees: { title: "Membership Fees", subtitle: "Approved schedule" },
   forms: { title: "Forms & Documents", subtitle: "Printable forms and lists" },
   directory: { title: "Member Directory", subtitle: "Companies listed as PCPA members" },
-  renew: { title: "Renew / Update Membership", subtitle: "Manage your membership. Select only the details you wish to update." },
+  renew: { title: "Renew / Update Membership", subtitle: "Renew for the current cycle" },
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
