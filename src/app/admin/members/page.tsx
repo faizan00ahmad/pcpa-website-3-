@@ -58,7 +58,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
           </a>
         </p>
         <p className="adm-muted">
-          To enter the real membership numbers: download, change the membership_no column in Excel, save as CSV and import it here. Keep the id column as it is. Rows without an id are added as new members. The status, joined, fee_year and paid_on columns are optional; dates are written YYYY-MM-DD (format the column as Text in Excel). Import never deletes anyone.
+          To enter the real membership numbers: download, change the membership_no column in Excel, save as CSV and import it here. Keep the id column as it is. Rows without an id are added as new members. The city, person, email, status, joined, fee_year and paid_on columns are optional, and a column that is not in the file is left unchanged; dates are written YYYY-MM-DD (format the column as Text in Excel). Import never deletes anyone.
         </p>
         <ActionForm action={importMembers} submit="Import">
           <input name="csv" type="file" accept=".csv" required aria-label="CSV file" />

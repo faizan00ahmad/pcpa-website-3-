@@ -112,16 +112,18 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
           <Stat label="Documents" value={s.documents} />
         </div>
 
-        <div className="adm-two">
-          <section className="adm-card">
-            <h2>Members by city</h2>
-            <Bars rows={rest ? [...top, { label: "Other cities", count: rest }] : top} empty="No members yet." />
-          </section>
-          <section className="adm-card">
-            <h2>Complaints by status</h2>
-            <Bars rows={s.complaintStatus} empty="No complaints received yet." />
-          </section>
-        </div>
+        {office && (
+          <div className="adm-two">
+            <section className="adm-card">
+              <h2>Members by city</h2>
+              <Bars rows={rest ? [...top, { label: "Other cities", count: rest }] : top} empty="No members yet." />
+            </section>
+            <section className="adm-card">
+              <h2>Complaints by status</h2>
+              <Bars rows={s.complaintStatus} empty="No complaints received yet." />
+            </section>
+          </div>
+        )}
     </AdminShell>
   );
 }

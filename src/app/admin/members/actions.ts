@@ -103,7 +103,8 @@ export async function importMembers(form: FormData) {
 
   const client = await db();
   const existing = new Map((await client.execute("SELECT id, no FROM members")).rows.map((r) => [Number(r.id), String(r.no).toUpperCase()]));
-  // columns the office keeps are changed only when the file has them
+  // optional columns are changed only when the file has them, so a shorter file never empties anything
+  const contact = (["city", "person", "email"] as const).filter((c) => columns.includes(c));
   const extra = officeColumns.filter((c) => columns.includes(c));
   const records: (Fields & { id: number; office: Partial<Office> })[] = [];
   for (const [i, row] of rows.entries()) {
@@ -135,8 +136,8 @@ export async function importMembers(form: FormData) {
     // park the old numbers first, so members can swap numbers
     ...ids.map((id) => ({ sql: "UPDATE members SET no = 'TMP-' || id WHERE id = ?", args: [id] })),
     ...records.map((r) => {
-      const values = [r.no, r.cls, r.company, r.city, r.person || null, r.email || null, ...extra.map((c) => r.office[c] ?? "")];
-      const names = ["no", "cls", "company", "city", "person", "email", ...extra];
+      const values = [r.no, r.cls, r.company, ...contact.map((c) => (c === "city" ? r.city : r[c] || null)), ...extra.map((c) => r.office[c] ?? "")];
+      const names = ["no", "cls", "company", ...contact, ...extra];
       return r.id
         ? { sql: `UPDATE members SET ${names.map((n) => `${n} = ?`).join(", ")} WHERE id = ?`, args: [...values, r.id] }
         : { sql: `INSERT INTO members (${names.join(", ")}) VALUES (${names.map(() => "?").join(", ")})`, args: values };
